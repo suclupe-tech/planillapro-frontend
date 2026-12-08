@@ -19,6 +19,11 @@ export interface Trabajador {
   direccion: string;
   tipoContrato: string;
   regimenLaboral: string;
+  sistemaPension: 'ONP' | 'AFP' | null;
+  afp: string | null;
+  tipoComisionAfp: 'FLUJO' | 'MIXTA' | null;
+  cuspp: string | null;
+  tieneAsignacionFamiliar: boolean | null;
 }
 
 @Injectable({

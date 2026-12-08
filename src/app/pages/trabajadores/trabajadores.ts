@@ -1,6 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { Trabajador, TrabajadorService } from '../../core/services/trabajador';
 
+interface FormularioTrabajador {
+  nombres: string;
+  apellidos: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  cargo: string;
+  area: string;
+  sueldoBase: number;
+  fechaIngreso: string;
+  telefono: string;
+  email: string;
+  direccion: string;
+  tipoContrato: string;
+  regimenLaboral: string;
+  // Datos para el cálculo de la planilla
+  sistemaPension: 'ONP' | 'AFP';
+  afp: string;
+  tipoComisionAfp: '' | 'FLUJO' | 'MIXTA';
+  cuspp: string;
+  tieneAsignacionFamiliar: boolean;
+  empresaId: number;
+}
+
 @Component({
   selector: 'app-trabajadores',
   standalone: false,
@@ -22,22 +45,10 @@ export class Trabajadores implements OnInit {
   modoFormulario: 'CREAR' | 'EDITAR' | 'VER' = 'CREAR';
   trabajadorSeleccionadoId: number | null = null;
 
-  nuevoTrabajador = {
-    nombres: '',
-    apellidos: '',
-    tipoDocumento: 'DNI',
-    numeroDocumento: '',
-    cargo: '',
-    area: '',
-    sueldoBase: 0,
-    fechaIngreso: '',
-    telefono: '',
-    email: '',
-    direccion: '',
-    tipoContrato: 'INDETERMINADO',
-    regimenLaboral: 'GENERAL',
-    empresaId: Number(localStorage.getItem('empresaId'))
-  };
+  nuevoTrabajador: FormularioTrabajador = this.formularioVacio();
+  estadoSeleccionado = 'ACTIVO';
+
+  readonly afps = ['HABITAT', 'INTEGRA', 'PRIMA', 'PROFUTURO'];
 
   constructor(private trabajadorService: TrabajadorService) { }
 
@@ -102,7 +113,11 @@ export class Trabajadores implements OnInit {
   }
 
   limpiarFormulario(): void {
-    this.nuevoTrabajador = {
+    this.nuevoTrabajador = this.formularioVacio();
+  }
+
+  private formularioVacio(): FormularioTrabajador {
+    return {
       nombres: '',
       apellidos: '',
       tipoDocumento: 'DNI',
@@ -116,30 +131,68 @@ export class Trabajadores implements OnInit {
       direccion: '',
       tipoContrato: 'INDETERMINADO',
       regimenLaboral: 'GENERAL',
+      sistemaPension: 'ONP',
+      afp: '',
+      tipoComisionAfp: '',
+      cuspp: '',
+      tieneAsignacionFamiliar: false,
       empresaId: Number(localStorage.getItem('empresaId'))
     };
+  }
+
+  private formularioDesde(trabajador: Trabajador): FormularioTrabajador {
+    return {
+      nombres: trabajador.nombres,
+      apellidos: trabajador.apellidos,
+      tipoDocumento: trabajador.tipoDocumento,
+      numeroDocumento: trabajador.numeroDocumento,
+      cargo: trabajador.cargo,
+      area: trabajador.area,
+      sueldoBase: trabajador.sueldoBase,
+      fechaIngreso: trabajador.fechaIngreso,
+      telefono: trabajador.telefono,
+      email: trabajador.email,
+      direccion: trabajador.direccion,
+      tipoContrato: trabajador.tipoContrato,
+      regimenLaboral: trabajador.regimenLaboral,
+      sistemaPension: trabajador.sistemaPension === 'AFP' ? 'AFP' : 'ONP',
+      afp: trabajador.afp || '',
+      tipoComisionAfp: trabajador.tipoComisionAfp || '',
+      cuspp: trabajador.cuspp || '',
+      tieneAsignacionFamiliar: !!trabajador.tieneAsignacionFamiliar,
+      empresaId: Number(localStorage.getItem('empresaId'))
+    };
+  }
+
+  /**
+   * Lo que se envía al backend. Si es ONP, no se mandan datos de AFP
+   * (el backend los rechaza si llegan vacíos).
+   */
+  private datosParaEnviar() {
+    const f = this.nuevoTrabajador;
+    const esAfp = f.sistemaPension === 'AFP';
+
+    return {
+      ...f,
+      afp: esAfp ? f.afp : null,
+      tipoComisionAfp: esAfp ? f.tipoComisionAfp : null,
+      cuspp: esAfp && f.cuspp.trim() ? f.cuspp.trim().toUpperCase() : null
+    };
+  }
+
+  /** Texto corto para la tabla y la ficha: "ONP" o "AFP Prima · Flujo". */
+  descripcionPension(t: { sistemaPension: string | null; afp: string | null; tipoComisionAfp: string | null }): string {
+    if (t.sistemaPension !== 'AFP') {
+      return 'ONP';
+    }
+    const afp = t.afp ? this.formatearTextoNombre(t.afp) : '?';
+    const comision = t.tipoComisionAfp === 'MIXTA' ? 'Mixta' : t.tipoComisionAfp === 'FLUJO' ? 'Flujo' : '?';
+    return `AFP ${afp} · ${comision}`;
   }
 
   cerrarFormulario(): void {
     this.mostrarFormulario = false;
     this.limpiarFormulario();
-
-    this.nuevoTrabajador = {
-      nombres: '',
-      apellidos: '',
-      tipoDocumento: 'DNI',
-      numeroDocumento: '',
-      cargo: '',
-      area: '',
-      sueldoBase: 0,
-      fechaIngreso: '',
-      telefono: '',
-      email: '',
-      direccion: '',
-      tipoContrato: 'INDETERMINADO',
-      regimenLaboral: 'GENERAL',
-      empresaId: Number(localStorage.getItem('empresaId'))
-    };
   }
 
   formatearTextoNombre(texto: string): string {
@@ -155,23 +208,9 @@ export class Trabajadores implements OnInit {
   verTrabajador(trabajador: Trabajador): void {
     this.modoFormulario = 'VER';
     this.trabajadorSeleccionadoId = trabajador.id;
+    this.estadoSeleccionado = trabajador.estado;
 
-    this.nuevoTrabajador = {
-      nombres: trabajador.nombres,
-      apellidos: trabajador.apellidos,
-      tipoDocumento: trabajador.tipoDocumento,
-      numeroDocumento: trabajador.numeroDocumento,
-      cargo: trabajador.cargo,
-      area: trabajador.area,
-      sueldoBase: trabajador.sueldoBase,
-      fechaIngreso: trabajador.fechaIngreso,
-      telefono: trabajador.telefono,
-      email: trabajador.email,
-      direccion: trabajador.direccion,
-      tipoContrato: trabajador.tipoContrato,
-      regimenLaboral: trabajador.regimenLaboral,
-      empresaId: Number(localStorage.getItem('empresaId'))
-    };
+    this.nuevoTrabajador = this.formularioDesde(trabajador);
 
     this.mostrarFormulario = true;
   }
@@ -180,22 +219,7 @@ export class Trabajadores implements OnInit {
     this.modoFormulario = 'EDITAR';
     this.trabajadorSeleccionadoId = trabajador.id;
 
-    this.nuevoTrabajador = {
-      nombres: trabajador.nombres,
-      apellidos: trabajador.apellidos,
-      tipoDocumento: trabajador.tipoDocumento,
-      numeroDocumento: trabajador.numeroDocumento,
-      cargo: trabajador.cargo,
-      area: trabajador.area,
-      sueldoBase: trabajador.sueldoBase,
-      fechaIngreso: trabajador.fechaIngreso,
-      telefono: trabajador.telefono,
-      email: trabajador.email,
-      direccion: trabajador.direccion,
-      tipoContrato: trabajador.tipoContrato,
-      regimenLaboral: trabajador.regimenLaboral,
-      empresaId: Number(localStorage.getItem('empresaId'))
-    };
+    this.nuevoTrabajador = this.formularioDesde(trabajador);
 
     this.mostrarFormulario = true;
   }
@@ -232,6 +256,23 @@ export class Trabajadores implements OnInit {
       return;
     }
 
+    if (
+      this.nuevoTrabajador.sistemaPension === 'AFP' &&
+      (!this.nuevoTrabajador.afp || !this.nuevoTrabajador.tipoComisionAfp)
+    ) {
+      this.errorMessage = 'Si el trabajador está en AFP, elija la AFP y el tipo de comisión';
+      return;
+    }
+
+    if (
+      this.nuevoTrabajador.sistemaPension === 'AFP' &&
+      this.nuevoTrabajador.cuspp.trim() &&
+      !/^[A-Za-z0-9]{12}$/.test(this.nuevoTrabajador.cuspp.trim())
+    ) {
+      this.errorMessage = 'El CUSPP debe tener 12 caracteres (letras y números)';
+      return;
+    }
+
     this.nuevoTrabajador.nombres = this.formatearTextoNombre(this.nuevoTrabajador.nombres);
     this.nuevoTrabajador.apellidos = this.formatearTextoNombre(this.nuevoTrabajador.apellidos);
     this.nuevoTrabajador.cargo = this.formatearTextoNombre(this.nuevoTrabajador.cargo);
@@ -247,7 +288,7 @@ export class Trabajadores implements OnInit {
   }
 
   crearTrabajador(): void {
-    this.trabajadorService.crearTrabajador(this.nuevoTrabajador).subscribe({
+    this.trabajadorService.crearTrabajador(this.datosParaEnviar()).subscribe({
       next: () => {
         this.mostrarFormulario = false;
         this.limpiarFormulario();
@@ -289,7 +330,7 @@ export class Trabajadores implements OnInit {
 
     this.trabajadorService.actualizarTrabajador(
       this.trabajadorSeleccionadoId,
-      this.nuevoTrabajador
+      this.datosParaEnviar()
     ).subscribe({
       next: () => {
         this.mostrarFormulario = false;
@@ -399,11 +440,10 @@ reactivarTrabajador(trabajador: Trabajador): void {
   formatearFecha(fecha: string | null | undefined): string {
     if (!fecha) return '-';
 
-    return new Date(fecha).toLocaleDateString('es-PE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
+    // "2026-03-01" → "01/03/2026" sin pasar por Date: new Date("2026-03-01")
+    // se interpreta en UTC y en Perú (UTC-5) mostraba el día anterior.
+    const [anio, mes, dia] = fecha.substring(0, 10).split('-');
+    return dia && mes && anio ? `${dia}/${mes}/${anio}` : fecha;
   }
 
   obtenerClaseEstado(estado: string | null | undefined): string {
