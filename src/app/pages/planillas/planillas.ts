@@ -330,7 +330,8 @@ export class Planillas implements OnInit {
       || (linea.conceptoCodigo === 'VACACIONES_TRUNCAS' && obs.startsWith('Récord '))
       || (linea.conceptoCodigo === 'VACACIONES_NO_GOZADAS' && obs.includes(' días · '))
       || (linea.conceptoCodigo === 'REMUNERACION_VACACIONAL' && obs.includes(' de vacaciones ('))
-      || (linea.conceptoCodigo === 'INDEMNIZACION_VACACIONAL' && obs.includes(' ÷ 30 × '));
+      || (linea.conceptoCodigo === 'INDEMNIZACION_VACACIONAL' && obs.includes(' ÷ 30 × '))
+      || (linea.conceptoCodigo === 'INDEMNIZACION_DESPIDO' && obs.includes('\nrem. '));
     return explica ? obs.split('\n').join(' · ') : null;
   }
 
