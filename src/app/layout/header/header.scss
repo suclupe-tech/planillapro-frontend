@@ -1,7 +1,7 @@
 .topbar {
   height: 68px;
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -12,28 +12,29 @@
   font-size: 22px;
   font-weight: 600;
   margin: 0;
-  color: #111827;
+  color: var(--text);
 }
 
 .topbar-user {
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
-.topbar-user button {
+.topbar-user .btn-logout {
   height: 38px;
   padding: 0 16px;
   border-radius: 6px;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
   font-weight: 600;
   cursor: pointer;
 }
 
-.topbar-user button:hover {
-  background: #f3f4f6;
+.topbar-user .btn-logout:hover {
+  background: var(--bg);
 }
 
 .user-info {
@@ -44,13 +45,13 @@
 }
 
 .user-name {
-  color: #111827;
+  color: var(--text);
   font-weight: 600;
   font-size: 14px;
 }
 
 .user-role {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 12px;
   margin-top: 3px;
 }

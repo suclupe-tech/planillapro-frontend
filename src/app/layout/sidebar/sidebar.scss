@@ -1,8 +1,8 @@
 .sidebar {
   width: 256px;
   height: 100vh;
-  background: #1e3a8a;
-  color: #ffffff;
+  background: var(--sidebar-bg);
+  color: var(--on-primary);
   position: fixed;
   top: 0;
   left: 0;
@@ -39,13 +39,13 @@
 .company-initials {
   font-size: 14px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--on-primary);
 }
 
 .company-name {
   font-size: 16px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--on-primary);
   line-height: 1.2;
   max-width: 160px;
 
@@ -68,7 +68,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #ffffff;
+  color: var(--on-primary);
   text-decoration: none;
   font-weight: 600;
   cursor: pointer;
@@ -76,13 +76,13 @@
 
 .menu-item:hover,
 .menu-item.active {
-  background: #2563eb;
+  background: var(--primary);
 }
 
 .menu-icon {
   width: 20px;
   min-width: 20px;
-  color: #ffffff;
+  color: var(--on-primary);
   font-size: 18px;
   line-height: 1;
   text-align: center;

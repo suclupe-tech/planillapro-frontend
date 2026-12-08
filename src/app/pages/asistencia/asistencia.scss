@@ -13,12 +13,12 @@
   margin: 0;
   font-size: 26px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text);
 }
 
 .page-header p {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 15px;
 }
 
@@ -27,37 +27,37 @@
   padding: 0 16px;
   border: none;
   border-radius: 6px;
-  background: #1e3a8a;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--on-primary);
   font-weight: 700;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  background: #2563eb;
+  background: var(--primary);
 }
 
 .btn-secondary {
   height: 40px;
   padding: 0 18px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background: #ffffff;
-  color: #374151;
+  background: var(--surface);
+  color: var(--text-soft);
   font-weight: 700;
   cursor: pointer;
 }
 
 .btn-secondary:hover {
-  background: #f3f4f6;
+  background: var(--bg);
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px var(--shadow-color);
   margin-bottom: 24px;
 }
 
@@ -71,7 +71,7 @@
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #111827;
+  color: var(--text);
   font-size: 14px;
   font-weight: 700;
 }
@@ -80,18 +80,18 @@
 .form-group select {
   width: 100%;
   height: 40px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 0 12px;
   font-size: 14px;
   outline: none;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .section-header {
@@ -100,14 +100,14 @@
 
 .section-header h3 {
   margin: 0;
-  color: #111827;
+  color: var(--text);
   font-size: 20px;
   font-weight: 700;
 }
 
 .section-header p {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -117,20 +117,20 @@ table {
 }
 
 th {
-  background: #f9fafb;
+  background: var(--surface-alt);
   text-align: left;
   padding: 14px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 700;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
 }
 
 td {
   padding: 16px 14px;
-  color: #111827;
+  color: var(--text);
   font-size: 14px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
 }
 
 .badge {
@@ -142,13 +142,13 @@ td {
 }
 
 .badge.success {
-  background: #dcfce7;
-  color: #16a34a;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .badge.danger {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .actions {
@@ -160,14 +160,14 @@ td {
 .actions button {
   width: 32px;
   height: 32px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  background: #ffffff;
-  color: #1e3a8a;
+  background: var(--surface);
+  color: var(--brand-text);
   cursor: pointer;
 }
 
 .actions button:hover {
-  background: #eff6ff;
-  border-color: #2563eb;
+  background: var(--primary-soft);
+  border-color: var(--primary);
 }

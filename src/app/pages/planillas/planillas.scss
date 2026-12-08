@@ -13,12 +13,12 @@
   margin: 0;
   font-size: 26px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text);
 }
 
 .page-header p {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 15px;
 }
 
@@ -27,28 +27,28 @@
   padding: 0 18px;
   border: none;
   border-radius: 6px;
-  background: #1e3a8a;
-  color: #ffffff;
+  background: var(--brand);
+  color: var(--on-primary);
   font-weight: 700;
   cursor: pointer;
 }
 
 .primary-button:hover {
-  background: #2563eb;
+  background: var(--primary);
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .card h3 {
   margin: 0 0 20px;
   font-size: 20px;
-  color: #111827;
+  color: var(--text);
 }
 
 .filters-row {
@@ -60,13 +60,13 @@
 .search-box {
   flex: 1;
   height: 42px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .search-box input {
@@ -84,17 +84,17 @@
 .filter-buttons button {
   height: 40px;
   padding: 0 16px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--surface);
   cursor: pointer;
   font-weight: 600;
 }
 
 .filter-buttons button.active {
-  background: #1e3a8a;
-  color: #ffffff;
-  border-color: #1e3a8a;
+  background: var(--brand);
+  color: var(--on-primary);
+  border-color: var(--brand);
 }
 
 .data-table {
@@ -103,21 +103,21 @@
 }
 
 .data-table thead {
-  background: #f9fafb;
+  background: var(--surface-alt);
 }
 
 .data-table th {
   text-align: left;
   padding: 14px 16px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-weight: 700;
   font-size: 14px;
 }
 
 .data-table td {
   padding: 16px;
-  border-top: 1px solid #e5e7eb;
-  color: #111827;
+  border-top: 1px solid var(--border);
+  color: var(--text);
   font-size: 15px;
 }
 
@@ -130,13 +130,13 @@
 }
 
 .badge.open {
-  background: #16a34a;
-  color: #ffffff;
+  background: var(--success);
+  color: var(--on-primary);
 }
 
 .badge.closed {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--bg);
+  color: var(--text);
 }
 
 .actions {
@@ -153,5 +153,5 @@
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text);
 }

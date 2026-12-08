@@ -7,6 +7,16 @@
       <span class="user-role">{{ rolNombre }}</span>
     </div>
 
-    <button type="button" (click)="cerrarSesion()">Cerrar sesión</button>
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="theme.alternar()"
+      [attr.aria-label]="theme.esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
+      [title]="theme.esOscuro ? 'Modo claro' : 'Modo oscuro'"
+    >
+      <i class="bi" [class.bi-sun-fill]="theme.esOscuro" [class.bi-moon-stars-fill]="!theme.esOscuro"></i>
+    </button>
+
+    <button type="button" class="btn-logout" (click)="cerrarSesion()">Cerrar sesión</button>
   </div>
 </header>

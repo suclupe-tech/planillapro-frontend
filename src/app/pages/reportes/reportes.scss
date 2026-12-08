@@ -10,28 +10,28 @@
   margin: 0;
   font-size: 26px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text);
 }
 
 .page-header p {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 15px;
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 24px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .card h3 {
   margin: 0 0 20px;
   font-size: 20px;
-  color: #111827;
+  color: var(--text);
 }
 
 .filters-row {
@@ -44,18 +44,18 @@
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text);
 }
 
 .form-group select {
   width: 100%;
   height: 42px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 0 12px;
   outline: none;
   font-size: 15px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .reports-grid {
@@ -66,12 +66,12 @@
 }
 
 .report-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 28px 24px;
   text-align: center;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px var(--shadow-color);
 }
 
 .report-icon {
@@ -82,24 +82,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #1e3a8a;
+  color: var(--brand-text);
   font-weight: 700;
   font-size: 28px;
 }
 
 .report-icon.pdf {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .report-icon.excel {
-  background: #dcfce7;
-  color: #16a34a;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .report-icon.boleta {
-  background: #e0e7ff;
-  color: #1e3a8a;
+  background: var(--primary-soft);
+  color: var(--brand-text);
 }
 
 .report-card h3 {
@@ -109,7 +109,7 @@
 
 .report-card p {
   margin: 0 0 20px;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -117,14 +117,14 @@
   width: 100%;
   height: 42px;
   border-radius: 6px;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
   cursor: pointer;
   font-weight: 700;
 }
 
 .report-card button:hover {
-  background: #f3f4f6;
+  background: var(--bg);
 }
 
 .history-list {
@@ -135,7 +135,7 @@
 
 .history-item {
   min-height: 66px;
-  background: #f9fafb;
+  background: var(--surface-alt);
   border-radius: 8px;
   padding: 14px 18px;
   display: flex;
@@ -144,17 +144,17 @@
 }
 
 .history-item strong {
-  color: #111827;
+  color: var(--text);
 }
 
 .history-item p {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .role-badge {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   padding: 7px 14px;
   border-radius: 999px;
   font-weight: 700;
