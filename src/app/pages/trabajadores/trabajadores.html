@@ -91,6 +91,10 @@
             <span class="badge" [class.inactive]="trabajador.estado === 'INACTIVO'">
               {{ trabajador.estado }}
             </span>
+            <span class="vac-aviso" *ngIf="avisoVacaciones(trabajador) as aviso" [class.vencidas]="aviso.tipo === 'vencidas'"
+                  [title]="aviso.texto">
+              <i class="bi bi-sun"></i> {{ aviso.tipo === 'vencidas' ? 'Vac. vencidas' : 'Vac. por vencer' }}
+            </span>
           </td>
           <td>
             <div class="actions">
@@ -100,6 +104,10 @@
 
               <button type="button" title="Editar" (click)="editarTrabajador(trabajador)">
                 <i class="bi bi-pencil"></i>
+              </button>
+
+              <button type="button" title="Vacaciones" (click)="abrirVacaciones(trabajador)">
+                <i class="bi bi-sun"></i>
               </button>
 
               <button
@@ -543,7 +551,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label for="fechaCese">Fecha de cese (último día de trabajo)</label>
-          <input id="fechaCese" type="date" [(ngModel)]="fechaCese" name="fechaCese">
+          <input id="fechaCese" type="date" [(ngModel)]="fechaCese" name="fechaCese" (change)="actualizarSaldoCese()">
         </div>
         <div class="form-group">
           <label for="motivoCese">Motivo</label>
@@ -554,7 +562,8 @@
         <div class="form-group">
           <label for="diasVac">Días de vacaciones ganadas y no gozadas</label>
           <input id="diasVac" type="number" min="0" max="90" [(ngModel)]="diasVacacionesPendientes" name="diasVac">
-          <small class="hint">Solo de años completos que no tomó. Ej.: un año sin vacaciones = 30 días (15 en MYPE).</small>
+          <small class="hint" *ngIf="saldoCese !== null">Según el registro de vacaciones a la fecha de cese: {{ saldoCese }} días. Puedes corregirlo.</small>
+          <small class="hint" *ngIf="saldoCese === null">Solo de años completos que no tomó. Ej.: un año sin vacaciones = 30 días (15 en MYPE).</small>
         </div>
       </div>
 
@@ -610,5 +619,76 @@
         </button>
       </ng-container>
     </div>
+  </div>
+</div>
+
+<!-- Modal: vacaciones -->
+<div class="modal-backdrop" *ngIf="trabajadorVacaciones">
+  <div class="modal modal-vacaciones">
+    <div class="modal-header">
+      <div>
+        <h3>Vacaciones</h3>
+        <p>{{ trabajadorVacaciones.nombres }} {{ trabajadorVacaciones.apellidos }} · ingresó el {{ formatearFecha(trabajadorVacaciones.fechaIngreso) }}</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarVacaciones()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="vacaciones as v">
+      <div class="vac-saldo">
+        <div><span>Ganados</span><strong>{{ v.saldo.ganados }}</strong><small>{{ v.saldo.aniosCompletos }} año(s) × {{ v.saldo.diasPorAnio }}</small></div>
+        <div><span>Gozados</span><strong>{{ v.saldo.gozados }}</strong><small>hasta hoy</small></div>
+        <div class="destacado" [class.negativo]="v.saldo.pendientes < 0">
+          <span>{{ v.saldo.pendientes < 0 ? 'Adelantados' : 'Pendientes' }}</span>
+          <strong>{{ v.saldo.pendientes < 0 ? -v.saldo.pendientes : v.saldo.pendientes }}</strong>
+          <small *ngIf="v.saldo.proximoVencimiento">gozar antes del {{ formatearFecha(v.saldo.proximoVencimiento) }}</small>
+          <small *ngIf="!v.saldo.proximoVencimiento">días</small>
+        </div>
+        <div><span>En curso</span><strong>{{ v.saldo.truncos }}</strong><small>del año actual</small></div>
+      </div>
+
+      <div class="vac-alerta" *ngIf="v.saldo.vencidos > 0">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ v.saldo.vencidos }} días no se gozaron dentro del plazo legal. Corresponde indemnización vacacional.
+      </div>
+
+      <h4>Registrar vacaciones</h4>
+      <div class="vac-form">
+        <div class="form-group">
+          <label for="vacInicio">Desde</label>
+          <input id="vacInicio" type="date" [(ngModel)]="nuevaVacacion.fechaInicio" name="vacInicio">
+        </div>
+        <div class="form-group">
+          <label for="vacFin">Hasta</label>
+          <input id="vacFin" type="date" [(ngModel)]="nuevaVacacion.fechaFin" name="vacFin">
+        </div>
+        <div class="form-group">
+          <label for="vacObs">Observación</label>
+          <input id="vacObs" type="text" maxlength="250" [(ngModel)]="nuevaVacacion.observacion" name="vacObs" placeholder="Opcional">
+        </div>
+        <button type="button" class="btn-primary" (click)="registrarVacacion()" [disabled]="guardandoVacacion || !diasNuevaVacacion">
+          {{ diasNuevaVacacion ? 'Registrar ' + diasNuevaVacacion + ' días' : 'Registrar' }}
+        </button>
+      </div>
+      <small class="hint" *ngIf="diasNuevaVacacion && diasNuevaVacacion > v.saldo.pendientes">
+        Supera los días pendientes: quedarán como vacaciones adelantadas.
+      </small>
+
+      <h4>Historial</h4>
+      <div class="vac-vacio" *ngIf="v.registros.length === 0">Aún no hay vacaciones registradas.</div>
+      <div class="vac-registro" *ngFor="let r of v.registros">
+        <div>
+          <strong>{{ formatearFecha(r.fechaInicio) }} – {{ formatearFecha(r.fechaFin) }}</strong>
+          <small>{{ r.dias }} días<span *ngIf="r.observacion"> · {{ r.observacion }}</span></small>
+        </div>
+        <button type="button" class="btn-icon" title="Eliminar" (click)="eliminarVacacion(r.id)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+      <small class="hint">Los días se pagan como "Remuneración vacacional" en la planilla del mes.</small>
+    </div>
+
+    <div class="modal-error" *ngIf="errorVacaciones">{{ errorVacaciones }}</div>
   </div>
 </div>

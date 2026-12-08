@@ -703,3 +703,148 @@ td strong {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Vacaciones ===== */
+.vac-aviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--warning-bg);
+  color: var(--warning);
+  white-space: nowrap;
+}
+
+.vac-aviso.vencidas {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.modal-vacaciones {
+  width: 680px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-vacaciones .modal-body {
+  overflow-y: auto;
+}
+
+.modal-vacaciones h4 {
+  margin: 22px 0 10px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.vac-saldo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.vac-saldo > div {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vac-saldo span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.vac-saldo strong {
+  font-size: 22px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.vac-saldo small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.vac-saldo .destacado {
+  background: var(--primary-soft);
+}
+
+.vac-saldo .destacado strong {
+  color: var(--primary);
+}
+
+.vac-saldo .destacado.negativo strong {
+  color: var(--warning);
+}
+
+.vac-alerta {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+}
+
+.vac-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.vac-form .btn-primary {
+  white-space: nowrap;
+  height: 42px;
+}
+
+.vac-registro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.vac-registro strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.vac-registro small,
+.vac-vacio {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.btn-icon {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.btn-icon:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .vac-saldo,
+  .vac-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -328,7 +328,8 @@ export class Planillas implements OnInit {
       || ((linea.conceptoCodigo === 'CTS' || linea.conceptoCodigo === 'CTS_TRUNCA') && obs.startsWith('Sueldo '))
       || (linea.conceptoCodigo === 'GRATIFICACION_TRUNCA' && obs.includes(' del semestre'))
       || (linea.conceptoCodigo === 'VACACIONES_TRUNCAS' && obs.startsWith('Récord '))
-      || (linea.conceptoCodigo === 'VACACIONES_NO_GOZADAS' && obs.includes(' días · '));
+      || (linea.conceptoCodigo === 'VACACIONES_NO_GOZADAS' && obs.includes(' días · '))
+      || (linea.conceptoCodigo === 'REMUNERACION_VACACIONAL' && obs.includes(' de vacaciones ('));
     return explica ? obs.replace('\n', ' · ') : null;
   }
 
