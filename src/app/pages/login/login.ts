@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/services/auth';
+import { ThemeService } from '../../core/services/theme';
 
 @Component({
   selector: 'app-login',
@@ -14,10 +15,13 @@ export class Login {
 
   loading = false;
   errorMessage = '';
+  mostrarPassword = false;
+  readonly anio = new Date().getFullYear();
 
   constructor(
     private authService: Auth,
-    private router: Router
+    private router: Router,
+    public theme: ThemeService
   ) { }
 
   ingresar(): void {

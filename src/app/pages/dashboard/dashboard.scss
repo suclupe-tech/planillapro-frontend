@@ -10,18 +10,18 @@
   margin: 0;
   font-size: 26px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text);
 }
 
 .page-header p {
   margin: 6px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 15px;
 }
 
 .error-message {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--danger-bg);
+  color: var(--danger);
   border-radius: 8px;
   padding: 12px 14px;
   margin-bottom: 18px;
@@ -37,12 +37,12 @@
 }
 
 .summary-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 26px 28px;
   min-height: 118px;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 5px var(--shadow-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -55,13 +55,13 @@
 }
 
 .card-label {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .summary-card strong {
   font-size: 24px;
-  color: #111827;
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -74,24 +74,24 @@
 }
 
 .card-icon.blue {
-  color: #1d4ed8;
+  color: var(--primary-hover);
 }
 
 .card-icon.orange {
-  color: #f59e0b;
+  color: var(--warning);
 }
 
 .card-icon.green {
-  color: #16a34a;
+  color: var(--success);
 }
 
 .chart-card,
 .table-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px var(--shadow-color);
   margin-bottom: 26px;
 }
 
@@ -101,7 +101,7 @@
 
 .section-header h3 {
   margin: 0;
-  color: #111827;
+  color: var(--text);
   font-size: 20px;
   font-weight: 700;
 }
@@ -120,7 +120,7 @@
   justify-content: space-between;
   align-items: flex-end;
   padding-right: 10px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -128,8 +128,8 @@
   position: relative;
   flex: 1;
   height: 300px;
-  border-left: 1px solid #d1d5db;
-  border-bottom: 1px solid #d1d5db;
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
   padding: 10px 20px 0 20px;
 }
 
@@ -143,7 +143,7 @@
 }
 
 .grid-line {
-  border-top: 1px dashed #e5e7eb;
+  border-top: 1px dashed var(--border);
 }
 
 .bars-row {
@@ -169,7 +169,7 @@
 
 .bar-value {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-weight: 600;
   min-height: 18px;
   text-align: center;
@@ -178,7 +178,7 @@
 .bar {
   width: 100%;
   min-height: 10px;
-  background: #2563eb;
+  background: var(--primary);
   border-radius: 8px 8px 0 0;
   transition: all 0.2s ease;
   display: block;
@@ -190,8 +190,8 @@
   left: 50%;
   top: -34px;
   transform: translateX(-50%);
-  background: #111827;
-  color: #ffffff;
+  background: var(--tooltip-bg);
+  color: var(--on-primary);
   padding: 6px 8px;
   border-radius: 6px;
   font-size: 12px;
@@ -218,7 +218,7 @@
 
 .bar-label {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
@@ -228,41 +228,41 @@
 }
 
 .table-card th {
-  background: #f9fafb;
+  background: var(--surface-alt);
   text-align: left;
   padding: 14px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 700;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
 }
 
 .table-card td {
   padding: 14px;
-  color: #111827;
+  color: var(--text);
   font-size: 14px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border);
 }
 
 .badge {
   display: inline-block;
   padding: 5px 12px;
   border-radius: 999px;
-  background: #dcfce7;
-  color: #16a34a;
+  background: var(--success-bg);
+  color: var(--success);
   font-size: 12px;
   font-weight: 700;
 }
 
 .badge.closed {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--bg);
+  color: var(--text-soft);
 }
 
 .empty-message {
   padding: 32px;
   text-align: center;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
