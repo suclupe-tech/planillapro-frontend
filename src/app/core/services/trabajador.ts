@@ -36,6 +36,39 @@ export interface SolicitudLiquidacion {
   diasVacacionesPendientes: number;
 }
 
+export interface SaldoVacaciones {
+  diasPorAnio: number;
+  aniosCompletos: number;
+  ganados: number;
+  gozados: number;
+  pendientes: number;
+  vencidos: number;
+  proximoVencimiento: string | null;
+  truncos: number;
+}
+
+export interface RegistroVacacion {
+  id: number;
+  fechaInicio: string;
+  fechaFin: string;
+  dias: number;
+  observacion: string | null;
+}
+
+export interface VacacionesTrabajador {
+  trabajadorId: number;
+  fecha: string;
+  saldo: SaldoVacaciones;
+  registros: RegistroVacacion[];
+}
+
+export interface AlertaVacaciones {
+  trabajadorId: number;
+  pendientes: number;
+  vencidos: number;
+  proximoVencimiento: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -91,6 +124,33 @@ export class TrabajadorService {
   /** Da de baja al trabajador y calcula su liquidación. Devuelve la liquidación como boleta. */
   liquidar(id: number, datos: SolicitudLiquidacion): Observable<Boleta> {
     return this.http.post<Boleta>(`${this.apiUrl}/${id}/liquidacion`, datos, {
+      headers: this.getHeaders()
+    });
+  }
+
+  /** Saldo de vacaciones a una fecha (hoy si no se indica) y los periodos registrados. */
+  vacaciones(id: number, fecha?: string): Observable<VacacionesTrabajador> {
+    const query = fecha ? `?fecha=${fecha}` : '';
+    return this.http.get<VacacionesTrabajador>(`${this.apiUrl}/${id}/vacaciones${query}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  registrarVacacion(id: number, datos: { fechaInicio: string; fechaFin: string; observacion: string }): Observable<RegistroVacacion> {
+    return this.http.post<RegistroVacacion>(`${this.apiUrl}/${id}/vacaciones`, datos, {
+      headers: this.getHeaders()
+    });
+  }
+
+  eliminarVacacion(id: number, vacacionId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/vacaciones/${vacacionId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  alertasVacaciones(): Observable<AlertaVacaciones[]> {
+    const empresaId = localStorage.getItem('empresaId');
+    return this.http.get<AlertaVacaciones[]>(`${this.apiUrl}/empresa/${empresaId}/vacaciones/alertas`, {
       headers: this.getHeaders()
     });
   }

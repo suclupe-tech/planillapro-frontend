@@ -1,5 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { MotivoCese, Trabajador, TrabajadorService } from '../../core/services/trabajador';
+import {
+  AlertaVacaciones,
+  MotivoCese,
+  Trabajador,
+  TrabajadorService,
+  VacacionesTrabajador
+} from '../../core/services/trabajador';
 import { Boleta, FormatoBoleta, LineaBoleta, PlanillaService } from '../../core/services/planilla';
 
 /** Motivos de cese que acepta el backend. */
@@ -62,6 +68,15 @@ export class Trabajadores implements OnInit {
 
   readonly afps = ['HABITAT', 'INTEGRA', 'PRIMA', 'PROFUTURO'];
 
+  // Vacaciones
+  alertasVacaciones = new Map<number, AlertaVacaciones>();
+  trabajadorVacaciones: Trabajador | null = null;
+  vacaciones: VacacionesTrabajador | null = null;
+  nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
+  guardandoVacacion = false;
+  errorVacaciones = '';
+  saldoCese: number | null = null;
+
   // Modal "Cese y liquidación"
   readonly motivosCese = MOTIVOS_CESE;
   trabajadorCese: Trabajador | null = null;
@@ -77,6 +92,101 @@ export class Trabajadores implements OnInit {
     private planillaService: PlanillaService
   ) { }
 
+  // ---------- Vacaciones ----------
+
+  cargarAlertasVacaciones(): void {
+    this.trabajadorService.alertasVacaciones().subscribe({
+      next: (alertas) => this.alertasVacaciones = new Map(alertas.map(a => [a.trabajadorId, a])),
+      error: () => this.alertasVacaciones = new Map()
+    });
+  }
+
+  /** Aviso para la lista: vacaciones vencidas, o pendientes que vencen en menos de 60 días. */
+  avisoVacaciones(trabajador: Trabajador): { tipo: 'vencidas' | 'por-vencer'; texto: string } | null {
+    const alerta = this.alertasVacaciones.get(trabajador.id);
+    if (!alerta || trabajador.estado !== 'ACTIVO') {
+      return null;
+    }
+    if (alerta.vencidos > 0) {
+      return { tipo: 'vencidas', texto: `${alerta.vencidos} días de vacaciones vencidos` };
+    }
+    if (alerta.pendientes > 0 && alerta.proximoVencimiento) {
+      const dias = (Date.parse(alerta.proximoVencimiento) - Date.now()) / 86_400_000;
+      if (dias <= 60) {
+        return { tipo: 'por-vencer', texto: `${alerta.pendientes} días vencen el ${this.formatearFecha(alerta.proximoVencimiento)}` };
+      }
+    }
+    return null;
+  }
+
+  abrirVacaciones(trabajador: Trabajador): void {
+    this.trabajadorVacaciones = trabajador;
+    this.vacaciones = null;
+    this.nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
+    this.errorVacaciones = '';
+    this.recargarVacaciones();
+  }
+
+  cerrarVacaciones(): void {
+    this.trabajadorVacaciones = null;
+  }
+
+  private recargarVacaciones(): void {
+    if (!this.trabajadorVacaciones) {
+      return;
+    }
+    this.trabajadorService.vacaciones(this.trabajadorVacaciones.id).subscribe({
+      next: (datos) => this.vacaciones = datos,
+      error: (error) => this.errorVacaciones = error.error?.message || 'No se pudo cargar las vacaciones'
+    });
+  }
+
+  /** Días calendario del periodo que se está registrando. */
+  get diasNuevaVacacion(): number {
+    const { fechaInicio, fechaFin } = this.nuevaVacacion;
+    if (!fechaInicio || !fechaFin || fechaFin < fechaInicio) {
+      return 0;
+    }
+    return Math.round((Date.parse(fechaFin) - Date.parse(fechaInicio)) / 86_400_000) + 1;
+  }
+
+  registrarVacacion(): void {
+    if (!this.trabajadorVacaciones) {
+      return;
+    }
+    if (!this.diasNuevaVacacion) {
+      this.errorVacaciones = 'Indica un rango de fechas válido';
+      return;
+    }
+    this.guardandoVacacion = true;
+    this.errorVacaciones = '';
+    this.trabajadorService.registrarVacacion(this.trabajadorVacaciones.id, this.nuevaVacacion).subscribe({
+      next: () => {
+        this.guardandoVacacion = false;
+        this.nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
+        this.recargarVacaciones();
+        this.cargarAlertasVacaciones();
+      },
+      error: (error) => {
+        this.guardandoVacacion = false;
+        this.errorVacaciones = error.error?.message || 'No se pudo registrar las vacaciones';
+      }
+    });
+  }
+
+  eliminarVacacion(vacacionId: number): void {
+    if (!this.trabajadorVacaciones || !confirm('¿Eliminar este periodo de vacaciones?')) {
+      return;
+    }
+    this.trabajadorService.eliminarVacacion(this.trabajadorVacaciones.id, vacacionId).subscribe({
+      next: () => {
+        this.recargarVacaciones();
+        this.cargarAlertasVacaciones();
+      },
+      error: (error) => this.errorVacaciones = error.error?.message || 'No se pudo eliminar'
+    });
+  }
+
   // ---------- Cese y liquidación ----------
 
   abrirCese(trabajador: Trabajador): void {
@@ -87,6 +197,22 @@ export class Trabajadores implements OnInit {
     this.diasVacacionesPendientes = 0;
     this.errorLiquidacion = '';
     this.liquidacion = null;
+    this.actualizarSaldoCese();
+  }
+
+  /** Propone los días pendientes según el registro de vacaciones a la fecha de cese. */
+  actualizarSaldoCese(): void {
+    const trabajador = this.trabajadorCese;
+    this.saldoCese = null;
+    if (!trabajador || !this.fechaCese) {
+      return;
+    }
+    this.trabajadorService.vacaciones(trabajador.id, this.fechaCese).subscribe({
+      next: (datos) => {
+        this.saldoCese = Math.max(0, datos.saldo.pendientes);
+        this.diasVacacionesPendientes = this.saldoCese;
+      }
+    });
   }
 
   cerrarCese(): void {
@@ -165,6 +291,7 @@ export class Trabajadores implements OnInit {
         this.trabajadores = data;
         this.aplicarFiltros();
         this.loading = false;
+        this.cargarAlertasVacaciones();
       },
       error: (error) => {
         console.log('ERROR TRABAJADORES COMPLETO:', error);
