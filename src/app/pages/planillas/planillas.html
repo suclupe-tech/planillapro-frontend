@@ -64,7 +64,9 @@
         <tbody>
           <tr *ngFor="let periodo of periodosFiltrados" [class.selected]="periodoSeleccionado?.id === periodo.id">
             <td class="strong">{{ periodo.nombre }}</td>
-            <td>{{ periodo.tipo | titlecase }}</td>
+            <td>
+              <span class="tipo-tag" [class.grati]="periodo.tipo === 'GRATIFICACION'">{{ nombreTipo(periodo.tipo) }}</span>
+            </td>
             <td>{{ periodo.fechaInicio | date: 'dd/MM/yyyy' }}</td>
             <td>{{ periodo.fechaFin | date: 'dd/MM/yyyy' }}</td>
             <td>
@@ -180,19 +182,53 @@
       <div class="modal-header">
         <div>
           <h3>Nueva planilla</h3>
-          <p>Planilla mensual de remuneraciones</p>
+          <p>Elige el tipo de planilla y el periodo</p>
         </div>
         <button class="btn-close" (click)="cerrarNuevo()"><i class="bi bi-x-lg"></i></button>
       </div>
 
       <form class="modal-body" (ngSubmit)="guardarNuevo()">
         <div class="form-group">
+          <label>Tipo</label>
+          <div class="segmented">
+            <button type="button" [class.active]="nuevoTipo === 'MENSUAL'" (click)="cambiarTipo('MENSUAL')">
+              Mensual <small>Sueldos del mes</small>
+            </button>
+            <button type="button" [class.active]="nuevoTipo === 'GRATIFICACION'" (click)="cambiarTipo('GRATIFICACION')">
+              Gratificación <small>Julio o diciembre</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row" *ngIf="nuevoTipo === 'GRATIFICACION'">
+          <div class="form-group">
+            <label for="semestre">Gratificación de</label>
+            <select id="semestre" name="semestre" [(ngModel)]="nuevoSemestre" (ngModelChange)="actualizarNombreSugerido()">
+              <option value="JULIO">Julio (ene – jun)</option>
+              <option value="DICIEMBRE">Diciembre (jul – dic)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="anio">Año</label>
+            <input id="anio" type="number" name="anio" min="2000" max="2100"
+                   [(ngModel)]="nuevoAnio" (ngModelChange)="actualizarNombreSugerido()">
+          </div>
+        </div>
+
+        <small class="hint" *ngIf="nuevoTipo === 'GRATIFICACION'">
+          Se calcula según el régimen de la empresa: general (1 sueldo), pequeña empresa (½ sueldo).
+          Las microempresas no pagan gratificación.
+        </small>
+
+        <div class="form-group" *ngIf="nuevoTipo === 'MENSUAL'">
           <label for="mes">Mes</label>
           <input id="mes" type="month" name="mes" [(ngModel)]="nuevoMes" (ngModelChange)="actualizarNombreSugerido()">
-          <small *ngIf="rangoNuevo">
-            Del {{ rangoNuevo.inicio | date: 'dd/MM/yyyy' }} al {{ rangoNuevo.fin | date: 'dd/MM/yyyy' }}
-          </small>
         </div>
+
+        <p class="rango" *ngIf="rangoNuevo">
+          <i class="bi bi-calendar-range"></i>
+          Del {{ rangoNuevo.inicio | date: 'dd/MM/yyyy' }} al {{ rangoNuevo.fin | date: 'dd/MM/yyyy' }}
+        </p>
 
         <div class="form-group">
           <label for="nombre">Nombre</label>
