@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Boleta,
+  LineaBoleta,
   FormatoBoleta,
   PeriodoPlanilla,
   PlanillaService,
@@ -10,13 +11,15 @@ import {
 } from '../../core/services/planilla';
 
 type Filtro = 'TODOS' | 'ABIERTO' | 'CERRADO';
-type TipoPlanilla = 'MENSUAL' | 'GRATIFICACION';
+type TipoPlanilla = 'MENSUAL' | 'GRATIFICACION' | 'CTS';
+type DepositoCts = 'MAYO' | 'NOVIEMBRE';
 type Semestre = 'JULIO' | 'DICIEMBRE';
 
 /** Nombre legible del tipo de periodo para la tabla. */
 const NOMBRES_TIPO: Record<string, string> = {
   MENSUAL: 'Mensual',
-  GRATIFICACION: 'Gratificación'
+  GRATIFICACION: 'Gratificación',
+  CTS: 'CTS'
 };
 
 const MESES = [
@@ -49,7 +52,9 @@ export class Planillas implements OnInit {
   nuevoTipo: TipoPlanilla = 'MENSUAL';
   nuevoMes = '';           // formato "2026-07" (input type="month"), solo MENSUAL
   nuevoSemestre: Semestre = 'JULIO';
+  nuevoDeposito: DepositoCts = 'MAYO';
   nuevoAnio = new Date().getFullYear();
+  nuevoAnioCts = new Date().getFullYear();
   nuevoNombre = '';
   guardando = false;
   errorNuevo = '';
@@ -115,6 +120,9 @@ export class Planillas implements OnInit {
     // Gratificación sugerida: la próxima que toca pagar.
     this.nuevoAnio = hoy.getFullYear();
     this.nuevoSemestre = hoy.getMonth() < 7 ? 'JULIO' : 'DICIEMBRE';
+    // CTS sugerida: el próximo depósito (mayo o noviembre).
+    this.nuevoDeposito = hoy.getMonth() >= 4 && hoy.getMonth() <= 10 ? 'NOVIEMBRE' : 'MAYO';
+    this.nuevoAnioCts = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear();
     this.actualizarNombreSugerido();
     this.errorNuevo = '';
     this.mostrarNuevo = true;
@@ -131,6 +139,12 @@ export class Planillas implements OnInit {
 
   /** Propone el nombre: "Planilla Julio 2026" o "Gratificación Diciembre 2026". */
   actualizarNombreSugerido(): void {
+    if (this.nuevoTipo === 'CTS') {
+      const mes = this.nuevoDeposito === 'MAYO' ? 'Mayo' : 'Noviembre';
+      this.nuevoNombre = `CTS ${mes} ${this.nuevoAnioCts}`;
+      return;
+    }
+
     if (this.nuevoTipo === 'GRATIFICACION') {
       const mes = this.nuevoSemestre === 'JULIO' ? 'Julio' : 'Diciembre';
       this.nuevoNombre = `Gratificación ${mes} ${this.nuevoAnio}`;
@@ -148,6 +162,17 @@ export class Planillas implements OnInit {
    * y la de diciembre cubre julio–diciembre (así lo exige el backend).
    */
   get rangoNuevo(): { inicio: string; fin: string } | null {
+    if (this.nuevoTipo === 'CTS') {
+      // Depósito de mayo: nov del año anterior – abril. Depósito de noviembre: mayo – octubre.
+      const anio = Number(this.nuevoAnioCts);
+      if (!Number.isInteger(anio) || anio < 2000 || anio > 2100) {
+        return null;
+      }
+      return this.nuevoDeposito === 'MAYO'
+        ? { inicio: `${anio - 1}-11-01`, fin: `${anio}-04-30` }
+        : { inicio: `${anio}-05-01`, fin: `${anio}-10-31` };
+    }
+
     if (this.nuevoTipo === 'GRATIFICACION') {
       const anio = Number(this.nuevoAnio);
       if (!Number.isInteger(anio) || anio < 2000 || anio > 2100) {
@@ -292,6 +317,15 @@ export class Planillas implements OnInit {
       return ['AFP', afp, comision].filter(Boolean).join(' ');
     }
     return b.sistemaPension || '—';
+  }
+
+  /** Cómo se calculó un ingreso (días, horas extra, CTS), si el backend lo explica. */
+  detalleCalculo(linea: LineaBoleta): string | null {
+    const obs = linea.observacion || '';
+    const explica = (linea.conceptoCodigo === 'SUELDO_BASICO' && obs.endsWith(' días'))
+      || (linea.conceptoCodigo === 'HORAS_EXTRA' && obs.includes(' h al '))
+      || (linea.conceptoCodigo === 'CTS' && obs.startsWith('Sueldo '));
+    return explica ? obs.replace('\n', ' · ') : null;
   }
 
   cerrarBoleta(): void {

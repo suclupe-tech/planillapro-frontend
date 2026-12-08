@@ -65,7 +65,7 @@
           <tr *ngFor="let periodo of periodosFiltrados" [class.selected]="periodoSeleccionado?.id === periodo.id">
             <td class="strong">{{ periodo.nombre }}</td>
             <td>
-              <span class="tipo-tag" [class.grati]="periodo.tipo === 'GRATIFICACION'">{{ nombreTipo(periodo.tipo) }}</span>
+              <span class="tipo-tag" [class.grati]="periodo.tipo === 'GRATIFICACION'" [class.cts]="periodo.tipo === 'CTS'">{{ nombreTipo(periodo.tipo) }}</span>
             </td>
             <td>{{ periodo.fechaInicio | date: 'dd/MM/yyyy' }}</td>
             <td>{{ periodo.fechaFin | date: 'dd/MM/yyyy' }}</td>
@@ -130,7 +130,7 @@
           <strong class="negative">S/ {{ resumen.totalDescuentos | number: '1.2-2' }}</strong>
         </div>
         <div class="total-box highlight">
-          <span>Neto a pagar</span>
+          <span>{{ periodoSeleccionado.tipo === 'CTS' ? 'Total a depositar' : 'Neto a pagar' }}</span>
           <strong>S/ {{ resumen.totalNetoPagar | number: '1.2-2' }}</strong>
         </div>
       </div>
@@ -197,6 +197,9 @@
             <button type="button" [class.active]="nuevoTipo === 'GRATIFICACION'" (click)="cambiarTipo('GRATIFICACION')">
               Gratificación <small>Julio o diciembre</small>
             </button>
+            <button type="button" [class.active]="nuevoTipo === 'CTS'" (click)="cambiarTipo('CTS')">
+              CTS <small>Mayo o noviembre</small>
+            </button>
           </div>
         </div>
 
@@ -218,6 +221,26 @@
         <small class="hint" *ngIf="nuevoTipo === 'GRATIFICACION'">
           Se calcula según el régimen de la empresa: general (1 sueldo), pequeña empresa (½ sueldo).
           Las microempresas no pagan gratificación.
+        </small>
+
+        <div class="form-row" *ngIf="nuevoTipo === 'CTS'">
+          <div class="form-group">
+            <label for="deposito">Depósito de</label>
+            <select id="deposito" name="deposito" [(ngModel)]="nuevoDeposito" (ngModelChange)="actualizarNombreSugerido()">
+              <option value="MAYO">Mayo (nov – abr)</option>
+              <option value="NOVIEMBRE">Noviembre (may – oct)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="anioCts">Año</label>
+            <input id="anioCts" type="number" name="anioCts" min="2000" max="2100"
+                   [(ngModel)]="nuevoAnioCts" (ngModelChange)="actualizarNombreSugerido()">
+          </div>
+        </div>
+
+        <small class="hint" *ngIf="nuevoTipo === 'CTS'">
+          Usa el sueldo, la asignación familiar, 1/6 de la gratificación del semestre y el promedio de horas extra.
+          Calcula primero la gratificación del semestre. Pequeña empresa: la mitad. Microempresa: no paga CTS.
         </small>
 
         <div class="form-group" *ngIf="nuevoTipo === 'MENSUAL'">
@@ -267,16 +290,19 @@
           <div><span>Sueldo básico</span><strong>S/ {{ boleta.sueldoBase | number: '1.2-2' }}</strong></div>
           <div><span>Pensión</span><strong>{{ pensionBoleta(boleta) }}</strong></div>
           <div><span>Días laborados</span><strong>{{ boleta.diasLaborados ?? '—' }}</strong></div>
-          <div><span>Horas extra</span><strong>{{ boleta.horasExtra || 0 }}</strong></div>
+          <div><span>Horas extra</span><strong>{{ boleta.horasExtra ?? '—' }}</strong></div>
         </div>
 
         <div class="boleta-columns">
           <div>
             <h4>Ingresos</h4>
-            <div class="line" *ngFor="let l of boleta.ingresos">
-              <span>{{ l.conceptoNombre }}</span>
-              <span>{{ l.monto | number: '1.2-2' }}</span>
-            </div>
+            <ng-container *ngFor="let l of boleta.ingresos">
+              <div class="line" [class.with-detail]="detalleCalculo(l)">
+                <span>{{ l.conceptoNombre }}</span>
+                <span>{{ l.monto | number: '1.2-2' }}</span>
+              </div>
+              <div class="line-detail" *ngIf="detalleCalculo(l) as detalle">{{ detalle }}</div>
+            </ng-container>
             <div class="line total">
               <span>Total ingresos</span>
               <span>{{ boleta.totalIngresos | number: '1.2-2' }}</span>
@@ -312,7 +338,7 @@
         </div>
 
         <div class="neto">
-          <span>Neto a pagar</span>
+          <span>{{ periodoSeleccionado?.tipo === 'CTS' ? 'Monto a depositar en la cuenta CTS' : 'Neto a pagar' }}</span>
           <strong>S/ {{ boleta.netoPagar | number: '1.2-2' }}</strong>
         </div>
 

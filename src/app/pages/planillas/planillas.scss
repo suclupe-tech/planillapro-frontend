@@ -492,6 +492,18 @@
   color: var(--text);
 }
 
+.line.with-detail {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.line-detail {
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .line.empty {
   color: var(--text-muted);
 }
@@ -559,9 +571,15 @@
   border-color: transparent;
 }
 
+.tipo-tag.cts {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: transparent;
+}
+
 .segmented {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
 
