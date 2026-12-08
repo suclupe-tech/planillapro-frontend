@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { EmpresaService } from '../../core/services/empresa';
 
 @Component({
   selector: 'app-sidebar',
@@ -6,11 +8,35 @@ import { Component } from '@angular/core';
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss'
 })
-export class Sidebar {
+export class Sidebar implements OnInit, OnDestroy {
   companyLogoUrl = '';
+  private nombreEmpresa = '';
+  private suscripcion?: Subscription;
+
+  constructor(private empresaService: EmpresaService) { }
+
+  ngOnInit(): void {
+    // Se actualiza solo cuando se guardan cambios en "Mi empresa".
+    this.suscripcion = this.empresaService.empresaActual$.subscribe(empresa => {
+      if (empresa) {
+        this.companyLogoUrl = empresa.logo || '';
+        this.nombreEmpresa = empresa.razonSocial;
+      }
+    });
+
+    // Solo los administradores pueden consultar la empresa; para otros roles quedan las iniciales.
+    const rol = localStorage.getItem('rolNombre') || '';
+    if (['SUPER_ADMIN', 'ADMIN_EMPRESA'].includes(rol)) {
+      this.empresaService.obtenerEmpresaActual().subscribe({ error: () => { } });
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.suscripcion?.unsubscribe();
+  }
 
   get companyName(): string {
-    return localStorage.getItem('empresaRazonSocial') || 'PlanillaPro';
+    return this.nombreEmpresa || localStorage.getItem('empresaRazonSocial') || 'PlanillaPro';
   }
 
   get companyInitials(): string {

@@ -1,13 +1,160 @@
-<div class="simple-page">
+<div class="empresa-page">
   <div class="page-header">
-    <h2>Empresas</h2>
-    <p>Gestión de empresas registradas en PlanillaPro</p>
+    <div>
+      <h2>Mi empresa</h2>
+      <p>Datos que aparecen en boletas y reportes, y régimen laboral para el cálculo</p>
+    </div>
   </div>
 
-  <section class="card">
-    <div class="empty-state">
-      <h3>Módulo de empresas</h3>
-      <p>Desde aquí se administrarán los datos de la empresa, RUC, dirección y logo.</p>
-    </div>
+  <!-- Sin permiso -->
+  <section class="card empty" *ngIf="!puedeEditar">
+    <i class="bi bi-shield-lock"></i>
+    <h3>Sin acceso</h3>
+    <p>Solo el administrador de la empresa puede ver y modificar estos datos.</p>
   </section>
+
+  <div class="state" *ngIf="puedeEditar && cargando">
+    <span class="spinner"></span> Cargando datos de la empresa...
+  </div>
+
+  <section class="card empty error" *ngIf="puedeEditar && !cargando && errorCarga">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>{{ errorCarga }}</p>
+    <button type="button" class="btn-secondary" (click)="cargar()">Reintentar</button>
+  </section>
+
+  <form *ngIf="puedeEditar && !cargando && !errorCarga" (ngSubmit)="guardar()">
+    <!-- Identidad -->
+    <section class="card">
+      <div class="identity">
+        <div class="logo-box">
+          <img *ngIf="form.logo; else sinLogo" [src]="form.logo" alt="Logo de la empresa">
+          <ng-template #sinLogo><span>{{ iniciales }}</span></ng-template>
+        </div>
+
+        <div class="identity-info">
+          <h3>{{ form.razonSocial || 'Empresa' }}</h3>
+          <p>RUC {{ form.ruc }}</p>
+          <div class="logo-actions">
+            <label class="btn-secondary small">
+              <i class="bi bi-upload"></i> {{ form.logo ? 'Cambiar logo' : 'Subir logo' }}
+              <input type="file" accept="image/png,image/jpeg,image/webp" (change)="elegirLogo($event)" hidden>
+            </label>
+            <button type="button" class="btn-link" *ngIf="form.logo" (click)="quitarLogo()">Quitar</button>
+          </div>
+          <small>PNG, JPG o WEBP · máximo 200 KB · se muestra en el menú lateral</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Datos generales -->
+    <section class="card">
+      <h3 class="section-title"><i class="bi bi-building"></i> Datos generales</h3>
+
+      <div class="grid">
+        <div class="field">
+          <label for="ruc">RUC</label>
+          <input id="ruc" name="ruc" [(ngModel)]="form.ruc" readonly class="readonly">
+          <small>No se puede modificar. Si es incorrecto, contacta al administrador del sistema.</small>
+        </div>
+
+        <div class="field">
+          <label for="razonSocial">Razón social <span class="req">*</span></label>
+          <input id="razonSocial" name="razonSocial" maxlength="150" [(ngModel)]="form.razonSocial">
+        </div>
+
+        <div class="field">
+          <label for="nombreComercial">Nombre comercial</label>
+          <input id="nombreComercial" name="nombreComercial" maxlength="150" [(ngModel)]="form.nombreComercial">
+        </div>
+
+        <div class="field">
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" name="telefono" maxlength="20" [(ngModel)]="form.telefono">
+        </div>
+
+        <div class="field full">
+          <label for="direccion">Dirección fiscal</label>
+          <input id="direccion" name="direccion" maxlength="250" [(ngModel)]="form.direccion">
+        </div>
+
+        <div class="field">
+          <label for="email">Email de contacto</label>
+          <input id="email" type="email" name="email" maxlength="120" [(ngModel)]="form.email">
+        </div>
+      </div>
+    </section>
+
+    <!-- Representante legal -->
+    <section class="card">
+      <h3 class="section-title"><i class="bi bi-person-badge"></i> Representante legal</h3>
+
+      <div class="grid">
+        <div class="field full">
+          <label for="representanteLegal">Nombre completo</label>
+          <input id="representanteLegal" name="representanteLegal" maxlength="150" [(ngModel)]="form.representanteLegal">
+        </div>
+
+        <div class="field">
+          <label for="repTipo">Tipo de documento</label>
+          <select id="repTipo" name="representanteTipoDocumento" [(ngModel)]="form.representanteTipoDocumento">
+            <option value="DNI">DNI</option>
+            <option value="CE">Carnet de Extranjería</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="repDoc">Número de documento</label>
+          <input id="repDoc" name="representanteNumeroDocumento"
+                 [maxlength]="form.representanteTipoDocumento === 'DNI' ? 8 : 12"
+                 [(ngModel)]="form.representanteNumeroDocumento">
+        </div>
+      </div>
+    </section>
+
+    <!-- Régimen laboral -->
+    <section class="card">
+      <h3 class="section-title"><i class="bi bi-briefcase"></i> Régimen laboral</h3>
+      <p class="section-help">Define cómo se calculan gratificaciones y beneficios de todos los trabajadores.</p>
+
+      <div class="regimenes">
+        <button
+          type="button"
+          class="regimen"
+          *ngFor="let r of regimenes"
+          [class.active]="form.regimenLaboral === r.valor"
+          (click)="form.regimenLaboral = r.valor"
+          [attr.aria-pressed]="form.regimenLaboral === r.valor"
+        >
+          <span class="regimen-head">
+            <i class="bi" [class.bi-check-circle-fill]="form.regimenLaboral === r.valor" [class.bi-circle]="form.regimenLaboral !== r.valor"></i>
+            {{ r.titulo }}
+          </span>
+          <span class="regimen-resumen">{{ r.resumen }}</span>
+          <ul>
+            <li *ngFor="let d of r.detalle">{{ d }}</li>
+          </ul>
+        </button>
+      </div>
+
+      <div class="warning" *ngIf="cambioRegimen">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        Cambiar el régimen afecta el cálculo de las planillas abiertas. Las cerradas no cambian.
+      </div>
+    </section>
+
+    <!-- Barra de guardar -->
+    <div class="save-bar" [class.visible]="hayCambios || errorGuardar || exito">
+      <span class="save-msg error" *ngIf="errorGuardar"><i class="bi bi-exclamation-circle"></i> {{ errorGuardar }}</span>
+      <span class="save-msg ok" *ngIf="!errorGuardar && exito"><i class="bi bi-check-circle-fill"></i> {{ exito }}</span>
+      <span class="save-msg" *ngIf="!errorGuardar && !exito && hayCambios">Tienes cambios sin guardar</span>
+
+      <div class="save-actions">
+        <button type="button" class="btn-secondary" (click)="descartar()" [disabled]="!hayCambios || guardando">Descartar</button>
+        <button type="submit" class="btn-primary" [disabled]="!hayCambios || guardando">
+          {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </div>
+  </form>
 </div>
