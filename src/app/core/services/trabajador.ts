@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Boleta } from './planilla';
 
 export interface Trabajador {
   id: number;
@@ -24,6 +25,15 @@ export interface Trabajador {
   tipoComisionAfp: 'FLUJO' | 'MIXTA' | null;
   cuspp: string | null;
   tieneAsignacionFamiliar: boolean | null;
+}
+
+export type MotivoCese =
+  'RENUNCIA' | 'TERMINO_CONTRATO' | 'MUTUO_DISENSO' | 'DESPIDO' | 'JUBILACION' | 'FALLECIMIENTO' | 'OTRO';
+
+export interface SolicitudLiquidacion {
+  fechaCese: string;
+  motivoCese: MotivoCese;
+  diasVacacionesPendientes: number;
 }
 
 @Injectable({
@@ -76,6 +86,13 @@ export class TrabajadorService {
         headers: this.getHeaders()
       }
     );
+  }
+
+  /** Da de baja al trabajador y calcula su liquidación. Devuelve la liquidación como boleta. */
+  liquidar(id: number, datos: SolicitudLiquidacion): Observable<Boleta> {
+    return this.http.post<Boleta>(`${this.apiUrl}/${id}/liquidacion`, datos, {
+      headers: this.getHeaders()
+    });
   }
 
   reactivar(id: number): Observable<Trabajador> {

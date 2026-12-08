@@ -577,6 +577,12 @@
   border-color: transparent;
 }
 
+.tipo-tag.liquidacion {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: transparent;
+}
+
 .segmented {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

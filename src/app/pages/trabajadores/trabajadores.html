@@ -105,9 +105,9 @@
               <button
                 *ngIf="trabajador.estado === 'ACTIVO'"
                 type="button"
-                title="Inactivar"
+                title="Cese y liquidación"
                 class="btn-action-danger"
-                (click)="inactivarTrabajador(trabajador)"
+                (click)="abrirCese(trabajador)"
               >
                 <i class="bi bi-person-x"></i>
               </button>
@@ -522,6 +522,93 @@
               : 'Guardar Trabajador'
         }}
       </button>
+    </div>
+  </div>
+</div>
+<!-- Modal: cese y liquidación -->
+<div class="modal-backdrop" *ngIf="trabajadorCese">
+  <div class="modal modal-cese">
+    <div class="modal-header">
+      <div>
+        <h3>{{ liquidacion ? 'Liquidación calculada' : 'Cese y liquidación' }}</h3>
+        <p>{{ trabajadorCese.nombres }} {{ trabajadorCese.apellidos }} · ingresó el {{ formatearFecha(trabajadorCese.fechaIngreso) }}</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarCese()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Paso 1: datos del cese -->
+    <div class="modal-body" *ngIf="!liquidacion">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fechaCese">Fecha de cese (último día de trabajo)</label>
+          <input id="fechaCese" type="date" [(ngModel)]="fechaCese" name="fechaCese">
+        </div>
+        <div class="form-group">
+          <label for="motivoCese">Motivo</label>
+          <select id="motivoCese" [(ngModel)]="motivoCese" name="motivoCese">
+            <option *ngFor="let m of motivosCese" [value]="m.valor">{{ m.texto }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="diasVac">Días de vacaciones ganadas y no gozadas</label>
+          <input id="diasVac" type="number" min="0" max="90" [(ngModel)]="diasVacacionesPendientes" name="diasVac">
+          <small class="hint">Solo de años completos que no tomó. Ej.: un año sin vacaciones = 30 días (15 en MYPE).</small>
+        </div>
+      </div>
+
+      <div class="cese-aviso">
+        <i class="bi bi-info-circle"></i>
+        <span>
+          Se calculan CTS, gratificación y vacaciones truncas. El trabajador queda <strong>inactivo</strong>.
+          Los días trabajados del último mes se pagan en la planilla mensual. La liquidación se paga dentro de las 48 horas.
+        </span>
+      </div>
+    </div>
+
+    <!-- Paso 2: resultado -->
+    <div class="modal-body" *ngIf="liquidacion">
+      <div class="liq-lineas">
+        <div class="liq-linea" *ngFor="let l of liquidacion.ingresos">
+          <div>
+            <span>{{ l.conceptoNombre }}</span>
+            <small *ngIf="detalleLinea(l) as detalle">{{ detalle }}</small>
+          </div>
+          <strong>{{ l.monto | number: '1.2-2' }}</strong>
+        </div>
+        <div class="liq-linea descuento" *ngFor="let l of liquidacion.descuentos">
+          <div><span>{{ l.conceptoNombre }}</span><small>Descuento sobre vacaciones</small></div>
+          <strong>− {{ l.monto | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+      <div class="liq-total">
+        <span>Total a pagar</span>
+        <strong>S/ {{ liquidacion.netoPagar | number: '1.2-2' }}</strong>
+      </div>
+      <small class="hint" *ngIf="liquidacion.aportesEmpleador.length">
+        La empresa además aporta EsSalud: S/ {{ liquidacion.totalAportesEmpleador | number: '1.2-2' }}.
+        La liquidación también aparece en Planillas.
+      </small>
+    </div>
+
+    <div class="modal-error" *ngIf="errorLiquidacion">{{ errorLiquidacion }}</div>
+
+    <div class="modal-footer">
+      <ng-container *ngIf="!liquidacion">
+        <button type="button" class="btn-secondary" (click)="cerrarCese()">Cancelar</button>
+        <button type="button" class="btn-danger" (click)="calcularLiquidacion()" [disabled]="calculandoLiquidacion">
+          {{ calculandoLiquidacion ? 'Calculando…' : 'Registrar cese y calcular' }}
+        </button>
+      </ng-container>
+      <ng-container *ngIf="liquidacion">
+        <button type="button" class="btn-secondary" (click)="descargarLiquidacion('DUPLICADO')">
+          <i class="bi bi-printer"></i> PDF para imprimir
+        </button>
+        <button type="button" class="btn-primary" (click)="descargarLiquidacion('DIGITAL')">
+          <i class="bi bi-download"></i> PDF digital
+        </button>
+      </ng-container>
     </div>
   </div>
 </div>

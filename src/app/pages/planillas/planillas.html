@@ -65,7 +65,7 @@
           <tr *ngFor="let periodo of periodosFiltrados" [class.selected]="periodoSeleccionado?.id === periodo.id">
             <td class="strong">{{ periodo.nombre }}</td>
             <td>
-              <span class="tipo-tag" [class.grati]="periodo.tipo === 'GRATIFICACION'" [class.cts]="periodo.tipo === 'CTS'">{{ nombreTipo(periodo.tipo) }}</span>
+              <span class="tipo-tag" [class.grati]="periodo.tipo === 'GRATIFICACION'" [class.cts]="periodo.tipo === 'CTS'" [class.liquidacion]="periodo.tipo === 'LIQUIDACION'">{{ nombreTipo(periodo.tipo) }}</span>
             </td>
             <td>{{ periodo.fechaInicio | date: 'dd/MM/yyyy' }}</td>
             <td>{{ periodo.fechaFin | date: 'dd/MM/yyyy' }}</td>
@@ -130,7 +130,7 @@
           <strong class="negative">S/ {{ resumen.totalDescuentos | number: '1.2-2' }}</strong>
         </div>
         <div class="total-box highlight">
-          <span>{{ periodoSeleccionado.tipo === 'CTS' ? 'Total a depositar' : 'Neto a pagar' }}</span>
+          <span>{{ periodoSeleccionado.tipo === 'CTS' ? 'Total a depositar' : periodoSeleccionado.tipo === 'LIQUIDACION' ? 'Total a pagar' : 'Neto a pagar' }}</span>
           <strong>S/ {{ resumen.totalNetoPagar | number: '1.2-2' }}</strong>
         </div>
       </div>
@@ -338,7 +338,7 @@
         </div>
 
         <div class="neto">
-          <span>{{ periodoSeleccionado?.tipo === 'CTS' ? 'Monto a depositar en la cuenta CTS' : 'Neto a pagar' }}</span>
+          <span>{{ periodoSeleccionado?.tipo === 'CTS' ? 'Monto a depositar en la cuenta CTS' : periodoSeleccionado?.tipo === 'LIQUIDACION' ? 'Total a pagar' : 'Neto a pagar' }}</span>
           <strong>S/ {{ boleta.netoPagar | number: '1.2-2' }}</strong>
         </div>
 

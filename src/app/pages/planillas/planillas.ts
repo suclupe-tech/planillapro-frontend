@@ -19,7 +19,8 @@ type Semestre = 'JULIO' | 'DICIEMBRE';
 const NOMBRES_TIPO: Record<string, string> = {
   MENSUAL: 'Mensual',
   GRATIFICACION: 'Gratificación',
-  CTS: 'CTS'
+  CTS: 'CTS',
+  LIQUIDACION: 'Liquidación'
 };
 
 const MESES = [
@@ -324,7 +325,10 @@ export class Planillas implements OnInit {
     const obs = linea.observacion || '';
     const explica = (linea.conceptoCodigo === 'SUELDO_BASICO' && obs.endsWith(' días'))
       || (linea.conceptoCodigo === 'HORAS_EXTRA' && obs.includes(' h al '))
-      || (linea.conceptoCodigo === 'CTS' && obs.startsWith('Sueldo '));
+      || ((linea.conceptoCodigo === 'CTS' || linea.conceptoCodigo === 'CTS_TRUNCA') && obs.startsWith('Sueldo '))
+      || (linea.conceptoCodigo === 'GRATIFICACION_TRUNCA' && obs.includes(' del semestre'))
+      || (linea.conceptoCodigo === 'VACACIONES_TRUNCAS' && obs.startsWith('Récord '))
+      || (linea.conceptoCodigo === 'VACACIONES_NO_GOZADAS' && obs.includes(' días · '));
     return explica ? obs.replace('\n', ' · ') : null;
   }
 

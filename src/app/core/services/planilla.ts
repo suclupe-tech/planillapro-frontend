@@ -72,6 +72,10 @@ export interface Boleta {
   totalAportesEmpleador: number;
   netoPagar: number;
   trabajadorFechaIngreso?: string;
+  trabajadorFechaCese?: string | null;
+  motivoCese?: string | null;
+  periodoPlanillaId?: number;
+  periodoTipo?: string;
   sueldoBase?: number;
   sistemaPension?: string;
   afp?: string;

@@ -1,5 +1,17 @@
 import { Component, OnInit } from '@angular/core';
-import { Trabajador, TrabajadorService } from '../../core/services/trabajador';
+import { MotivoCese, Trabajador, TrabajadorService } from '../../core/services/trabajador';
+import { Boleta, FormatoBoleta, LineaBoleta, PlanillaService } from '../../core/services/planilla';
+
+/** Motivos de cese que acepta el backend. */
+const MOTIVOS_CESE: { valor: MotivoCese; texto: string }[] = [
+  { valor: 'RENUNCIA', texto: 'Renuncia' },
+  { valor: 'TERMINO_CONTRATO', texto: 'Término de contrato' },
+  { valor: 'MUTUO_DISENSO', texto: 'Mutuo disenso' },
+  { valor: 'DESPIDO', texto: 'Despido' },
+  { valor: 'JUBILACION', texto: 'Jubilación' },
+  { valor: 'FALLECIMIENTO', texto: 'Fallecimiento' },
+  { valor: 'OTRO', texto: 'Otro' }
+];
 
 interface FormularioTrabajador {
   nombres: string;
@@ -50,7 +62,95 @@ export class Trabajadores implements OnInit {
 
   readonly afps = ['HABITAT', 'INTEGRA', 'PRIMA', 'PROFUTURO'];
 
-  constructor(private trabajadorService: TrabajadorService) { }
+  // Modal "Cese y liquidación"
+  readonly motivosCese = MOTIVOS_CESE;
+  trabajadorCese: Trabajador | null = null;
+  fechaCese = '';
+  motivoCese: MotivoCese = 'RENUNCIA';
+  diasVacacionesPendientes = 0;
+  calculandoLiquidacion = false;
+  errorLiquidacion = '';
+  liquidacion: Boleta | null = null;
+
+  constructor(
+    private trabajadorService: TrabajadorService,
+    private planillaService: PlanillaService
+  ) { }
+
+  // ---------- Cese y liquidación ----------
+
+  abrirCese(trabajador: Trabajador): void {
+    const hoy = new Date();
+    this.trabajadorCese = trabajador;
+    this.fechaCese = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    this.motivoCese = 'RENUNCIA';
+    this.diasVacacionesPendientes = 0;
+    this.errorLiquidacion = '';
+    this.liquidacion = null;
+  }
+
+  cerrarCese(): void {
+    this.trabajadorCese = null;
+    this.liquidacion = null;
+  }
+
+  calcularLiquidacion(): void {
+    if (!this.trabajadorCese) {
+      return;
+    }
+    if (!this.fechaCese) {
+      this.errorLiquidacion = 'Indica la fecha de cese';
+      return;
+    }
+    const dias = Number(this.diasVacacionesPendientes) || 0;
+    if (dias < 0 || dias > 90) {
+      this.errorLiquidacion = 'Los días de vacaciones pendientes deben estar entre 0 y 90';
+      return;
+    }
+
+    this.calculandoLiquidacion = true;
+    this.errorLiquidacion = '';
+
+    this.trabajadorService.liquidar(this.trabajadorCese.id, {
+      fechaCese: this.fechaCese,
+      motivoCese: this.motivoCese,
+      diasVacacionesPendientes: dias
+    }).subscribe({
+      next: (liquidacion) => {
+        this.liquidacion = liquidacion;
+        this.calculandoLiquidacion = false;
+        this.cargarTrabajadores();
+      },
+      error: (error) => {
+        this.errorLiquidacion = error.error?.message || 'No se pudo calcular la liquidación';
+        this.calculandoLiquidacion = false;
+      }
+    });
+  }
+
+  descargarLiquidacion(formato: FormatoBoleta): void {
+    const l = this.liquidacion;
+    if (!l?.periodoPlanillaId) {
+      return;
+    }
+    this.planillaService.descargarBoletaPdf(l.periodoPlanillaId, l.trabajadorId, formato).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `liquidacion-${l.trabajadorDocumento}${formato === 'DUPLICADO' ? '-duplicado' : ''}.pdf`;
+        enlace.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.errorLiquidacion = 'No se pudo descargar el PDF'
+    });
+  }
+
+  /** Explicación corta de cada concepto de la liquidación (viene del backend). */
+  detalleLinea(linea: LineaBoleta): string | null {
+    const obs = linea.observacion || '';
+    return obs && !obs.startsWith('Calculado') ? obs.replace('\n', ' · ') : null;
+  }
 
   ngOnInit(): void {
     this.cargarTrabajadores();
@@ -363,40 +463,6 @@ export class Trabajadores implements OnInit {
       }
     });
   }
-
-inactivarTrabajador(trabajador: Trabajador): void {
-  const confirmar = confirm(
-    `¿Deseas inactivar al trabajador ${trabajador.nombres} ${trabajador.apellidos}?`
-  );
-
-  if (!confirmar) {
-    return;
-  }
-
-  const fechaCese = new Date().toISOString().split('T')[0];
-
-  this.trabajadorService.darDeBaja(trabajador.id, fechaCese).subscribe({
-    next: () => {
-      this.trabajadorService.obtenerTrabajadoresEmpresaActual().subscribe({
-        next: (data) => {
-          this.trabajadores = data;
-          this.aplicarFiltros();
-          this.successMessage = 'Trabajador inactivado correctamente';
-
-          setTimeout(() => {
-            this.successMessage = '';
-          }, 3000);
-        }
-      });
-    },
-    error: (error) => {
-      console.log('ERROR INACTIVAR TRABAJADOR:', error);
-      console.log('MENSAJE BACKEND:', error.error);
-
-      this.errorMessage = error.error?.message || 'No se pudo inactivar el trabajador';
-    }
-  });
-}
 
 reactivarTrabajador(trabajador: Trabajador): void {
   const confirmar = confirm(
