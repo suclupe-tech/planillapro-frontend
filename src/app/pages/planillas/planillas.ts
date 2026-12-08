@@ -9,6 +9,14 @@ import {
 } from '../../core/services/planilla';
 
 type Filtro = 'TODOS' | 'ABIERTO' | 'CERRADO';
+type TipoPlanilla = 'MENSUAL' | 'GRATIFICACION';
+type Semestre = 'JULIO' | 'DICIEMBRE';
+
+/** Nombre legible del tipo de periodo para la tabla. */
+const NOMBRES_TIPO: Record<string, string> = {
+  MENSUAL: 'Mensual',
+  GRATIFICACION: 'Gratificación'
+};
 
 const MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -37,7 +45,10 @@ export class Planillas implements OnInit {
 
   // Modal "Nueva planilla"
   mostrarNuevo = false;
-  nuevoMes = '';           // formato "2026-07" (input type="month")
+  nuevoTipo: TipoPlanilla = 'MENSUAL';
+  nuevoMes = '';           // formato "2026-07" (input type="month"), solo MENSUAL
+  nuevoSemestre: Semestre = 'JULIO';
+  nuevoAnio = new Date().getFullYear();
   nuevoNombre = '';
   guardando = false;
   errorNuevo = '';
@@ -98,7 +109,11 @@ export class Planillas implements OnInit {
 
   abrirNuevo(): void {
     const hoy = new Date();
+    this.nuevoTipo = 'MENSUAL';
     this.nuevoMes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+    // Gratificación sugerida: la próxima que toca pagar.
+    this.nuevoAnio = hoy.getFullYear();
+    this.nuevoSemestre = hoy.getMonth() < 7 ? 'JULIO' : 'DICIEMBRE';
     this.actualizarNombreSugerido();
     this.errorNuevo = '';
     this.mostrarNuevo = true;
@@ -108,24 +123,53 @@ export class Planillas implements OnInit {
     this.mostrarNuevo = false;
   }
 
-  /** Al elegir un mes, propone el nombre "Planilla Julio 2026". */
+  cambiarTipo(tipo: TipoPlanilla): void {
+    this.nuevoTipo = tipo;
+    this.actualizarNombreSugerido();
+  }
+
+  /** Propone el nombre: "Planilla Julio 2026" o "Gratificación Diciembre 2026". */
   actualizarNombreSugerido(): void {
+    if (this.nuevoTipo === 'GRATIFICACION') {
+      const mes = this.nuevoSemestre === 'JULIO' ? 'Julio' : 'Diciembre';
+      this.nuevoNombre = `Gratificación ${mes} ${this.nuevoAnio}`;
+      return;
+    }
+
     const rango = this.rangoDelMes(this.nuevoMes);
     if (rango) {
       this.nuevoNombre = `Planilla ${MESES[rango.mes - 1]} ${rango.anio}`;
     }
   }
 
+  /**
+   * Fechas del periodo nuevo. La gratificación de julio cubre enero–junio
+   * y la de diciembre cubre julio–diciembre (así lo exige el backend).
+   */
   get rangoNuevo(): { inicio: string; fin: string } | null {
+    if (this.nuevoTipo === 'GRATIFICACION') {
+      const anio = Number(this.nuevoAnio);
+      if (!Number.isInteger(anio) || anio < 2000 || anio > 2100) {
+        return null;
+      }
+      return this.nuevoSemestre === 'JULIO'
+        ? { inicio: `${anio}-01-01`, fin: `${anio}-06-30` }
+        : { inicio: `${anio}-07-01`, fin: `${anio}-12-31` };
+    }
+
     const rango = this.rangoDelMes(this.nuevoMes);
     return rango ? { inicio: rango.inicio, fin: rango.fin } : null;
   }
 
+  nombreTipo(tipo: string): string {
+    return NOMBRES_TIPO[tipo] || tipo;
+  }
+
   guardarNuevo(): void {
-    const rango = this.rangoDelMes(this.nuevoMes);
+    const rango = this.rangoNuevo;
 
     if (!rango || !this.nuevoNombre.trim()) {
-      this.errorNuevo = 'Elige el mes y escribe un nombre';
+      this.errorNuevo = 'Completa el periodo y el nombre';
       return;
     }
 
@@ -135,7 +179,7 @@ export class Planillas implements OnInit {
     this.planillaService.crearPeriodo({
       empresaId: Number(localStorage.getItem('empresaId')),
       nombre: this.nuevoNombre.trim(),
-      tipo: 'MENSUAL',
+      tipo: this.nuevoTipo,
       fechaInicio: rango.inicio,
       fechaFin: rango.fin
     }).subscribe({
