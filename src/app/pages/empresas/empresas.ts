@@ -10,7 +10,7 @@ interface OpcionRegimen {
 }
 
 const LOGO_MAX_BYTES = 200 * 1024;
-const LOGO_TIPOS = ['image/png', 'image/jpeg', 'image/webp'];
+const LOGO_TIPOS = ['image/png', 'image/jpeg'];
 
 @Component({
   selector: 'app-empresas',
@@ -150,7 +150,7 @@ export class Empresas implements OnInit {
       return;
     }
     if (!LOGO_TIPOS.includes(archivo.type)) {
-      this.errorGuardar = 'El logo debe ser PNG, JPG o WEBP';
+      this.errorGuardar = 'El logo debe ser PNG o JPG';
       return;
     }
     if (archivo.size > LOGO_MAX_BYTES) {

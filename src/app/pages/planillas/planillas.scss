@@ -367,7 +367,7 @@
 }
 
 .modal-wide {
-  width: 760px;
+  width: min(900px, calc(100vw - 32px));
 }
 
 .modal-header {
@@ -446,7 +446,7 @@
 /* Boleta */
 .boleta-worker {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px 24px;
   padding: 14px 16px;
   border-radius: 8px;
@@ -466,7 +466,7 @@
 
 .boleta-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 24px;
 }
 
@@ -493,6 +493,13 @@
 }
 
 .line.empty {
+  color: var(--text-muted);
+}
+
+.boleta-columns .hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 

@@ -38,11 +38,11 @@
           <div class="logo-actions">
             <label class="btn-secondary small">
               <i class="bi bi-upload"></i> {{ form.logo ? 'Cambiar logo' : 'Subir logo' }}
-              <input type="file" accept="image/png,image/jpeg,image/webp" (change)="elegirLogo($event)" hidden>
+              <input type="file" accept="image/png,image/jpeg" (change)="elegirLogo($event)" hidden>
             </label>
             <button type="button" class="btn-link" *ngIf="form.logo" (click)="quitarLogo()">Quitar</button>
           </div>
-          <small>PNG, JPG o WEBP · máximo 200 KB · se muestra en el menú lateral</small>
+          <small>PNG o JPG · máximo 200 KB · se muestra en el menú lateral</small>
         </div>
       </div>
     </section>
