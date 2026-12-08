@@ -275,7 +275,7 @@ export class Trabajadores implements OnInit {
   /** Explicación corta de cada concepto de la liquidación (viene del backend). */
   detalleLinea(linea: LineaBoleta): string | null {
     const obs = linea.observacion || '';
-    return obs && !obs.startsWith('Calculado') ? obs.replace('\n', ' · ') : null;
+    return obs && !obs.startsWith('Calculado') ? obs.split('\n').join(' · ') : null;
   }
 
   ngOnInit(): void {
