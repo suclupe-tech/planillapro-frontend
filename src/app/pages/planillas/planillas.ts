@@ -1,4 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import {
+  Boleta,
+  PeriodoPlanilla,
+  PlanillaService,
+  ResumenPeriodo
+} from '../../core/services/planilla';
+
+type Filtro = 'TODOS' | 'ABIERTO' | 'CERRADO';
+
+const MESES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+];
+
+// Roles que pueden crear, calcular y cerrar planillas (el CONTADOR solo consulta).
+const ROLES_EDICION = ['SUPER_ADMIN', 'ADMIN_EMPRESA', 'RRHH'];
 
 @Component({
   selector: 'app-planillas',
@@ -6,6 +24,305 @@ import { Component } from '@angular/core';
   templateUrl: './planillas.html',
   styleUrl: './planillas.scss',
 })
-export class Planillas {
+export class Planillas implements OnInit {
+  // Lista de periodos
+  periodos: PeriodoPlanilla[] = [];
+  cargando = false;
+  errorCarga = '';
+  busqueda = '';
+  filtro: Filtro = 'TODOS';
 
+  // Permisos
+  readonly puedeEditar = ROLES_EDICION.includes(localStorage.getItem('rolNombre') || '');
+
+  // Modal "Nueva planilla"
+  mostrarNuevo = false;
+  nuevoMes = '';           // formato "2026-07" (input type="month")
+  nuevoNombre = '';
+  guardando = false;
+  errorNuevo = '';
+
+  // Detalle de un periodo
+  periodoSeleccionado: PeriodoPlanilla | null = null;
+  resumen: ResumenPeriodo | null = null;
+  cargandoResumen = false;
+
+  // Boleta de un trabajador
+  boleta: Boleta | null = null;
+  cargandoBoleta = false;
+
+  // Acción en curso (para deshabilitar botones) y avisos
+  procesandoId: number | null = null;
+  aviso: { tipo: 'ok' | 'error'; texto: string } | null = null;
+  private avisoTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(private planillaService: PlanillaService) { }
+
+  ngOnInit(): void {
+    this.cargarPeriodos();
+  }
+
+  // ---------- Lista ----------
+
+  cargarPeriodos(): void {
+    this.cargando = true;
+    this.errorCarga = '';
+
+    this.planillaService.listarPeriodos().subscribe({
+      next: (periodos) => {
+        // Los más recientes primero
+        this.periodos = [...periodos].sort((a, b) => b.fechaInicio.localeCompare(a.fechaInicio));
+        this.cargando = false;
+      },
+      error: (error) => {
+        this.errorCarga = this.mensajeError(error, 'No se pudieron cargar los periodos');
+        this.cargando = false;
+      }
+    });
+  }
+
+  get periodosFiltrados(): PeriodoPlanilla[] {
+    const texto = this.busqueda.trim().toLowerCase();
+
+    return this.periodos.filter(p => {
+      const coincideFiltro = this.filtro === 'TODOS' || p.estado === this.filtro;
+      const coincideTexto = !texto
+        || p.nombre.toLowerCase().includes(texto)
+        || p.tipo.toLowerCase().includes(texto)
+        || p.estado.toLowerCase().includes(texto);
+      return coincideFiltro && coincideTexto;
+    });
+  }
+
+  // ---------- Nueva planilla ----------
+
+  abrirNuevo(): void {
+    const hoy = new Date();
+    this.nuevoMes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+    this.actualizarNombreSugerido();
+    this.errorNuevo = '';
+    this.mostrarNuevo = true;
+  }
+
+  cerrarNuevo(): void {
+    this.mostrarNuevo = false;
+  }
+
+  /** Al elegir un mes, propone el nombre "Planilla Julio 2026". */
+  actualizarNombreSugerido(): void {
+    const rango = this.rangoDelMes(this.nuevoMes);
+    if (rango) {
+      this.nuevoNombre = `Planilla ${MESES[rango.mes - 1]} ${rango.anio}`;
+    }
+  }
+
+  get rangoNuevo(): { inicio: string; fin: string } | null {
+    const rango = this.rangoDelMes(this.nuevoMes);
+    return rango ? { inicio: rango.inicio, fin: rango.fin } : null;
+  }
+
+  guardarNuevo(): void {
+    const rango = this.rangoDelMes(this.nuevoMes);
+
+    if (!rango || !this.nuevoNombre.trim()) {
+      this.errorNuevo = 'Elige el mes y escribe un nombre';
+      return;
+    }
+
+    this.guardando = true;
+    this.errorNuevo = '';
+
+    this.planillaService.crearPeriodo({
+      empresaId: Number(localStorage.getItem('empresaId')),
+      nombre: this.nuevoNombre.trim(),
+      tipo: 'MENSUAL',
+      fechaInicio: rango.inicio,
+      fechaFin: rango.fin
+    }).subscribe({
+      next: (periodo) => {
+        this.guardando = false;
+        this.mostrarNuevo = false;
+        this.mostrarAviso('ok', `Se creó "${periodo.nombre}"`);
+        this.cargarPeriodos();
+      },
+      error: (error) => {
+        this.guardando = false;
+        this.errorNuevo = this.mensajeError(error, 'No se pudo crear la planilla');
+      }
+    });
+  }
+
+  // ---------- Acciones sobre un periodo ----------
+
+  generar(periodo: PeriodoPlanilla): void {
+    this.procesandoId = periodo.id;
+
+    this.planillaService.generar(periodo.id).subscribe({
+      next: (resumen) => {
+        this.procesandoId = null;
+        this.mostrarAviso('ok', `Planilla calculada: ${resumen.cantidadTrabajadores} trabajador(es)`);
+        this.periodoSeleccionado = periodo;
+        this.resumen = resumen;
+      },
+      error: (error) => {
+        this.procesandoId = null;
+        this.mostrarAviso('error', this.mensajeError(error, 'No se pudo calcular la planilla'));
+      }
+    });
+  }
+
+  cerrar(periodo: PeriodoPlanilla): void {
+    const ok = confirm(
+      `¿Cerrar "${periodo.nombre}"?\n\nUna vez cerrada ya no se podrá volver a calcular ni modificar.`
+    );
+    if (!ok) {
+      return;
+    }
+
+    this.procesandoId = periodo.id;
+
+    this.planillaService.cerrarPeriodo(periodo.id).subscribe({
+      next: () => {
+        this.procesandoId = null;
+        this.mostrarAviso('ok', `"${periodo.nombre}" quedó cerrada`);
+        this.cargarPeriodos();
+        if (this.periodoSeleccionado?.id === periodo.id) {
+          this.periodoSeleccionado = { ...periodo, estado: 'CERRADO' };
+        }
+      },
+      error: (error) => {
+        this.procesandoId = null;
+        this.mostrarAviso('error', this.mensajeError(error, 'No se pudo cerrar la planilla'));
+      }
+    });
+  }
+
+  verDetalle(periodo: PeriodoPlanilla): void {
+    this.periodoSeleccionado = periodo;
+    this.resumen = null;
+    this.cargandoResumen = true;
+
+    this.planillaService.resumen(periodo.id).subscribe({
+      next: (resumen) => {
+        this.resumen = resumen;
+        this.cargandoResumen = false;
+      },
+      error: (error) => {
+        this.cargandoResumen = false;
+        this.mostrarAviso('error', this.mensajeError(error, 'No se pudo cargar el detalle'));
+      }
+    });
+  }
+
+  cerrarDetalle(): void {
+    this.periodoSeleccionado = null;
+    this.resumen = null;
+  }
+
+  // ---------- Boleta ----------
+
+  verBoleta(trabajadorId: number): void {
+    if (!this.periodoSeleccionado) {
+      return;
+    }
+
+    this.cargandoBoleta = true;
+
+    this.planillaService.boleta(this.periodoSeleccionado.id, trabajadorId).subscribe({
+      next: (boleta) => {
+        this.boleta = boleta;
+        this.cargandoBoleta = false;
+      },
+      error: (error) => {
+        this.cargandoBoleta = false;
+        this.mostrarAviso('error', this.mensajeError(error, 'No se pudo cargar la boleta'));
+      }
+    });
+  }
+
+  cerrarBoleta(): void {
+    this.boleta = null;
+  }
+
+  // ---------- Descargas ----------
+
+  descargarBoletaPdf(trabajadorId: number): void {
+    if (!this.periodoSeleccionado) {
+      return;
+    }
+    const periodoId = this.periodoSeleccionado.id;
+    this.guardarArchivo(
+      this.planillaService.descargarBoletaPdf(periodoId, trabajadorId),
+      `boleta-${periodoId}-${trabajadorId}.pdf`
+    );
+  }
+
+  descargarPdf(periodo: PeriodoPlanilla): void {
+    this.guardarArchivo(
+      this.planillaService.descargarReportePdf(periodo.id),
+      `${this.nombreArchivo(periodo)}.pdf`
+    );
+  }
+
+  descargarExcel(periodo: PeriodoPlanilla): void {
+    this.guardarArchivo(
+      this.planillaService.descargarReporteExcel(periodo.id),
+      `${this.nombreArchivo(periodo)}.xlsx`
+    );
+  }
+
+  // ---------- Ayudas ----------
+
+  private guardarArchivo(descarga: Observable<Blob>, nombre: string): void {
+    descarga.subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = nombre;
+        enlace.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.mostrarAviso('error', 'No se pudo descargar el archivo')
+    });
+  }
+
+  private nombreArchivo(periodo: PeriodoPlanilla): string {
+    return periodo.nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+
+  /** "2026-07" → primer y último día del mes. */
+  private rangoDelMes(valor: string): { anio: number; mes: number; inicio: string; fin: string } | null {
+    const partes = /^(\d{4})-(\d{2})$/.exec(valor || '');
+    if (!partes) {
+      return null;
+    }
+    const anio = Number(partes[1]);
+    const mes = Number(partes[2]);
+    const ultimoDia = new Date(anio, mes, 0).getDate();
+    const mm = String(mes).padStart(2, '0');
+    return { anio, mes, inicio: `${anio}-${mm}-01`, fin: `${anio}-${mm}-${ultimoDia}` };
+  }
+
+  private mostrarAviso(tipo: 'ok' | 'error', texto: string): void {
+    this.aviso = { tipo, texto };
+    if (this.avisoTimer) {
+      clearTimeout(this.avisoTimer);
+    }
+    this.avisoTimer = setTimeout(() => (this.aviso = null), 4500);
+  }
+
+  /** Usa el mensaje del backend si viene; si no, uno genérico. */
+  private mensajeError(error: HttpErrorResponse, porDefecto: string): string {
+    if (error.status === 0) {
+      return 'No hay conexión con el servidor';
+    }
+    if (error.status === 401) {
+      return 'Tu sesión expiró. Vuelve a iniciar sesión';
+    }
+    if (error.status === 403) {
+      return 'No tienes permiso para esta acción';
+    }
+    return error.error?.message || porDefecto;
+  }
 }

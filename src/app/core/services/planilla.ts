@@ -1,0 +1,150 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+export interface PeriodoPlanilla {
+  id: number;
+  empresaId: number;
+  empresaRazonSocial: string;
+  nombre: string;
+  tipo: string;
+  fechaInicio: string;
+  fechaFin: string;
+  estado: string;
+}
+
+export interface PeriodoPlanillaRequest {
+  empresaId: number;
+  nombre: string;
+  tipo: string;
+  fechaInicio: string;
+  fechaFin: string;
+}
+
+export interface ResumenTrabajador {
+  trabajadorId: number;
+  trabajadorNombres: string;
+  trabajadorApellidos: string;
+  trabajadorDocumento: string;
+  totalIngresos: number;
+  totalDescuentos: number;
+  netoPagar: number;
+}
+
+export interface ResumenPeriodo {
+  periodoPlanillaId: number;
+  periodoNombre: string;
+  tipo: string;
+  estado: string;
+  totalIngresos: number;
+  totalDescuentos: number;
+  totalNetoPagar: number;
+  cantidadTrabajadores: number;
+  trabajadores: ResumenTrabajador[];
+}
+
+export interface LineaBoleta {
+  conceptoCodigo: string;
+  conceptoNombre: string;
+  tipo: string;
+  monto: number;
+  observacion?: string;
+}
+
+export interface Boleta {
+  empresaRazonSocial: string;
+  empresaRuc: string;
+  periodoNombre: string;
+  periodoEstado: string;
+  fechaEmision: string;
+  trabajadorId: number;
+  trabajadorNombres: string;
+  trabajadorApellidos: string;
+  trabajadorDocumento: string;
+  cargo: string;
+  area: string;
+  ingresos: LineaBoleta[];
+  descuentos: LineaBoleta[];
+  totalIngresos: number;
+  totalDescuentos: number;
+  netoPagar: number;
+}
+
+/**
+ * Habla con el backend para todo lo de planillas:
+ * periodos (crear, listar, cerrar), cálculo, boletas y reportes.
+ */
+@Injectable({ providedIn: 'root' })
+export class PlanillaService {
+  private periodosUrl = `${environment.apiUrl}/periodos-planilla`;
+  private detallesUrl = `${environment.apiUrl}/detalles-planilla`;
+
+  constructor(private http: HttpClient) { }
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token') || '';
+    return new HttpHeaders({ Authorization: `Bearer ${token}` });
+  }
+
+  // ----- Periodos -----
+
+  listarPeriodos(): Observable<PeriodoPlanilla[]> {
+    const empresaId = localStorage.getItem('empresaId');
+    return this.http.get<PeriodoPlanilla[]>(`${this.periodosUrl}/empresa/${empresaId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  crearPeriodo(request: PeriodoPlanillaRequest): Observable<PeriodoPlanilla> {
+    return this.http.post<PeriodoPlanilla>(this.periodosUrl, request, {
+      headers: this.getHeaders()
+    });
+  }
+
+  cerrarPeriodo(id: number): Observable<PeriodoPlanilla> {
+    return this.http.patch<PeriodoPlanilla>(`${this.periodosUrl}/${id}/cerrar`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  // ----- Cálculo y resultados -----
+
+  /** Calcula la planilla de todos los trabajadores activos del periodo. */
+  generar(periodoId: number): Observable<ResumenPeriodo> {
+    return this.http.post<ResumenPeriodo>(`${this.detallesUrl}/periodo/${periodoId}/generar`, {}, {
+      headers: this.getHeaders()
+    });
+  }
+
+  resumen(periodoId: number): Observable<ResumenPeriodo> {
+    return this.http.get<ResumenPeriodo>(`${this.detallesUrl}/periodo/${periodoId}/resumen`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  boleta(periodoId: number, trabajadorId: number): Observable<Boleta> {
+    return this.http.get<Boleta>(
+      `${this.detallesUrl}/periodo/${periodoId}/trabajador/${trabajadorId}/boleta`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  // ----- Descargas (PDF / Excel) -----
+
+  descargarBoletaPdf(periodoId: number, trabajadorId: number): Observable<Blob> {
+    return this.descargar(`${this.detallesUrl}/periodo/${periodoId}/trabajador/${trabajadorId}/boleta/pdf`);
+  }
+
+  descargarReportePdf(periodoId: number): Observable<Blob> {
+    return this.descargar(`${this.detallesUrl}/periodo/${periodoId}/reporte/pdf`);
+  }
+
+  descargarReporteExcel(periodoId: number): Observable<Blob> {
+    return this.descargar(`${this.detallesUrl}/periodo/${periodoId}/reporte/excel`);
+  }
+
+  private descargar(url: string): Observable<Blob> {
+    return this.http.get(url, { headers: this.getHeaders(), responseType: 'blob' });
+  }
+}
