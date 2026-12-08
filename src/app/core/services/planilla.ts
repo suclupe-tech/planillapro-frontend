@@ -66,10 +66,23 @@ export interface Boleta {
   area: string;
   ingresos: LineaBoleta[];
   descuentos: LineaBoleta[];
+  aportesEmpleador: LineaBoleta[];
   totalIngresos: number;
   totalDescuentos: number;
+  totalAportesEmpleador: number;
   netoPagar: number;
+  trabajadorFechaIngreso?: string;
+  sueldoBase?: number;
+  sistemaPension?: string;
+  afp?: string;
+  tipoComisionAfp?: string;
+  cuspp?: string;
+  diasLaborados?: number | null;
+  horasExtra?: number;
 }
+
+/** DIGITAL: una copia para correo/WhatsApp. DUPLICADO: original trabajador + copia empleador. */
+export type FormatoBoleta = 'DIGITAL' | 'DUPLICADO';
 
 /**
  * Habla con el backend para todo lo de planillas:
@@ -132,8 +145,10 @@ export class PlanillaService {
 
   // ----- Descargas (PDF / Excel) -----
 
-  descargarBoletaPdf(periodoId: number, trabajadorId: number): Observable<Blob> {
-    return this.descargar(`${this.detallesUrl}/periodo/${periodoId}/trabajador/${trabajadorId}/boleta/pdf`);
+  descargarBoletaPdf(periodoId: number, trabajadorId: number, formato: FormatoBoleta = 'DIGITAL'): Observable<Blob> {
+    return this.descargar(
+      `${this.detallesUrl}/periodo/${periodoId}/trabajador/${trabajadorId}/boleta/pdf?formato=${formato}`
+    );
   }
 
   descargarReportePdf(periodoId: number): Observable<Blob> {

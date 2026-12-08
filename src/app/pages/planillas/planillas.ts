@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   Boleta,
+  FormatoBoleta,
   PeriodoPlanilla,
   PlanillaService,
   ResumenPeriodo
@@ -284,20 +285,30 @@ export class Planillas implements OnInit {
     });
   }
 
+  pensionBoleta(b: Boleta): string {
+    if (b.sistemaPension === 'AFP') {
+      const comision = b.tipoComisionAfp === 'MIXTA' ? 'Mixta' : b.tipoComisionAfp === 'FLUJO' ? 'Flujo' : '';
+      const afp = b.afp ? b.afp.charAt(0) + b.afp.slice(1).toLowerCase() : '';
+      return ['AFP', afp, comision].filter(Boolean).join(' ');
+    }
+    return b.sistemaPension || '—';
+  }
+
   cerrarBoleta(): void {
     this.boleta = null;
   }
 
   // ---------- Descargas ----------
 
-  descargarBoletaPdf(trabajadorId: number): void {
+  descargarBoletaPdf(trabajadorId: number, formato: FormatoBoleta = 'DIGITAL'): void {
     if (!this.periodoSeleccionado) {
       return;
     }
     const periodoId = this.periodoSeleccionado.id;
+    const sufijo = formato === 'DUPLICADO' ? '-duplicado' : '';
     this.guardarArchivo(
-      this.planillaService.descargarBoletaPdf(periodoId, trabajadorId),
-      `boleta-${periodoId}-${trabajadorId}.pdf`
+      this.planillaService.descargarBoletaPdf(periodoId, trabajadorId, formato),
+      `boleta-${periodoId}-${trabajadorId}${sufijo}.pdf`
     );
   }
 
