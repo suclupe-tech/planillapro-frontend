@@ -94,7 +94,8 @@ export class Conceptos implements OnInit {
       descripcion: c.descripcion || '',
       tipo: c.tipo === 'DESCUENTO' ? 'DESCUENTO' : 'INGRESO',
       esRemunerativo: c.esRemunerativo,
-      esVariable: c.esVariable
+      esVariable: c.esVariable,
+      afectaQuinta: c.afectaQuinta
     };
     this.errorFormulario = '';
     this.mostrarFormulario = true;
@@ -166,7 +167,7 @@ export class Conceptos implements OnInit {
   }
 
   private formularioVacio(): SolicitudConcepto {
-    return { nombre: '', descripcion: '', tipo: 'INGRESO', esRemunerativo: true, esVariable: false };
+    return { nombre: '', descripcion: '', tipo: 'INGRESO', esRemunerativo: true, esVariable: false, afectaQuinta: true };
   }
 
   private mostrarAviso(tipo: 'ok' | 'error', texto: string): void {
