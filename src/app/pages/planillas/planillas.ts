@@ -7,8 +7,11 @@ import {
   FormatoBoleta,
   PeriodoPlanilla,
   PlanillaService,
-  ResumenPeriodo
+  ResumenPeriodo,
+  ResumenTrabajador,
+  DetallePlanilla
 } from '../../core/services/planilla';
+import { Concepto, ConceptoService } from '../../core/services/concepto';
 
 type Filtro = 'TODOS' | 'ABIERTO' | 'CERRADO';
 type TipoPlanilla = 'MENSUAL' | 'GRATIFICACION' | 'CTS';
@@ -74,7 +77,20 @@ export class Planillas implements OnInit {
   aviso: { tipo: 'ok' | 'error'; texto: string } | null = null;
   private avisoTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private planillaService: PlanillaService) { }
+  // Modal "Bonos y descuentos" de un trabajador (solo planilla mensual abierta)
+  trabajadorConceptos: ResumenTrabajador | null = null;
+  lineasManuales: DetallePlanilla[] = [];
+  conceptosManuales: Concepto[] = [];
+  nuevoConceptoId: number | null = null;
+  nuevoMonto: number | null = null;
+  nuevaObservacion = '';
+  editandoLineaId: number | null = null;
+  montoEdicion: number | null = null;
+  guardandoConcepto = false;
+  cargandoLineas = false;
+  errorConceptos = '';
+
+  constructor(private planillaService: PlanillaService, private conceptoService: ConceptoService) { }
 
   ngOnInit(): void {
     this.cargarPeriodos();
@@ -288,6 +304,173 @@ export class Planillas implements OnInit {
   cerrarDetalle(): void {
     this.periodoSeleccionado = null;
     this.resumen = null;
+  }
+
+  // ---------- Bonos y descuentos (conceptos manuales) ----------
+
+  get puedeEditarConceptos(): boolean {
+    return this.puedeEditar && this.periodoSeleccionado?.tipo === 'MENSUAL'
+      && this.periodoSeleccionado?.estado === 'ABIERTO';
+  }
+
+  abrirConceptos(t: ResumenTrabajador): void {
+    this.trabajadorConceptos = t;
+    this.lineasManuales = [];
+    this.limpiarNuevoConcepto();
+    this.editandoLineaId = null;
+    this.errorConceptos = '';
+    this.cargarLineas();
+    if (this.conceptosManuales.length === 0) {
+      this.conceptoService.listar().subscribe({
+        next: conceptos => this.conceptosManuales = conceptos.filter(c => c.manual && c.estado === 'ACTIVO'
+          && (c.tipo === 'INGRESO' || c.tipo === 'DESCUENTO')),
+        error: error => this.errorConceptos = this.mensajeError(error, 'No se pudieron cargar los conceptos')
+      });
+    }
+  }
+
+  cerrarConceptos(): void {
+    this.trabajadorConceptos = null;
+  }
+
+  /** Conceptos que aún no tiene el trabajador en este periodo (no se repiten). */
+  conceptosDisponibles(tipo: 'INGRESO' | 'DESCUENTO'): Concepto[] {
+    const usados = new Set(this.lineasManuales.map(l => l.conceptoPlanillaId));
+    return this.conceptosManuales.filter(c => c.tipo === tipo && !usados.has(c.id));
+  }
+
+  get totalManualIngresos(): number {
+    return this.lineasManuales.filter(l => l.tipo === 'INGRESO').reduce((s, l) => s + Number(l.monto), 0);
+  }
+
+  get totalManualDescuentos(): number {
+    return this.lineasManuales.filter(l => l.tipo === 'DESCUENTO').reduce((s, l) => s + Number(l.monto), 0);
+  }
+
+  agregarConcepto(): void {
+    const t = this.trabajadorConceptos;
+    const periodo = this.periodoSeleccionado;
+    if (!t || !periodo) {
+      return;
+    }
+    if (!this.nuevoConceptoId) {
+      this.errorConceptos = 'Elige un concepto';
+      return;
+    }
+    const monto = Number(this.nuevoMonto);
+    if (!monto || monto <= 0) {
+      this.errorConceptos = 'El monto debe ser mayor a 0';
+      return;
+    }
+    this.guardandoConcepto = true;
+    this.errorConceptos = '';
+    this.planillaService.agregarDetalle({
+      periodoPlanillaId: periodo.id,
+      trabajadorId: t.trabajadorId,
+      conceptoPlanillaId: Number(this.nuevoConceptoId),
+      monto,
+      observacion: this.nuevaObservacion.trim() || undefined
+    }).subscribe({
+      next: () => {
+        this.guardandoConcepto = false;
+        this.limpiarNuevoConcepto();
+        this.trasCambioConceptos();
+      },
+      error: error => {
+        this.guardandoConcepto = false;
+        this.errorConceptos = this.mensajeError(error, 'No se pudo agregar el concepto');
+      }
+    });
+  }
+
+  iniciarEdicion(linea: DetallePlanilla): void {
+    this.editandoLineaId = linea.id;
+    this.montoEdicion = Number(linea.monto);
+  }
+
+  guardarEdicion(linea: DetallePlanilla): void {
+    const monto = Number(this.montoEdicion);
+    if (!monto || monto <= 0) {
+      this.errorConceptos = 'El monto debe ser mayor a 0';
+      return;
+    }
+    this.guardandoConcepto = true;
+    this.errorConceptos = '';
+    this.planillaService.actualizarDetalle(linea.id, {
+      periodoPlanillaId: linea.periodoPlanillaId,
+      trabajadorId: linea.trabajadorId,
+      conceptoPlanillaId: linea.conceptoPlanillaId,
+      monto,
+      observacion: linea.observacion || undefined
+    }).subscribe({
+      next: () => {
+        this.guardandoConcepto = false;
+        this.editandoLineaId = null;
+        this.trasCambioConceptos();
+      },
+      error: error => {
+        this.guardandoConcepto = false;
+        this.errorConceptos = this.mensajeError(error, 'No se pudo actualizar el monto');
+      }
+    });
+  }
+
+  eliminarLinea(linea: DetallePlanilla): void {
+    if (!confirm(`¿Quitar "${linea.conceptoNombre}" de esta planilla?`)) {
+      return;
+    }
+    this.guardandoConcepto = true;
+    this.planillaService.eliminarDetalle(linea.id).subscribe({
+      next: () => {
+        this.guardandoConcepto = false;
+        this.trasCambioConceptos();
+      },
+      error: error => {
+        this.guardandoConcepto = false;
+        this.errorConceptos = this.mensajeError(error, 'No se pudo quitar el concepto');
+      }
+    });
+  }
+
+  private cargarLineas(): void {
+    const t = this.trabajadorConceptos;
+    const periodo = this.periodoSeleccionado;
+    if (!t || !periodo) {
+      return;
+    }
+    this.cargandoLineas = true;
+    this.planillaService.detalles(periodo.id, t.trabajadorId).subscribe({
+      next: lineas => {
+        this.lineasManuales = lineas.filter(l => l.conceptoManual);
+        this.cargandoLineas = false;
+      },
+      error: error => {
+        this.cargandoLineas = false;
+        this.errorConceptos = this.mensajeError(error, 'No se pudieron cargar los conceptos del trabajador');
+      }
+    });
+  }
+
+  /** El backend ya recalculó AFP/ONP y EsSalud: se refrescan las líneas y los totales. */
+  private trasCambioConceptos(): void {
+    this.cargarLineas();
+    const periodo = this.periodoSeleccionado;
+    if (!periodo) {
+      return;
+    }
+    this.planillaService.resumen(periodo.id).subscribe({
+      next: resumen => {
+        this.resumen = resumen;
+        const id = this.trabajadorConceptos?.trabajadorId;
+        this.trabajadorConceptos = resumen.trabajadores.find(t => t.trabajadorId === id) || this.trabajadorConceptos;
+      }
+    });
+  }
+
+  private limpiarNuevoConcepto(): void {
+    this.nuevoConceptoId = null;
+    this.nuevoMonto = null;
+    this.nuevaObservacion = '';
   }
 
   // ---------- Boleta ----------

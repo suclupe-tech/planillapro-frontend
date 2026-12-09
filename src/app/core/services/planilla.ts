@@ -88,6 +88,29 @@ export interface Boleta {
 /** DIGITAL: una copia para correo/WhatsApp. DUPLICADO: original trabajador + copia empleador. */
 export type FormatoBoleta = 'DIGITAL' | 'DUPLICADO';
 
+/** Una línea de planilla (manual o calculada). */
+export interface DetallePlanilla {
+  id: number;
+  periodoPlanillaId: number;
+  trabajadorId: number;
+  conceptoPlanillaId: number;
+  conceptoCodigo: string;
+  conceptoNombre: string;
+  /** false = la calcula la planilla. */
+  conceptoManual: boolean;
+  tipo: 'INGRESO' | 'DESCUENTO' | 'APORTE_EMPLEADOR';
+  monto: number;
+  observacion: string | null;
+}
+
+export interface SolicitudDetalle {
+  periodoPlanillaId: number;
+  trabajadorId: number;
+  conceptoPlanillaId: number;
+  monto: number;
+  observacion?: string;
+}
+
 /**
  * Habla con el backend para todo lo de planillas:
  * periodos (crear, listar, cerrar), cálculo, boletas y reportes.
@@ -138,6 +161,27 @@ export class PlanillaService {
     return this.http.get<ResumenPeriodo>(`${this.detallesUrl}/periodo/${periodoId}/resumen`, {
       headers: this.getHeaders()
     });
+  }
+
+  // ----- Conceptos manuales (bonos, descuentos) -----
+
+  detalles(periodoId: number, trabajadorId: number): Observable<DetallePlanilla[]> {
+    return this.http.get<DetallePlanilla[]>(`${this.detallesUrl}/periodo/${periodoId}/trabajador/${trabajadorId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  /** El backend recalcula AFP/ONP y EsSalud del trabajador después de cada cambio. */
+  agregarDetalle(datos: SolicitudDetalle): Observable<DetallePlanilla> {
+    return this.http.post<DetallePlanilla>(this.detallesUrl, datos, { headers: this.getHeaders() });
+  }
+
+  actualizarDetalle(id: number, datos: SolicitudDetalle): Observable<DetallePlanilla> {
+    return this.http.put<DetallePlanilla>(`${this.detallesUrl}/${id}`, datos, { headers: this.getHeaders() });
+  }
+
+  eliminarDetalle(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.detallesUrl}/${id}`, { headers: this.getHeaders() });
   }
 
   boleta(periodoId: number, trabajadorId: number): Observable<Boleta> {

@@ -135,6 +135,10 @@
         </div>
       </div>
 
+      <p class="hint detalle-hint" *ngIf="puedeEditarConceptos && resumen.trabajadores.length > 0">
+        <i class="bi bi-plus-slash-minus"></i> Agrega bonos, comisiones o descuentos de cada trabajador. AFP/ONP y EsSalud se recalculan solos.
+      </p>
+
       <div class="state-message" *ngIf="resumen.trabajadores.length === 0">
         Este periodo aún no tiene cálculos.
         <span *ngIf="periodoSeleccionado.estado === 'ABIERTO' && puedeEditar">
@@ -151,7 +155,7 @@
               <th class="num">Ingresos</th>
               <th class="num">Descuentos</th>
               <th class="num">Neto</th>
-              <th>Boleta</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -163,6 +167,9 @@
               <td class="num strong">{{ t.netoPagar | number: '1.2-2' }}</td>
               <td>
                 <div class="actions">
+                  <button *ngIf="puedeEditarConceptos" title="Bonos y descuentos" (click)="abrirConceptos(t)">
+                    <i class="bi bi-plus-slash-minus"></i>
+                  </button>
                   <button title="Ver boleta" (click)="verBoleta(t.trabajadorId)" [disabled]="cargandoBoleta">
                     <i class="bi bi-receipt"></i>
                   </button>
@@ -271,6 +278,96 @@
   </div>
 
   <!-- Modal: boleta de pago -->
+  <!-- Bonos y descuentos de un trabajador -->
+  <div class="modal-backdrop" *ngIf="trabajadorConceptos" (click)="cerrarConceptos()">
+    <div class="modal modal-conceptos" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3>Bonos y descuentos</h3>
+          <p>{{ trabajadorConceptos.trabajadorNombres }} {{ trabajadorConceptos.trabajadorApellidos }} · {{ periodoSeleccionado?.nombre }}</p>
+        </div>
+        <button class="btn-close" (click)="cerrarConceptos()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mc-totales">
+          <div><span>Ingresos</span><strong>{{ trabajadorConceptos.totalIngresos | number: '1.2-2' }}</strong></div>
+          <div><span>Descuentos</span><strong class="negative">{{ trabajadorConceptos.totalDescuentos | number: '1.2-2' }}</strong></div>
+          <div class="neto-mini"><span>Neto a pagar</span><strong>S/ {{ trabajadorConceptos.netoPagar | number: '1.2-2' }}</strong></div>
+        </div>
+        <div class="form-error" *ngIf="trabajadorConceptos.netoPagar < 0">
+          <i class="bi bi-exclamation-triangle"></i> Los descuentos superan los ingresos: el neto es negativo.
+        </div>
+
+        <div class="state-message" *ngIf="cargandoLineas"><span class="spinner"></span> Cargando...</div>
+
+        <div class="mc-vacio" *ngIf="!cargandoLineas && lineasManuales.length === 0">
+          Este trabajador no tiene bonos ni descuentos en esta planilla.
+        </div>
+
+        <div class="mc-lista" *ngIf="!cargandoLineas && lineasManuales.length > 0">
+          <div class="mc-linea" *ngFor="let l of lineasManuales">
+            <div class="mc-info">
+              <span class="tipo-tag" [class.ingreso]="l.tipo === 'INGRESO'" [class.descuento]="l.tipo === 'DESCUENTO'">
+                {{ l.tipo === 'INGRESO' ? 'Ingreso' : 'Descuento' }}
+              </span>
+              <div>
+                <strong>{{ l.conceptoNombre }}</strong>
+                <small *ngIf="l.observacion">{{ l.observacion }}</small>
+              </div>
+            </div>
+            <div class="mc-monto" *ngIf="editandoLineaId !== l.id">
+              <span [class.negative]="l.tipo === 'DESCUENTO'">{{ l.tipo === 'DESCUENTO' ? '− ' : '' }}{{ l.monto | number: '1.2-2' }}</span>
+              <button class="icon-btn" title="Cambiar monto" (click)="iniciarEdicion(l)" [disabled]="guardandoConcepto"><i class="bi bi-pencil"></i></button>
+              <button class="icon-btn" title="Quitar" (click)="eliminarLinea(l)" [disabled]="guardandoConcepto"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="mc-monto" *ngIf="editandoLineaId === l.id">
+              <input type="number" min="0.01" step="0.01" [(ngModel)]="montoEdicion" (keyup.enter)="guardarEdicion(l)">
+              <button class="icon-btn ok" title="Guardar" (click)="guardarEdicion(l)" [disabled]="guardandoConcepto"><i class="bi bi-check-lg"></i></button>
+              <button class="icon-btn" title="Cancelar" (click)="editandoLineaId = null"><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="mc-titulo">Agregar</h4>
+        <form class="mc-form" (ngSubmit)="agregarConcepto()">
+          <div class="form-group">
+            <label for="mcConcepto">Concepto</label>
+            <select id="mcConcepto" [(ngModel)]="nuevoConceptoId" name="concepto">
+              <option [ngValue]="null" disabled>Elige...</option>
+              <optgroup label="Ingresos">
+                <option *ngFor="let c of conceptosDisponibles('INGRESO')" [ngValue]="c.id">{{ c.nombre }}</option>
+              </optgroup>
+              <optgroup label="Descuentos">
+                <option *ngFor="let c of conceptosDisponibles('DESCUENTO')" [ngValue]="c.id">{{ c.nombre }}</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mcMonto">Monto (S/)</label>
+            <input id="mcMonto" type="number" min="0.01" step="0.01" [(ngModel)]="nuevoMonto" name="monto" placeholder="0.00">
+          </div>
+          <div class="form-group mc-obs">
+            <label for="mcObs">Observación <small class="opcional">(opcional)</small></label>
+            <input id="mcObs" type="text" maxlength="250" [(ngModel)]="nuevaObservacion" name="observacion" placeholder="Ej.: meta de marzo">
+          </div>
+          <button type="submit" class="primary-button mc-agregar" [disabled]="guardandoConcepto">
+            <i class="bi bi-plus-lg"></i> Agregar
+          </button>
+        </form>
+
+        <div class="form-error" *ngIf="errorConceptos">
+          <i class="bi bi-exclamation-triangle"></i> {{ errorConceptos }}
+        </div>
+
+        <p class="hint mc-nota">
+          ¿Falta un concepto? Créalo en <a routerLink="/conceptos">Conceptos</a>.
+          Las horas extra salen de Asistencia y las vacaciones de su registro.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" *ngIf="boleta" (click)="cerrarBoleta()">
     <div class="modal modal-wide" (click)="$event.stopPropagation()">
       <div class="modal-header">
