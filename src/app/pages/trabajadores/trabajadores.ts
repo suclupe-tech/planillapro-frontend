@@ -13,7 +13,8 @@ const MOTIVOS_CESE: { valor: MotivoCese; texto: string }[] = [
   { valor: 'RENUNCIA', texto: 'Renuncia' },
   { valor: 'TERMINO_CONTRATO', texto: 'Término de contrato' },
   { valor: 'MUTUO_DISENSO', texto: 'Mutuo disenso' },
-  { valor: 'DESPIDO', texto: 'Despido' },
+  { valor: 'DESPIDO_ARBITRARIO', texto: 'Despido arbitrario (sin causa justa)' },
+  { valor: 'DESPIDO', texto: 'Despido por falta grave' },
   { valor: 'JUBILACION', texto: 'Jubilación' },
   { valor: 'FALLECIMIENTO', texto: 'Fallecimiento' },
   { valor: 'OTRO', texto: 'Otro' }
@@ -83,6 +84,7 @@ export class Trabajadores implements OnInit {
   fechaCese = '';
   motivoCese: MotivoCese = 'RENUNCIA';
   diasVacacionesPendientes = 0;
+  fechaFinContrato = '';
   calculandoLiquidacion = false;
   errorLiquidacion = '';
   liquidacion: Boleta | null = null;
@@ -195,6 +197,7 @@ export class Trabajadores implements OnInit {
     this.fechaCese = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     this.motivoCese = 'RENUNCIA';
     this.diasVacacionesPendientes = 0;
+    this.fechaFinContrato = '';
     this.errorLiquidacion = '';
     this.liquidacion = null;
     this.actualizarSaldoCese();
@@ -215,6 +218,11 @@ export class Trabajadores implements OnInit {
     });
   }
 
+  /** Despido arbitrario de un contrato a plazo fijo: la indemnización depende de cuándo terminaba. */
+  get pideFinContrato(): boolean {
+    return this.motivoCese === 'DESPIDO_ARBITRARIO' && this.trabajadorCese?.tipoContrato === 'PLAZO_FIJO';
+  }
+
   cerrarCese(): void {
     this.trabajadorCese = null;
     this.liquidacion = null;
@@ -226,6 +234,10 @@ export class Trabajadores implements OnInit {
     }
     if (!this.fechaCese) {
       this.errorLiquidacion = 'Indica la fecha de cese';
+      return;
+    }
+    if (this.pideFinContrato && !this.fechaFinContrato) {
+      this.errorLiquidacion = 'Indica la fecha de fin del contrato a plazo fijo';
       return;
     }
     const dias = Number(this.diasVacacionesPendientes) || 0;
@@ -240,7 +252,8 @@ export class Trabajadores implements OnInit {
     this.trabajadorService.liquidar(this.trabajadorCese.id, {
       fechaCese: this.fechaCese,
       motivoCese: this.motivoCese,
-      diasVacacionesPendientes: dias
+      diasVacacionesPendientes: dias,
+      fechaFinContrato: this.pideFinContrato ? this.fechaFinContrato : undefined
     }).subscribe({
       next: (liquidacion) => {
         this.liquidacion = liquidacion;

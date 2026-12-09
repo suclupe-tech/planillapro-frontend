@@ -28,12 +28,14 @@ export interface Trabajador {
 }
 
 export type MotivoCese =
-  'RENUNCIA' | 'TERMINO_CONTRATO' | 'MUTUO_DISENSO' | 'DESPIDO' | 'JUBILACION' | 'FALLECIMIENTO' | 'OTRO';
+  'RENUNCIA' | 'TERMINO_CONTRATO' | 'MUTUO_DISENSO' | 'DESPIDO' | 'DESPIDO_ARBITRARIO' | 'JUBILACION' | 'FALLECIMIENTO' | 'OTRO';
 
 export interface SolicitudLiquidacion {
   fechaCese: string;
   motivoCese: MotivoCese;
   diasVacacionesPendientes: number;
+  /** Solo en despido arbitrario de un contrato a plazo fijo. */
+  fechaFinContrato?: string;
 }
 
 export interface SaldoVacaciones {
