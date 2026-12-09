@@ -18,6 +18,7 @@ import { Configuracion } from './pages/configuracion/configuracion';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Asistencia } from './pages/asistencia/asistencia';
+import { Conceptos } from './pages/conceptos/conceptos';
 
 @NgModule({
   declarations: [
@@ -34,7 +35,8 @@ import { Asistencia } from './pages/asistencia/asistencia';
     Usuarios,
     Empresas,
     Configuracion,
-    Asistencia
+    Asistencia,
+    Conceptos
   ],
   imports: [
     BrowserModule,

@@ -1,0 +1,186 @@
+<div class="conceptos-page">
+  <div class="toast" *ngIf="aviso" [class.toast-error]="aviso.tipo === 'error'">
+    <i class="bi" [class.bi-check-circle-fill]="aviso.tipo === 'ok'" [class.bi-exclamation-triangle-fill]="aviso.tipo === 'error'"></i>
+    {{ aviso.texto }}
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h2>Conceptos</h2>
+      <p>Ingresos y descuentos que se pueden usar en la planilla</p>
+    </div>
+
+    <button class="primary-button" *ngIf="puedeEditar" (click)="abrirNuevo()">
+      <i class="bi bi-plus-lg"></i> Nuevo concepto
+    </button>
+  </div>
+
+  <section class="card">
+    <div class="filters-row">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar concepto..." [(ngModel)]="busqueda">
+      </div>
+
+      <div class="filter-buttons">
+        <button [class.active]="filtro === 'TODOS'" (click)="filtro = 'TODOS'">Todos</button>
+        <button [class.active]="filtro === 'INGRESO'" (click)="filtro = 'INGRESO'">Ingresos</button>
+        <button [class.active]="filtro === 'DESCUENTO'" (click)="filtro = 'DESCUENTO'">Descuentos</button>
+        <button [class.active]="filtro === 'PROPIOS'" (click)="filtro = 'PROPIOS'">De la empresa ({{ cantidadPropios }})</button>
+      </div>
+    </div>
+
+    <div class="state-message" *ngIf="cargando"><span class="spinner"></span> Cargando conceptos...</div>
+    <div class="state-message" *ngIf="errorCarga">
+      {{ errorCarga }}
+      <button class="link-button" (click)="cargar()">Reintentar</button>
+    </div>
+    <div class="state-message" *ngIf="!cargando && !errorCarga && conceptosFiltrados.length === 0">
+      <ng-container *ngIf="filtro === 'PROPIOS' && cantidadPropios === 0">
+        La empresa aún no tiene conceptos propios. <span *ngIf="puedeEditar">Crea uno con "Nuevo concepto" (ej.: bono de producción, préstamo).</span>
+      </ng-container>
+      <ng-container *ngIf="!(filtro === 'PROPIOS' && cantidadPropios === 0)">No hay resultados.</ng-container>
+    </div>
+
+    <div class="table-wrap" *ngIf="!cargando && !errorCarga && conceptosFiltrados.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Tipo</th>
+            <th>AFP/ONP y EsSalud</th>
+            <th>Variable</th>
+            <th>Origen</th>
+            <th>Estado</th>
+            <th *ngIf="puedeEditar">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of conceptosFiltrados" [class.inactivo]="c.estado !== 'ACTIVO'">
+            <td>
+              <span class="strong">{{ c.nombre }}</span>
+              <small class="descripcion" *ngIf="c.descripcion">{{ c.descripcion }}</small>
+            </td>
+            <td>
+              <span class="tipo-tag" [class.ingreso]="c.tipo === 'INGRESO'" [class.descuento]="c.tipo === 'DESCUENTO'">
+                {{ textoTipo(c) }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="c.tipo === 'INGRESO'">
+                <i class="bi" [class.bi-check-lg]="c.afectaAfpOnp" [class.bi-dash]="!c.afectaAfpOnp"></i>
+                {{ c.afectaAfpOnp ? 'Sí' : 'No' }}
+              </span>
+              <span *ngIf="c.tipo !== 'INGRESO'" class="muted">—</span>
+            </td>
+            <td>
+              <span *ngIf="c.esVariable" class="variable-tag" title="Su promedio entra a CTS, gratificación, vacaciones e indemnizaciones">
+                <i class="bi bi-graph-up"></i> Variable
+              </span>
+              <span *ngIf="!c.esVariable" class="muted">—</span>
+            </td>
+            <td>
+              <span class="origen" *ngIf="!c.editable && !c.manual" title="Lo calcula la planilla; no se registra a mano">
+                <i class="bi bi-gear"></i> Automático
+              </span>
+              <span class="origen" *ngIf="!c.editable && c.manual" title="Lo define el sistema; se registra a mano en la planilla">
+                <i class="bi bi-lock"></i> Sistema
+              </span>
+              <span class="origen propio" *ngIf="c.editable"><i class="bi bi-building"></i> Empresa</span>
+            </td>
+            <td>
+              <span class="badge" [class.open]="c.estado === 'ACTIVO'" [class.closed]="c.estado !== 'ACTIVO'">
+                {{ c.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td *ngIf="puedeEditar">
+              <div class="actions" *ngIf="c.editable">
+                <button title="Editar" (click)="abrirEdicion(c)"><i class="bi bi-pencil"></i></button>
+                <button [title]="c.estado === 'ACTIVO' ? 'Desactivar' : 'Activar'" (click)="cambiarEstado(c)"
+                        [disabled]="procesandoId === c.id">
+                  <i class="bi" [class.bi-toggle-on]="c.estado === 'ACTIVO'" [class.bi-toggle-off]="c.estado !== 'ACTIVO'"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Modal crear / editar -->
+  <div class="modal-backdrop" *ngIf="mostrarFormulario" (click)="cerrarFormulario()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3>{{ editando ? 'Editar concepto' : 'Nuevo concepto' }}</h3>
+          <p>Solo lo verá tu empresa</p>
+        </div>
+        <button class="btn-close" (click)="cerrarFormulario()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <form class="modal-body" (ngSubmit)="guardar()">
+        <div class="form-group">
+          <label for="nombreConcepto">Nombre</label>
+          <input id="nombreConcepto" type="text" maxlength="120" [(ngModel)]="formulario.nombre" name="nombre"
+                 placeholder="Ej.: Bono de producción">
+        </div>
+
+        <div class="form-group">
+          <label>Tipo</label>
+          <div class="segmented dos">
+            <button type="button" [class.active]="formulario.tipo === 'INGRESO'" [disabled]="!!editando && formulario.tipo !== 'INGRESO'"
+                    (click)="cambiarTipo('INGRESO')">
+              Ingreso <small>Suma al pago del trabajador</small>
+            </button>
+            <button type="button" [class.active]="formulario.tipo === 'DESCUENTO'" [disabled]="!!editando && formulario.tipo !== 'DESCUENTO'"
+                    (click)="cambiarTipo('DESCUENTO')">
+              Descuento <small>Resta del pago (préstamos, adelantos)</small>
+            </button>
+          </div>
+          <small class="hint" *ngIf="editando">El tipo no se puede cambiar.</small>
+        </div>
+
+        <ng-container *ngIf="formulario.tipo === 'INGRESO'">
+          <label class="check">
+            <input type="checkbox" [ngModel]="formulario.esRemunerativo" (ngModelChange)="cambiarRemunerativo($event)" name="remunerativo">
+            <span>
+              <strong>Es remuneración</strong>
+              <small>Paga AFP/ONP y EsSalud. Desmárcalo solo si la ley lo excluye (ej.: movilidad supeditada a la asistencia).</small>
+            </span>
+          </label>
+
+          <label class="check" [class.deshabilitado]="!formulario.esRemunerativo">
+            <input type="checkbox" [(ngModel)]="formulario.esVariable" [disabled]="!formulario.esRemunerativo" name="variable">
+            <span>
+              <strong>Es variable</strong>
+              <small>El monto cambia mes a mes (comisiones, bonos por metas). Si se paga en 3 o más meses de 6, su promedio entra a CTS, gratificación, vacaciones e indemnizaciones.</small>
+            </span>
+          </label>
+        </ng-container>
+
+        <p class="hint descuento-hint" *ngIf="formulario.tipo === 'DESCUENTO'">
+          Los descuentos no afectan AFP/ONP ni EsSalud.
+        </p>
+
+        <div class="form-group">
+          <label for="descConcepto">Descripción <small class="opcional">(opcional)</small></label>
+          <input id="descConcepto" type="text" maxlength="250" [(ngModel)]="formulario.descripcion" name="descripcion">
+        </div>
+
+        <p class="hint" *ngIf="editando">Los cambios se aplican a las planillas que se calculen desde ahora; las cerradas no cambian.</p>
+
+        <div class="form-error" *ngIf="errorFormulario">
+          <i class="bi bi-exclamation-triangle"></i> {{ errorFormulario }}
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" (click)="cerrarFormulario()">Cancelar</button>
+          <button type="submit" class="primary-button" [disabled]="guardando">
+            {{ guardando ? 'Guardando...' : (editando ? 'Guardar cambios' : 'Crear concepto') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

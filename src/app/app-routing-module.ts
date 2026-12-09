@@ -14,6 +14,7 @@ import { Empresas } from './pages/empresas/empresas';
 import { Configuracion } from './pages/configuracion/configuracion';
 import { authGuard } from './core/guards/auth-guard';
 import { Asistencia } from './pages/asistencia/asistencia';
+import { Conceptos } from './pages/conceptos/conceptos';
 
 const routes: Routes = [
   {
@@ -41,6 +42,10 @@ const routes: Routes = [
       {
         path: 'planillas',
         component: Planillas
+      },
+      {
+        path: 'conceptos',
+        component: Conceptos
       },
       {
         path: 'reportes',
