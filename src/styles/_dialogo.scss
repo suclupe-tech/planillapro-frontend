@@ -199,3 +199,38 @@
 .dialogo .aviso i {
   color: var(--primary);
 }
+
+/* Botones del pie del diálogo */
+.dialogo .btn-primary,
+.dialogo .btn-secondary {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialogo .btn-primary {
+  border: none;
+  background: var(--brand);
+  color: var(--on-primary);
+}
+
+.dialogo .btn-primary:hover {
+  background: var(--primary);
+}
+
+.dialogo .btn-primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dialogo .btn-secondary {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+
+.dialogo .btn-secondary:hover {
+  background: var(--bg);
+}

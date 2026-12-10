@@ -93,6 +93,7 @@
                 <button title="Descargar Excel" (click)="descargarExcel(periodo)">XLS</button>
                 <button *ngIf="periodo.tipo === 'MENSUAL'" title="Exportar a PLAME (SUNAT)" (click)="abrirPlame(periodo)"
                         [disabled]="cargandoPlame && plamePeriodo?.id === periodo.id">PLAME</button>
+                <button *ngIf="periodo.tipo === 'MENSUAL'" title="Declarar aportes en AFPnet" (click)="afpnetPeriodoId = periodo.id">AFP</button>
               </div>
             </td>
           </tr>
@@ -369,6 +370,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Declaración a AFPnet -->
+  <app-afpnet-modal *ngIf="afpnetPeriodoId" [periodoId]="afpnetPeriodoId" (cerrar)="afpnetPeriodoId = null"></app-afpnet-modal>
 
   <!-- Exportación a PLAME -->
   <div class="modal-backdrop" *ngIf="plame" (click)="cerrarPlame()">

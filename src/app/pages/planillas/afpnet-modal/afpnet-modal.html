@@ -1,0 +1,60 @@
+<div class="modal-backdrop dialogo" (click)="cerrar.emit()">
+  <div class="modal modal-afpnet" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3>Declarar en AFPnet</h3>
+        <p>{{ resumen?.periodo || 'Preparando…' }} · archivo para cargar en Presentación y Pago de planillas</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrar.emit()" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p class="hint" *ngIf="cargando">Preparando…</p>
+
+      <ng-container *ngIf="resumen as r">
+        <table class="afp-tabla" *ngIf="r.porAfp.length; else sinAfiliados">
+          <thead>
+            <tr><th>AFP</th><th>Afiliados</th><th>Rem. asegurable</th><th>Fondo</th><th>Seguro</th><th>Comisión</th><th>Total</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of r.porAfp">
+              <td>{{ nombreAfp(a.afp) }}</td>
+              <td>{{ a.afiliados }}</td>
+              <td>{{ a.remuneracionAsegurable | number: '1.2-2' }}</td>
+              <td>{{ a.aporteObligatorio | number: '1.2-2' }}</td>
+              <td>{{ a.primaSeguro | number: '1.2-2' }}</td>
+              <td>{{ a.comision | number: '1.2-2' }}</td>
+              <td><strong>{{ a.total | number: '1.2-2' }}</strong></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="3">Total a pagar según la planilla</td><td class="solo-escritorio" colspan="3"></td><td><strong>S/ {{ r.totalAportes | number: '1.2-2' }}</strong></td></tr>
+          </tfoot>
+        </table>
+        <ng-template #sinAfiliados><p class="hint">No hay trabajadores en AFP con pagos este mes.</p></ng-template>
+
+        <p class="hint">Planillas incluidas: {{ r.planillasIncluidas.join(', ') }}</p>
+
+        <div class="aviso" *ngFor="let a of r.advertencias">
+          <i class="bi bi-exclamation-triangle"></i> <span>{{ a }}</span>
+        </div>
+
+        <p class="hint">
+          AFPnet vuelve a calcular los aportes al cargar el archivo; el total debe coincidir con el de arriba.
+          Archivo: <code>{{ r.archivo }}</code>
+        </p>
+      </ng-container>
+    </div>
+
+    <div class="modal-error" *ngIf="error">{{ error }}</div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="cerrar.emit()">Cerrar</button>
+      <button type="button" class="btn-primary" (click)="descargar()" [disabled]="!resumen?.afiliados">
+        <i class="bi bi-download"></i> Descargar archivo
+      </button>
+    </div>
+  </div>
+</div>
