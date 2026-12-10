@@ -148,7 +148,7 @@
   </section>
 </div>
 
-<div class="modal-backdrop" *ngIf="mostrarFormulario">
+<div class="modal-backdrop dialogo" *ngIf="mostrarFormulario">
   <div class="modal">
     <div class="modal-header">
       <div>
@@ -646,7 +646,7 @@
   </div>
 </div>
 <!-- Modal: cese y liquidación -->
-<div class="modal-backdrop" *ngIf="trabajadorCese">
+<div class="modal-backdrop dialogo" *ngIf="trabajadorCese">
   <div class="modal modal-cese">
     <div class="modal-header">
       <div>
@@ -686,7 +686,7 @@
         </div>
       </div>
 
-      <div class="cese-aviso">
+      <div class="aviso">
         <i class="bi bi-info-circle"></i>
         <span>
           Se calculan CTS, gratificación y vacaciones truncas. El trabajador queda <strong>inactivo</strong>.
@@ -742,7 +742,7 @@
 </div>
 
 <!-- Modal: vacaciones -->
-<div class="modal-backdrop" *ngIf="trabajadorVacaciones">
+<div class="modal-backdrop dialogo" *ngIf="trabajadorVacaciones">
   <div class="modal modal-vacaciones">
     <div class="modal-header">
       <div>
@@ -813,7 +813,7 @@
 </div>
 
 <!-- Modal: exportación al T-Registro -->
-<div class="modal-backdrop" *ngIf="mostrarTRegistro">
+<div class="modal-backdrop dialogo" *ngIf="mostrarTRegistro">
   <div class="modal modal-cese">
     <div class="modal-header">
       <div>
@@ -857,7 +857,7 @@
           </ul>
         </ng-container>
 
-        <div class="cese-aviso" *ngFor="let o of r.observaciones">
+        <div class="aviso" *ngFor="let o of r.observaciones">
           <i class="bi bi-exclamation-triangle"></i> <span>{{ o }}</span>
         </div>
 

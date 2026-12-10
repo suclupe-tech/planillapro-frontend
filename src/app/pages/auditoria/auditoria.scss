@@ -6,19 +6,6 @@
   margin-bottom: 24px;
 }
 
-.page-header h2 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.page-header p {
-  margin: 6px 0 0;
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -56,23 +43,6 @@
   outline: none;
   font-size: 15px;
   background: var(--surface);
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.data-table thead {
-  background: var(--surface-alt);
-}
-
-.data-table th {
-  text-align: left;
-  padding: 14px 16px;
-  color: var(--text-muted);
-  font-weight: 700;
-  font-size: 14px;
 }
 
 .data-table td {

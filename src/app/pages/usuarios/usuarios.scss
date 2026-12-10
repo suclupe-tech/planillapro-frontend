@@ -1,22 +1,6 @@
-.simple-page {
-  width: 100%;
-}
 
 .page-header {
   margin-bottom: 24px;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.page-header p {
-  margin: 6px 0 0;
-  color: var(--text-muted);
-  font-size: 15px;
 }
 
 .card {
@@ -27,12 +11,3 @@
   box-shadow: 0 1px 3px var(--shadow-color);
 }
 
-.empty-state {
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.empty-state h3 {
-  color: var(--text);
-  margin-bottom: 8px;
-}

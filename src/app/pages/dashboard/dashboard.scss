@@ -6,19 +6,6 @@
   margin-bottom: 24px;
 }
 
-.page-header h2 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.page-header p {
-  margin: 6px 0 0;
-  color: var(--text-muted);
-  font-size: 15px;
-}
-
 .error-message {
   background: var(--danger-bg);
   color: var(--danger);
@@ -99,13 +86,6 @@
   margin-bottom: 22px;
 }
 
-.section-header h3 {
-  margin: 0;
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 700;
-}
-
 .chart-wrapper {
   display: flex;
   gap: 16px;
@@ -165,14 +145,6 @@
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-}
-
-.bar-value {
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 600;
-  min-height: 18px;
-  text-align: center;
 }
 
 .bar {
