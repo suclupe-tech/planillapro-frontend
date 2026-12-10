@@ -5,9 +5,14 @@
       <p>Gestión de trabajadores registrados</p>
     </div>
 
-    <button class="btn-primary" type="button" (click)="abrirFormulario()">
-      + Nuevo Trabajador
-    </button>
+    <div class="header-actions">
+      <button class="btn-secondary" type="button" (click)="abrirTRegistro()">
+        <i class="bi bi-cloud-upload"></i> Exportar T-Registro
+      </button>
+      <button class="btn-primary" type="button" (click)="abrirFormulario()">
+        + Nuevo Trabajador
+      </button>
+    </div>
   </div>
 
   <div class="error-message" *ngIf="errorMessage">
@@ -275,6 +280,41 @@
           </div>
 
           <div class="ficha-section">
+            <h5>Datos para SUNAT (T-Registro)</h5>
+
+            <div class="ficha-grid">
+              <div class="ficha-item">
+                <span class="label">Fecha de nacimiento</span>
+                <span class="value">{{ nuevoTrabajador.fechaNacimiento || '-' }}</span>
+              </div>
+              <div class="ficha-item">
+                <span class="label">Sexo</span>
+                <span class="value">{{ nuevoTrabajador.sexo === 'F' ? 'Femenino' : nuevoTrabajador.sexo === 'M' ? 'Masculino' : '-' }}</span>
+              </div>
+              <div class="ficha-item">
+                <span class="label">Categoría</span>
+                <span class="value">{{ nuevoTrabajador.categoriaOcupacional ? formatearTextoNombre(nuevoTrabajador.categoriaOcupacional) : '-' }}</span>
+              </div>
+              <div class="ficha-item">
+                <span class="label">Ocupación</span>
+                <span class="value">{{ ocupacionTexto || '-' }}</span>
+              </div>
+              <div class="ficha-item">
+                <span class="label">Situación educativa</span>
+                <span class="value">{{ textoSituacionEducativa(nuevoTrabajador.situacionEducativa) }}</span>
+              </div>
+              <div class="ficha-item" *ngIf="nuevoTrabajador.tipoContrato === 'PLAZO_FIJO'">
+                <span class="label">Modalidad</span>
+                <span class="value">{{ textoModalidad(nuevoTrabajador.modalidadContrato) }}</span>
+              </div>
+              <div class="ficha-item">
+                <span class="label">Discapacidad</span>
+                <span class="value">{{ nuevoTrabajador.discapacidad ? 'Sí' : 'No' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ficha-section">
             <h5>Información de contacto</h5>
 
             <div class="ficha-grid">
@@ -502,6 +542,78 @@
               <small>Tiene hijos menores de 18 años, o mayores que estudian (10% de la RMV)</small>
             </label>
           </div>
+
+          <div class="form-section-title form-group-full">
+            <i class="bi bi-bank"></i>
+            Datos para SUNAT (T-Registro)
+            <small>Necesarios para exportar el alta del trabajador</small>
+          </div>
+
+          <div class="form-group">
+            <label>Fecha de nacimiento</label>
+            <input type="date" name="fechaNacimiento" [(ngModel)]="nuevoTrabajador.fechaNacimiento" />
+          </div>
+
+          <div class="form-group">
+            <label>Sexo</label>
+            <select name="sexo" [(ngModel)]="nuevoTrabajador.sexo">
+              <option value="">Seleccione</option>
+              <option value="F">Femenino</option>
+              <option value="M">Masculino</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Categoría</label>
+            <select name="categoriaOcupacional" [(ngModel)]="nuevoTrabajador.categoriaOcupacional" (ngModelChange)="cambiarCategoria()">
+              <option value="">Seleccione</option>
+              <option value="EMPLEADO">Empleado</option>
+              <option value="OBRERO">Obrero</option>
+              <option value="EJECUTIVO">Ejecutivo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Situación educativa</label>
+            <select name="situacionEducativa" [(ngModel)]="nuevoTrabajador.situacionEducativa">
+              <option value="">Seleccione</option>
+              <option *ngFor="let s of situacionesEducativas" [value]="s.codigo">{{ s.texto }}</option>
+            </select>
+          </div>
+
+          <div class="form-group form-group-full ocupacion-buscador">
+            <label>Ocupación (Tabla 30 de SUNAT)</label>
+            <input
+              type="text"
+              name="ocupacionTexto"
+              autocomplete="off"
+              [(ngModel)]="ocupacionTexto"
+              (ngModelChange)="buscarOcupacion()"
+              [placeholder]="nuevoTrabajador.categoriaOcupacional ? 'Escriba: contador, costurero, vendedor…' : 'Primero elija la categoría'"
+              [disabled]="!nuevoTrabajador.categoriaOcupacional"
+            />
+            <ul class="ocupacion-lista" *ngIf="ocupaciones.length">
+              <li *ngFor="let o of ocupaciones" (mousedown)="elegirOcupacion(o)">
+                <strong>{{ o.codigo }}</strong> {{ o.nombre }}
+              </li>
+            </ul>
+          </div>
+
+          <div class="form-group" *ngIf="nuevoTrabajador.tipoContrato === 'PLAZO_FIJO'">
+            <label>Modalidad del contrato</label>
+            <select name="modalidadContrato" [(ngModel)]="nuevoTrabajador.modalidadContrato">
+              <option value="">Seleccione</option>
+              <option *ngFor="let m of modalidadesContrato" [value]="m.codigo">{{ m.texto }}</option>
+            </select>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label class="checkbox-label">
+              <input type="checkbox" name="discapacidad" [(ngModel)]="nuevoTrabajador.discapacidad" />
+              Tiene discapacidad
+              <small>Registrada en CONADIS</small>
+            </label>
+          </div>
         </div>
       </ng-template>
     </div>
@@ -697,5 +809,74 @@
     </div>
 
     <div class="modal-error" *ngIf="errorVacaciones">{{ errorVacaciones }}</div>
+  </div>
+</div>
+
+<!-- Modal: exportación al T-Registro -->
+<div class="modal-backdrop" *ngIf="mostrarTRegistro">
+  <div class="modal modal-cese">
+    <div class="modal-header">
+      <div>
+        <h3>Exportar al T-Registro</h3>
+        <p>Archivos para importar altas y bajas en SUNAT Operaciones en Línea</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarTRegistro()" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Qué exportar</label>
+          <select name="modoTRegistro" [(ngModel)]="modoTRegistro" (ngModelChange)="consultarTRegistro()">
+            <option value="MOVIMIENTOS">Ingresos y ceses de un mes</option>
+            <option value="ACTIVOS">Todos los activos (carga inicial)</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="modoTRegistro === 'MOVIMIENTOS'">
+          <label>Mes</label>
+          <input type="month" name="mesTRegistro" [(ngModel)]="mesTRegistro" (change)="consultarTRegistro()" />
+        </div>
+      </div>
+
+      <p class="hint" *ngIf="cargandoTRegistro">Preparando…</p>
+
+      <ng-container *ngIf="resumenTRegistro as r">
+        <h4>Altas ({{ r.altas.length }})</h4>
+        <p class="hint" *ngIf="!r.altas.length">Ninguna</p>
+        <ul class="tregistro-lista">
+          <li *ngFor="let a of r.altas"><span>{{ a.nombre }}</span> <small>DNI {{ a.documento }} · ingreso {{ a.fecha }}</small></li>
+        </ul>
+
+        <ng-container *ngIf="r.modo === 'MOVIMIENTOS'">
+          <h4>Bajas ({{ r.bajas.length }})</h4>
+          <p class="hint" *ngIf="!r.bajas.length">Ninguna</p>
+          <ul class="tregistro-lista">
+            <li *ngFor="let b of r.bajas"><span>{{ b.nombre }}</span> <small>DNI {{ b.documento }} · cese {{ b.fecha }} · {{ formatearTextoNombre((b.detalle || '').replace('_', ' ')) }}</small></li>
+          </ul>
+        </ng-container>
+
+        <div class="cese-aviso" *ngFor="let o of r.observaciones">
+          <i class="bi bi-exclamation-triangle"></i> <span>{{ o }}</span>
+        </div>
+
+        <p class="hint" *ngIf="r.archivos.length">Archivos: {{ r.archivos.join(', ') }}</p>
+      </ng-container>
+    </div>
+
+    <div class="modal-error" *ngIf="errorTRegistro">{{ errorTRegistro }}</div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="cerrarTRegistro()">Cerrar</button>
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="descargarTRegistro()"
+        [disabled]="!resumenTRegistro || (!resumenTRegistro.altas.length && !resumenTRegistro.bajas.length)"
+      >
+        <i class="bi bi-download"></i> Descargar ZIP
+      </button>
+    </div>
   </div>
 </div>

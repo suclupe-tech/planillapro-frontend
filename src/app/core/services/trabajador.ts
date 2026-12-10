@@ -25,6 +25,40 @@ export interface Trabajador {
   tipoComisionAfp: 'FLUJO' | 'MIXTA' | null;
   cuspp: string | null;
   tieneAsignacionFamiliar: boolean | null;
+  // Datos para el T-Registro de SUNAT
+  fechaNacimiento: string | null;
+  sexo: 'M' | 'F' | null;
+  categoriaOcupacional: CategoriaOcupacional | null;
+  ocupacionCodigo: string | null;
+  ocupacionNombre: string | null;
+  situacionEducativa: string | null;
+  modalidadContrato: string | null;
+  discapacidad: boolean | null;
+}
+
+export type CategoriaOcupacional = 'EJECUTIVO' | 'EMPLEADO' | 'OBRERO';
+
+/** Ocupación de la Tabla 30 de SUNAT. */
+export interface OcupacionSunat {
+  codigo: string;
+  nombre: string;
+}
+
+export interface MovimientoTRegistro {
+  documento: string;
+  nombre: string;
+  fecha: string;
+  detalle: string | null;
+}
+
+export interface ResumenTRegistro {
+  modo: 'MOVIMIENTOS' | 'ACTIVOS';
+  anio: number | null;
+  mes: number | null;
+  altas: MovimientoTRegistro[];
+  bajas: MovimientoTRegistro[];
+  observaciones: string[];
+  archivos: string[];
 }
 
 export type MotivoCese =
@@ -165,5 +199,29 @@ export class TrabajadorService {
         headers: this.getHeaders()
       }
     );
+  }
+
+  buscarOcupaciones(texto: string, categoria: string): Observable<OcupacionSunat[]> {
+    const q = encodeURIComponent(texto);
+    return this.http.get<OcupacionSunat[]>(`${environment.apiUrl}/ocupaciones?q=${q}&categoria=${categoria || ''}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  resumenTRegistro(modo: string, anio: number, mes: number): Observable<ResumenTRegistro> {
+    return this.http.get<ResumenTRegistro>(`${environment.apiUrl}/t-registro/resumen?${this.queryTRegistro(modo, anio, mes)}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  descargarTRegistro(modo: string, anio: number, mes: number): Observable<Blob> {
+    return this.http.get(`${environment.apiUrl}/t-registro/archivo?${this.queryTRegistro(modo, anio, mes)}`, {
+      headers: this.getHeaders(),
+      responseType: 'blob'
+    });
+  }
+
+  private queryTRegistro(modo: string, anio: number, mes: number): string {
+    return modo === 'ACTIVOS' ? 'modo=ACTIVOS' : `modo=MOVIMIENTOS&anio=${anio}&mes=${mes}`;
   }
 }

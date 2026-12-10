@@ -132,7 +132,6 @@ export class Conceptos implements OnInit {
     { codigo: '0908', nombre: 'Movilidad de libre disposición' },
     { codigo: '0917', nombre: 'Condiciones de trabajo' },
     { codigo: '0911', nombre: 'Participación en las utilidades' },
-    { codigo: '0929', nombre: 'Otras asignaciones o bonificaciones' }
   ];
   readonly codigosPlameDescuento = [
     { codigo: '0706', nombre: 'Otros descuentos no deducibles' },

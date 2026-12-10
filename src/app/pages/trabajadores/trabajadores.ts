@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import {
   AlertaVacaciones,
   MotivoCese,
+  OcupacionSunat,
+  ResumenTRegistro,
   Trabajador,
   TrabajadorService,
   VacacionesTrabajador
@@ -18,6 +20,30 @@ const MOTIVOS_CESE: { valor: MotivoCese; texto: string }[] = [
   { valor: 'JUBILACION', texto: 'Jubilación' },
   { valor: 'FALLECIMIENTO', texto: 'Fallecimiento' },
   { valor: 'OTRO', texto: 'Otro' }
+];
+
+/** Tabla 9 de SUNAT. */
+const SITUACIONES_EDUCATIVAS = [
+  'Sin educación formal', 'Especial incompleta', 'Especial completa', 'Primaria incompleta', 'Primaria completa',
+  'Secundaria incompleta', 'Secundaria completa', 'Técnica incompleta', 'Técnica completa',
+  'Superior incompleta (instituto)', 'Superior completa (instituto)', 'Universitaria incompleta',
+  'Universitaria completa', 'Bachiller', 'Titulado', 'Maestría incompleta', 'Maestría completa',
+  'Grado de maestría', 'Doctorado incompleto', 'Doctorado completo', 'Grado de doctor'
+].map((texto, i) => ({ codigo: String(i + 1).padStart(2, '0'), texto }));
+
+/** Tabla 12 de SUNAT: modalidades del contrato a plazo fijo (D.Leg. 728). */
+const MODALIDADES_CONTRATO = [
+  { codigo: '3', texto: 'Inicio o incremento de actividad' },
+  { codigo: '4', texto: 'Necesidades del mercado' },
+  { codigo: '5', texto: 'Reconversión empresarial' },
+  { codigo: '6', texto: 'Ocasional' },
+  { codigo: '7', texto: 'Suplencia' },
+  { codigo: '8', texto: 'Emergencia' },
+  { codigo: '9', texto: 'Obra determinada o servicio específico' },
+  { codigo: '10', texto: 'Intermitente' },
+  { codigo: '11', texto: 'Temporada' },
+  { codigo: '12', texto: 'Exportación no tradicional' },
+  { codigo: '13', texto: 'Extranjero' }
 ];
 
 interface FormularioTrabajador {
@@ -40,6 +66,14 @@ interface FormularioTrabajador {
   tipoComisionAfp: '' | 'FLUJO' | 'MIXTA';
   cuspp: string;
   tieneAsignacionFamiliar: boolean;
+  // Datos para el T-Registro de SUNAT
+  fechaNacimiento: string;
+  sexo: '' | 'M' | 'F';
+  categoriaOcupacional: string;
+  ocupacionCodigo: string;
+  situacionEducativa: string;
+  modalidadContrato: string;
+  discapacidad: boolean;
   empresaId: number;
 }
 
@@ -68,6 +102,21 @@ export class Trabajadores implements OnInit {
   estadoSeleccionado = 'ACTIVO';
 
   readonly afps = ['HABITAT', 'INTEGRA', 'PRIMA', 'PROFUTURO'];
+  readonly situacionesEducativas = SITUACIONES_EDUCATIVAS;
+  readonly modalidadesContrato = MODALIDADES_CONTRATO;
+
+  // Ocupación (Tabla 30 de SUNAT)
+  ocupacionTexto = '';
+  ocupaciones: OcupacionSunat[] = [];
+  private busquedaOcupacion?: ReturnType<typeof setTimeout>;
+
+  // Exportación al T-Registro
+  mostrarTRegistro = false;
+  modoTRegistro: 'MOVIMIENTOS' | 'ACTIVOS' = 'MOVIMIENTOS';
+  mesTRegistro = new Date().toISOString().slice(0, 7);
+  resumenTRegistro: ResumenTRegistro | null = null;
+  cargandoTRegistro = false;
+  errorTRegistro = '';
 
   // Vacaciones
   alertasVacaciones = new Map<number, AlertaVacaciones>();
@@ -354,6 +403,8 @@ export class Trabajadores implements OnInit {
 
   limpiarFormulario(): void {
     this.nuevoTrabajador = this.formularioVacio();
+    this.ocupacionTexto = '';
+    this.ocupaciones = [];
   }
 
   private formularioVacio(): FormularioTrabajador {
@@ -376,6 +427,13 @@ export class Trabajadores implements OnInit {
       tipoComisionAfp: '',
       cuspp: '',
       tieneAsignacionFamiliar: false,
+      fechaNacimiento: '',
+      sexo: '',
+      categoriaOcupacional: '',
+      ocupacionCodigo: '',
+      situacionEducativa: '',
+      modalidadContrato: '',
+      discapacidad: false,
       empresaId: Number(localStorage.getItem('empresaId'))
     };
   }
@@ -400,6 +458,13 @@ export class Trabajadores implements OnInit {
       tipoComisionAfp: trabajador.tipoComisionAfp || '',
       cuspp: trabajador.cuspp || '',
       tieneAsignacionFamiliar: !!trabajador.tieneAsignacionFamiliar,
+      fechaNacimiento: trabajador.fechaNacimiento || '',
+      sexo: trabajador.sexo || '',
+      categoriaOcupacional: trabajador.categoriaOcupacional || '',
+      ocupacionCodigo: trabajador.ocupacionCodigo || '',
+      situacionEducativa: trabajador.situacionEducativa || '',
+      modalidadContrato: trabajador.modalidadContrato || '',
+      discapacidad: !!trabajador.discapacidad,
       empresaId: Number(localStorage.getItem('empresaId'))
     };
   }
@@ -416,7 +481,9 @@ export class Trabajadores implements OnInit {
       ...f,
       afp: esAfp ? f.afp : null,
       tipoComisionAfp: esAfp ? f.tipoComisionAfp : null,
-      cuspp: esAfp && f.cuspp.trim() ? f.cuspp.trim().toUpperCase() : null
+      cuspp: esAfp && f.cuspp.trim() ? f.cuspp.trim().toUpperCase() : null,
+      fechaNacimiento: f.fechaNacimiento || null,
+      modalidadContrato: f.tipoContrato === 'PLAZO_FIJO' ? f.modalidadContrato : ''
     };
   }
 
@@ -435,8 +502,102 @@ export class Trabajadores implements OnInit {
     this.limpiarFormulario();
   }
 
-  formatearTextoNombre(texto: string): string {
-    return texto
+  private textoOcupacion(t: Trabajador): string {
+    return t.ocupacionCodigo ? `${t.ocupacionCodigo} · ${t.ocupacionNombre || ''}` : '';
+  }
+
+  /** Busca en la Tabla 30 mientras se escribe (espera 300 ms). */
+  buscarOcupacion(): void {
+    this.nuevoTrabajador.ocupacionCodigo = '';
+    clearTimeout(this.busquedaOcupacion);
+    const texto = this.ocupacionTexto.trim();
+    if (texto.length < 2) {
+      this.ocupaciones = [];
+      return;
+    }
+    this.busquedaOcupacion = setTimeout(() => {
+      this.trabajadorService.buscarOcupaciones(texto, this.nuevoTrabajador.categoriaOcupacional).subscribe({
+        next: (lista) => this.ocupaciones = lista,
+        error: () => this.ocupaciones = []
+      });
+    }, 300);
+  }
+
+  elegirOcupacion(o: OcupacionSunat): void {
+    this.nuevoTrabajador.ocupacionCodigo = o.codigo;
+    this.ocupacionTexto = `${o.codigo} · ${o.nombre}`;
+    this.ocupaciones = [];
+  }
+
+  /** Al cambiar de categoría, la ocupación elegida puede dejar de ser válida. */
+  cambiarCategoria(): void {
+    this.nuevoTrabajador.ocupacionCodigo = '';
+    this.ocupacionTexto = '';
+    this.ocupaciones = [];
+  }
+
+  textoSituacionEducativa(codigo: string): string {
+    return this.situacionesEducativas.find(s => s.codigo === codigo)?.texto || '-';
+  }
+
+  textoModalidad(codigo: string): string {
+    return this.modalidadesContrato.find(m => m.codigo === codigo)?.texto || '-';
+  }
+
+  // ---------- T-Registro ----------
+
+  abrirTRegistro(): void {
+    this.mostrarTRegistro = true;
+    this.consultarTRegistro();
+  }
+
+  cerrarTRegistro(): void {
+    this.mostrarTRegistro = false;
+    this.resumenTRegistro = null;
+    this.errorTRegistro = '';
+  }
+
+  private parametrosTRegistro(): [string, number, number] {
+    const [anio, mes] = this.mesTRegistro.split('-').map(Number);
+    return [this.modoTRegistro, anio, mes];
+  }
+
+  consultarTRegistro(): void {
+    if (this.modoTRegistro === 'MOVIMIENTOS' && !this.mesTRegistro) {
+      return;
+    }
+    this.cargandoTRegistro = true;
+    this.errorTRegistro = '';
+    this.trabajadorService.resumenTRegistro(...this.parametrosTRegistro()).subscribe({
+      next: (resumen) => {
+        this.resumenTRegistro = resumen;
+        this.cargandoTRegistro = false;
+      },
+      error: (error) => {
+        this.resumenTRegistro = null;
+        this.errorTRegistro = error.error?.message || 'No se pudo preparar la exportación';
+        this.cargandoTRegistro = false;
+      }
+    });
+  }
+
+  descargarTRegistro(): void {
+    const [modo, anio, mes] = this.parametrosTRegistro();
+    this.trabajadorService.descargarTRegistro(modo, anio, mes).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = modo === 'ACTIVOS' ? 'tregistro-activos.zip' : `tregistro-${this.mesTRegistro}.zip`;
+        enlace.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.errorTRegistro = 'No se pudo descargar el archivo'
+    });
+  }
+
+  formatearTextoNombre(texto: string | null): string {
+    return (texto || '')
       .toLowerCase()
       .trim()
       .split(' ')
@@ -451,6 +612,7 @@ export class Trabajadores implements OnInit {
     this.estadoSeleccionado = trabajador.estado;
 
     this.nuevoTrabajador = this.formularioDesde(trabajador);
+    this.ocupacionTexto = this.textoOcupacion(trabajador);
 
     this.mostrarFormulario = true;
   }
@@ -460,6 +622,8 @@ export class Trabajadores implements OnInit {
     this.trabajadorSeleccionadoId = trabajador.id;
 
     this.nuevoTrabajador = this.formularioDesde(trabajador);
+    this.ocupacionTexto = this.textoOcupacion(trabajador);
+    this.ocupaciones = [];
 
     this.mostrarFormulario = true;
   }
@@ -510,6 +674,11 @@ export class Trabajadores implements OnInit {
       !/^[A-Za-z0-9]{12}$/.test(this.nuevoTrabajador.cuspp.trim())
     ) {
       this.errorMessage = 'El CUSPP debe tener 12 caracteres (letras y números)';
+      return;
+    }
+
+    if (this.ocupacionTexto.trim() && !this.nuevoTrabajador.ocupacionCodigo) {
+      this.errorMessage = 'Elija la ocupación de la lista de SUNAT';
       return;
     }
 
