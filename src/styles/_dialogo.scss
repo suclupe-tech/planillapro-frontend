@@ -1,0 +1,201 @@
+/*
+ * Diálogo (modal) con cabecera y botones fijos y contenido con scroll.
+ * Se activa poniendo la clase "dialogo" en el .modal-backdrop.
+ * Hoy lo usa Trabajadores; Planillas y Conceptos tienen su propio modal.
+ */
+
+.dialogo.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+/* El modal nunca supera la pantalla: cabecera y botones fijos, contenido con scroll */
+.dialogo .modal {
+  width: 760px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 20px 45px var(--shadow-color-strong);
+  overflow: hidden;
+}
+
+.dialogo .modal-header {
+  flex-shrink: 0;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.dialogo .modal-header h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.dialogo .modal-header p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.dialogo .btn-close:hover {
+  background: var(--bg);
+}
+
+.dialogo .modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dialogo .modal-footer {
+  flex-shrink: 0;
+  padding: 18px 24px 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.dialogo .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 20px;
+}
+
+.dialogo .form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialogo .form-group-full {
+  grid-column: 1 / -1;
+}
+
+.dialogo .form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dialogo .form-group input,
+.dialogo .form-group select {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  outline: none;
+  background: var(--surface);
+}
+
+.dialogo .form-group input:focus,
+.dialogo .form-group select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.dialogo .form-section-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dialogo .form-section-title small,
+.dialogo .checkbox-label small,
+.dialogo .optional {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.dialogo .form-group .checkbox-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dialogo .form-group .checkbox-label input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.dialogo .checkbox-label small {
+  flex-basis: 100%;
+  padding-left: 28px;
+}
+
+.dialogo .modal-error {
+  flex-shrink: 0;
+  margin: 0 24px 4px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.dialogo .btn-danger {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--danger);
+  color: #fff;
+}
+
+.dialogo .btn-danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Texto de ayuda y recuadro de aviso dentro del diálogo */
+.dialogo .hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dialogo .aviso {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dialogo .aviso i {
+  color: var(--primary);
+}
