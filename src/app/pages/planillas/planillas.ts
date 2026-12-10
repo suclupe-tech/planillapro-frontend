@@ -554,6 +554,7 @@ export class Planillas implements OnInit {
 
   // ---------- PLAME ----------
 
+  afpnetPeriodoId: number | null = null;
   plame: ResumenPlame | null = null;
   plamePeriodo: PeriodoPlanilla | null = null;
   cargandoPlame = false;

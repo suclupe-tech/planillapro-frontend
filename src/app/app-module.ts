@@ -10,6 +10,7 @@ import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Trabajadores } from './pages/trabajadores/trabajadores';
 import { Planillas } from './pages/planillas/planillas';
+import { AfpnetModal } from './pages/planillas/afpnet-modal/afpnet-modal';
 import { Reportes } from './pages/reportes/reportes';
 import { Auditoria } from './pages/auditoria/auditoria';
 import { Usuarios } from './pages/usuarios/usuarios';
@@ -30,6 +31,7 @@ import { Conceptos } from './pages/conceptos/conceptos';
     Dashboard,
     Trabajadores,
     Planillas,
+    AfpnetModal,
     Reportes,
     Auditoria,
     Usuarios,
