@@ -677,3 +677,11 @@
   .mc-totales, .mc-form { grid-template-columns: 1fr; }
   .mc-linea { flex-wrap: wrap; }
 }
+
+/* ---- PLAME ---- */
+.modal-plame { max-width: 620px; }
+.plame-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.plame-lista li { display: flex; gap: 8px; align-items: center; color: var(--text-soft); }
+.plame-lista code { font-size: 13px; color: var(--text); }
+.plame-avisos { margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: var(--warning-bg, #fff7e6); color: var(--warning, #9a6700); }
+.plame-avisos p { margin: 4px 0; }

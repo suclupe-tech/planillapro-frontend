@@ -22,6 +22,18 @@ export interface PeriodoPlanillaRequest {
   fechaFin: string;
 }
 
+/** Qué se exporta a PLAME en un mes (planillas pagadas en él). */
+export interface ResumenPlame {
+  periodo: string;
+  archivoZip: string;
+  archivos: string[];
+  planillasIncluidas: string[];
+  trabajadores: number;
+  lineasRem: number;
+  lineasJor: number;
+  advertencias: string[];
+}
+
 export interface ResumenTrabajador {
   trabajadorId: number;
   trabajadorNombres: string;
@@ -119,6 +131,7 @@ export interface SolicitudDetalle {
 export class PlanillaService {
   private periodosUrl = `${environment.apiUrl}/periodos-planilla`;
   private detallesUrl = `${environment.apiUrl}/detalles-planilla`;
+  private plameUrl = `${environment.apiUrl}/plame`;
 
   constructor(private http: HttpClient) { }
 
@@ -205,6 +218,14 @@ export class PlanillaService {
 
   descargarReporteExcel(periodoId: number): Observable<Blob> {
     return this.descargar(`${this.detallesUrl}/periodo/${periodoId}/reporte/excel`);
+  }
+
+  resumenPlame(periodoId: number): Observable<ResumenPlame> {
+    return this.http.get<ResumenPlame>(`${this.plameUrl}/periodo/${periodoId}/resumen`, { headers: this.getHeaders() });
+  }
+
+  descargarPlame(periodoId: number): Observable<Blob> {
+    return this.descargar(`${this.plameUrl}/periodo/${periodoId}/archivo`);
   }
 
   private descargar(url: string): Observable<Blob> {

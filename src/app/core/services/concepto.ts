@@ -16,6 +16,7 @@ export interface Concepto {
   afectaEssalud: boolean;
   esVariable: boolean;
   afectaQuinta: boolean;
+  codigoPlame: string | null;
   /** null = concepto del sistema. */
   empresaId: number | null;
   editable: boolean;
@@ -31,6 +32,7 @@ export interface SolicitudConcepto {
   esRemunerativo: boolean;
   esVariable: boolean;
   afectaQuinta: boolean;
+  codigoPlame: string;
 }
 
 @Injectable({ providedIn: 'root' })
