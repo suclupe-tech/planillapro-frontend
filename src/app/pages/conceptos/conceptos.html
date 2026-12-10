@@ -181,6 +181,14 @@
         </p>
 
         <div class="form-group">
+          <label for="plameConcepto">Código PLAME <small class="opcional">(Tabla 22 de SUNAT)</small></label>
+          <select id="plameConcepto" [(ngModel)]="formulario.codigoPlame" name="codigoPlame">
+            <option value="">{{ formulario.tipo === 'INGRESO' ? '0306 · Bonificaciones regulares (general)' : '0706 · Otros descuentos (general)' }}</option>
+            <option *ngFor="let o of codigosPlame" [value]="o.codigo">{{ o.codigo }} · {{ o.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
           <label for="descConcepto">Descripción <small class="opcional">(opcional)</small></label>
           <input id="descConcepto" type="text" maxlength="250" [(ngModel)]="formulario.descripcion" name="descripcion">
         </div>

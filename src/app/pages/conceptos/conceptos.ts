@@ -95,7 +95,8 @@ export class Conceptos implements OnInit {
       tipo: c.tipo === 'DESCUENTO' ? 'DESCUENTO' : 'INGRESO',
       esRemunerativo: c.esRemunerativo,
       esVariable: c.esVariable,
-      afectaQuinta: c.afectaQuinta
+      afectaQuinta: c.afectaQuinta,
+      codigoPlame: c.codigoPlame || ''
     };
     this.errorFormulario = '';
     this.mostrarFormulario = true;
@@ -111,10 +112,40 @@ export class Conceptos implements OnInit {
       return; // el tipo no se cambia
     }
     this.formulario.tipo = tipo;
+    this.formulario.codigoPlame = '';
     if (tipo === 'DESCUENTO') {
       this.formulario.esRemunerativo = false;
       this.formulario.esVariable = false;
     }
+  }
+
+  /** Tabla 22 de SUNAT: los códigos que puede usar un concepto de la empresa. */
+  readonly codigosPlameIngreso = [
+    { codigo: '0306', nombre: 'Bonificaciones regulares' },
+    { codigo: '0104', nombre: 'Comisiones eventuales' },
+    { codigo: '0103', nombre: 'Comisiones o destajo' },
+    { codigo: '0302', nombre: 'Bonificación por cierre de pliego' },
+    { codigo: '0305', nombre: 'Bonificación por tiempo de servicios' },
+    { codigo: '0403', nombre: 'Gratificaciones extraordinarias' },
+    { codigo: '0902', nombre: 'Bono de productividad' },
+    { codigo: '0909', nombre: 'Movilidad supeditada a asistencia' },
+    { codigo: '0908', nombre: 'Movilidad de libre disposición' },
+    { codigo: '0917', nombre: 'Condiciones de trabajo' },
+    { codigo: '0911', nombre: 'Participación en las utilidades' },
+    { codigo: '0929', nombre: 'Otras asignaciones o bonificaciones' }
+  ];
+  readonly codigosPlameDescuento = [
+    { codigo: '0706', nombre: 'Otros descuentos no deducibles' },
+    { codigo: '0701', nombre: 'Adelanto' },
+    { codigo: '0702', nombre: 'Cuota sindical' },
+    { codigo: '0703', nombre: 'Descuento judicial' },
+    { codigo: '0704', nombre: 'Tardanzas' },
+    { codigo: '0705', nombre: 'Inasistencias' },
+    { codigo: '0707', nombre: 'Otros descuentos deducibles' }
+  ];
+
+  get codigosPlame() {
+    return this.formulario.tipo === 'INGRESO' ? this.codigosPlameIngreso : this.codigosPlameDescuento;
   }
 
   cambiarRemunerativo(valor: boolean): void {
@@ -167,7 +198,7 @@ export class Conceptos implements OnInit {
   }
 
   private formularioVacio(): SolicitudConcepto {
-    return { nombre: '', descripcion: '', tipo: 'INGRESO', esRemunerativo: true, esVariable: false, afectaQuinta: true };
+    return { nombre: '', descripcion: '', tipo: 'INGRESO', esRemunerativo: true, esVariable: false, afectaQuinta: true, codigoPlame: '' };
   }
 
   private mostrarAviso(tipo: 'ok' | 'error', texto: string): void {

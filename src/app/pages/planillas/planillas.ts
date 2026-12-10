@@ -9,6 +9,7 @@ import {
   PlanillaService,
   ResumenPeriodo,
   ResumenTrabajador,
+  ResumenPlame,
   DetallePlanilla
 } from '../../core/services/planilla';
 import { Concepto, ConceptoService } from '../../core/services/concepto';
@@ -549,6 +550,39 @@ export class Planillas implements OnInit {
       this.planillaService.descargarReporteExcel(periodo.id),
       `${this.nombreArchivo(periodo)}.xlsx`
     );
+  }
+
+  // ---------- PLAME ----------
+
+  plame: ResumenPlame | null = null;
+  plamePeriodo: PeriodoPlanilla | null = null;
+  cargandoPlame = false;
+
+  abrirPlame(periodo: PeriodoPlanilla): void {
+    this.plamePeriodo = periodo;
+    this.cargandoPlame = true;
+    this.planillaService.resumenPlame(periodo.id).subscribe({
+      next: (resumen) => {
+        this.plame = resumen;
+        this.cargandoPlame = false;
+      },
+      error: (error) => {
+        this.cargandoPlame = false;
+        this.plamePeriodo = null;
+        this.mostrarAviso('error', this.mensajeError(error, 'No se pudo preparar la exportación a PLAME'));
+      }
+    });
+  }
+
+  cerrarPlame(): void {
+    this.plame = null;
+    this.plamePeriodo = null;
+  }
+
+  descargarPlame(): void {
+    if (this.plame && this.plamePeriodo) {
+      this.guardarArchivo(this.planillaService.descargarPlame(this.plamePeriodo.id), this.plame.archivoZip);
+    }
   }
 
   // ---------- Ayudas ----------

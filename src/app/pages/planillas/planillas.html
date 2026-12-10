@@ -91,6 +91,8 @@
 
                 <button title="Descargar PDF" (click)="descargarPdf(periodo)">PDF</button>
                 <button title="Descargar Excel" (click)="descargarExcel(periodo)">XLS</button>
+                <button *ngIf="periodo.tipo === 'MENSUAL'" title="Exportar a PLAME (SUNAT)" (click)="abrirPlame(periodo)"
+                        [disabled]="cargandoPlame && plamePeriodo?.id === periodo.id">PLAME</button>
               </div>
             </td>
           </tr>
@@ -364,6 +366,51 @@
           ¿Falta un concepto? Créalo en <a routerLink="/conceptos">Conceptos</a>.
           Las horas extra salen de Asistencia y las vacaciones de su registro.
         </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exportación a PLAME -->
+  <div class="modal-backdrop" *ngIf="plame" (click)="cerrarPlame()">
+    <div class="modal modal-plame" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h3>Exportar a PLAME</h3>
+          <p>{{ plame.periodo }} · archivos para importar en el PDT PLAME de SUNAT</p>
+        </div>
+        <button class="btn-close" (click)="cerrarPlame()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mc-totales">
+          <div><span>Trabajadores</span><strong>{{ plame.trabajadores }}</strong></div>
+          <div><span>Conceptos (.rem)</span><strong>{{ plame.lineasRem }}</strong></div>
+          <div><span>Jornadas (.jor)</span><strong>{{ plame.lineasJor }}</strong></div>
+        </div>
+
+        <h4 class="mc-titulo">Planillas pagadas en el mes</h4>
+        <ul class="plame-lista">
+          <li *ngFor="let p of plame.planillasIncluidas"><i class="bi bi-file-earmark-text"></i> {{ p }}</li>
+        </ul>
+
+        <div class="plame-avisos" *ngIf="plame.advertencias.length > 0">
+          <p *ngFor="let a of plame.advertencias"><i class="bi bi-exclamation-triangle"></i> {{ a }}</p>
+        </div>
+
+        <h4 class="mc-titulo">Archivos</h4>
+        <ul class="plame-lista">
+          <li *ngFor="let a of plame.archivos"><i class="bi bi-filetype-txt"></i> <code>{{ a }}</code></li>
+        </ul>
+
+        <p class="hint mc-nota">
+          ONP y EsSalud no van en el archivo: PLAME los calcula solo. En PLAME usa
+          <strong>Importar</strong> en la sección de trabajadores y elige estos archivos.
+        </p>
+
+        <div class="modal-actions">
+          <button class="secondary-button" (click)="cerrarPlame()">Cerrar</button>
+          <button class="primary-button" (click)="descargarPlame()"><i class="bi bi-download"></i> Descargar ZIP</button>
+        </div>
       </div>
     </div>
   </div>
