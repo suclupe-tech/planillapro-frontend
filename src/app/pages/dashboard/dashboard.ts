@@ -21,6 +21,14 @@ export class Dashboard implements OnInit {
   };
 
   ultimasPlanillas: UltimaPlanilla[] = [];
+
+  // Partes de cada barra, de abajo hacia arriba.
+  readonly series = [
+    { campo: 'netoMensual', nombre: 'Sueldos', clase: 'serie-mensual' },
+    { campo: 'netoGratificacion', nombre: 'Gratificación', clase: 'serie-gratificacion' },
+    { campo: 'netoCts', nombre: 'CTS', clase: 'serie-cts' },
+    { campo: 'netoOtros', nombre: 'Liquidaciones y otros', clase: 'serie-otros' }
+  ] as const;
   totalesMensuales: TotalMensualPlanilla[] = [];
 
   loading = true;
@@ -57,8 +65,6 @@ export class Dashboard implements OnInit {
 
     this.dashboardService.obtenerTotalesMensuales().subscribe({
       next: (data) => {
-        console.log('TOTALES MENSUALES:', data);
-
         this.totalesMensuales = data;
         this.loading = false;
       },
@@ -77,14 +83,24 @@ export class Dashboard implements OnInit {
     })}`;
   }
 
+  // Altura relativa al tope del eje Y, para que la barra coincida con sus marcas.
   calcularAlturaBarra(valor: number): number {
-    const maximo = this.obtenerMaximoMensual();
+    const tope = this.obtenerMarcasEjeY()[0];
 
-    if (!maximo || !valor) {
-      return 4;
+    if (!tope || !valor) {
+      return 0;
     }
 
-    return (valor / maximo) * 100;
+    return (valor / tope) * 100;
+  }
+
+  partesDelMes(item: TotalMensualPlanilla) {
+    const total = item.totalNetoPagar || 0;
+
+    return this.series
+      .map(serie => ({ ...serie, valor: item[serie.campo] || 0 }))
+      .filter(parte => parte.valor > 0)
+      .map(parte => ({ ...parte, porcentaje: total ? (parte.valor / total) * 100 : 0 }));
   }
 
   obtenerMaximoMensual(): number {

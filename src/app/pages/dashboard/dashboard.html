@@ -52,7 +52,8 @@
 
   <section class="chart-card">
     <div class="section-header">
-      <h3>Totales Mensuales de Planilla</h3>
+      <h3>Neto pagado por mes</h3>
+      <p class="section-subtitle">Cada planilla aparece en el mes en que se paga.</p>
     </div>
 
     <div class="chart-wrapper" *ngIf="totalesMensuales.length > 0; else sinGrafico">
@@ -62,30 +63,42 @@
         </span>
       </div>
 
-      <div class="chart-area">
-        <div class="grid-lines">
-          <div class="grid-line" *ngFor="let marca of obtenerMarcasEjeY()"></div>
-        </div>
+      <div class="chart-body">
+        <div class="chart-area">
+          <div class="grid-lines">
+            <div class="grid-line" *ngFor="let marca of obtenerMarcasEjeY()"></div>
+          </div>
 
-        <div class="bars-row">
-          <div class="bar-item" *ngFor="let item of totalesMensuales">
-            <div class="bar-wrapper">
-              <div
-                class="bar"
-                [style.height.%]="calcularAlturaBarra(item.totalNetoPagar)"
-              >
+          <div class="bars-row">
+            <div class="bar-item" *ngFor="let item of totalesMensuales">
+              <div class="bar" [style.height.%]="calcularAlturaBarra(item.totalNetoPagar)">
+                <div
+                  *ngFor="let parte of partesDelMes(item)"
+                  [class]="'bar-segment ' + parte.clase"
+                  [style.height.%]="parte.porcentaje"
+                ></div>
+
                 <span class="bar-tooltip">
-                  {{ formatearMoneda(item.totalNetoPagar) }}
+                  <strong>{{ item.nombreMes }} {{ item.anio }}: {{ formatearMoneda(item.totalNetoPagar) }}</strong>
+                  <span *ngFor="let parte of partesDelMes(item)">
+                    {{ parte.nombre }}: {{ formatearMoneda(parte.valor) }}
+                  </span>
                 </span>
               </div>
             </div>
-
-            <span class="bar-label">
-              {{ item.nombreMes ? (item.nombreMes | slice:0:3) : obtenerMes(item.mes) }}
-            </span>
           </div>
         </div>
+
+        <div class="x-labels">
+          <span class="bar-label" *ngFor="let item of totalesMensuales">
+            {{ obtenerMes(item.mes) }}
+          </span>
+        </div>
       </div>
+    </div>
+
+    <div class="chart-legend" *ngIf="totalesMensuales.length > 0">
+      <span *ngFor="let serie of series"><i [class]="serie.clase"></i>{{ serie.nombre }}</span>
     </div>
 
     <ng-template #sinGrafico>
