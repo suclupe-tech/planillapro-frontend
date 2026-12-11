@@ -334,83 +334,7 @@ td strong {
   white-space: nowrap;
 }
 
-/* ===== Cese y liquidación ===== */
-.modal-cese {
-  width: 620px;
-}
-
-.modal-cese .form-grid {
-  grid-template-columns: 1fr 1fr;
-}
-
-.modal-cese .form-group:last-child {
-  grid-column: 1 / -1;
-}
-
-.liq-lineas {
-  display: flex;
-  flex-direction: column;
-}
-
-.liq-linea {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
-}
-
-.liq-linea span {
-  display: block;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.liq-linea small {
-  display: block;
-  margin-top: 2px;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.liq-linea strong {
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.liq-linea.descuento strong {
-  color: var(--danger);
-}
-
-.liq-total {
-  margin: 16px 0 8px;
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: var(--primary-soft);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.liq-total span {
-  color: var(--text-soft);
-  font-weight: 600;
-}
-
-.liq-total strong {
-  font-size: 22px;
-  color: var(--primary);
-}
-
-@media (max-width: 640px) {
-  .modal-cese .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ===== Vacaciones ===== */
+/* ===== Aviso de vacaciones en la lista ===== */
 .vac-aviso {
   display: inline-flex;
   align-items: center;
@@ -430,132 +354,7 @@ td strong {
   color: var(--danger);
 }
 
-.modal-vacaciones {
-  width: 680px;
-  max-height: calc(100vh - 48px);
-  display: flex;
-  flex-direction: column;
-}
-
-.modal-vacaciones .modal-body {
-  overflow-y: auto;
-}
-
-.modal-vacaciones h4 {
-  margin: 22px 0 10px;
-  font-size: 15px;
-  color: var(--text);
-}
-
-.vac-saldo {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.vac-saldo > div {
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--surface-alt);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.vac-saldo span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.vac-saldo strong {
-  font-size: 22px;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.vac-saldo small {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.vac-saldo .destacado {
-  background: var(--primary-soft);
-}
-
-.vac-saldo .destacado strong {
-  color: var(--primary);
-}
-
-.vac-saldo .destacado.negativo strong {
-  color: var(--warning);
-}
-
-.vac-alerta {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: 13px;
-  display: flex;
-  gap: 8px;
-}
-
-.vac-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr auto;
-  gap: 10px;
-  align-items: end;
-}
-
-.vac-form .btn-primary {
-  white-space: nowrap;
-  height: 42px;
-}
-
-.vac-registro {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.vac-registro strong {
-  display: block;
-  color: var(--text);
-  font-size: 14px;
-}
-
-.vac-registro small,
-.vac-vacio {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.btn-icon {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-soft);
-  border-radius: 8px;
-  width: 34px;
-  height: 34px;
-  cursor: pointer;
-}
-
-.btn-icon:hover {
-  color: var(--danger);
-  border-color: var(--danger);
-}
-
-@media (max-width: 640px) {
-  .vac-saldo,
-  .vac-form {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* ===== T-Registro ===== */
+/* ===== Cabecera y ocupación ===== */
 .header-actions { display: flex; gap: 10px; }
 .ocupacion-buscador { position: relative; }
 .ocupacion-lista {
@@ -565,9 +364,6 @@ td strong {
 }
 .ocupacion-lista li { padding: 8px 12px; font-size: 13px; cursor: pointer; }
 .ocupacion-lista li:hover { background: var(--surface-alt); }
-.tregistro-lista { margin: 0 0 8px; padding: 0; list-style: none; }
-.tregistro-lista li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-.tregistro-lista small { display: block; color: var(--text-muted); }
 @media (max-width: 640px) { .header-actions { flex-direction: column; } }
 
 @media (max-width: 900px) {

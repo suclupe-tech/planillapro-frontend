@@ -9,6 +9,9 @@ import { Header } from './layout/header/header';
 import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Trabajadores } from './pages/trabajadores/trabajadores';
+import { CeseModal } from './pages/trabajadores/cese-modal/cese-modal';
+import { VacacionesModal } from './pages/trabajadores/vacaciones-modal/vacaciones-modal';
+import { TRegistroModal } from './pages/trabajadores/tregistro-modal/tregistro-modal';
 import { Planillas } from './pages/planillas/planillas';
 import { AfpnetModal } from './pages/planillas/afpnet-modal/afpnet-modal';
 import { Reportes } from './pages/reportes/reportes';
@@ -30,6 +33,9 @@ import { Conceptos } from './pages/conceptos/conceptos';
     Login,
     Dashboard,
     Trabajadores,
+    CeseModal,
+    VacacionesModal,
+    TRegistroModal,
     Planillas,
     AfpnetModal,
     Reportes,

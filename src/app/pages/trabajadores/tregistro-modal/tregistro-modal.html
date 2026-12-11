@@ -1,0 +1,67 @@
+<div class="modal-backdrop dialogo">
+  <div class="modal modal-tregistro">
+    <div class="modal-header">
+      <div>
+        <h3>Exportar al T-Registro</h3>
+        <p>Archivos para importar altas y bajas en SUNAT Operaciones en Línea</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrar.emit()" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Qué exportar</label>
+          <select name="modoTRegistro" [(ngModel)]="modo" (ngModelChange)="consultar()">
+            <option value="MOVIMIENTOS">Ingresos y ceses de un mes</option>
+            <option value="ACTIVOS">Todos los activos (carga inicial)</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="modo === 'MOVIMIENTOS'">
+          <label>Mes</label>
+          <input type="month" name="mesTRegistro" [(ngModel)]="mes" (change)="consultar()" />
+        </div>
+      </div>
+
+      <p class="hint" *ngIf="cargando">Preparando…</p>
+
+      <ng-container *ngIf="resumen as r">
+        <h4>Altas ({{ r.altas.length }})</h4>
+        <p class="hint" *ngIf="!r.altas.length">Ninguna</p>
+        <ul class="tregistro-lista">
+          <li *ngFor="let a of r.altas"><span>{{ a.nombre }}</span> <small>DNI {{ a.documento }} · ingreso {{ a.fecha }}</small></li>
+        </ul>
+
+        <ng-container *ngIf="r.modo === 'MOVIMIENTOS'">
+          <h4>Bajas ({{ r.bajas.length }})</h4>
+          <p class="hint" *ngIf="!r.bajas.length">Ninguna</p>
+          <ul class="tregistro-lista">
+            <li *ngFor="let b of r.bajas"><span>{{ b.nombre }}</span> <small>DNI {{ b.documento }} · cese {{ b.fecha }} · {{ formatearTextoNombre((b.detalle || '').replace('_', ' ')) }}</small></li>
+          </ul>
+        </ng-container>
+
+        <div class="aviso" *ngFor="let o of r.observaciones">
+          <i class="bi bi-exclamation-triangle"></i> <span>{{ o }}</span>
+        </div>
+
+        <p class="hint" *ngIf="r.archivos.length">Archivos: {{ r.archivos.join(', ') }}</p>
+      </ng-container>
+    </div>
+
+    <div class="modal-error" *ngIf="error">{{ error }}</div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="cerrar.emit()">Cerrar</button>
+      <button
+        type="button"
+        class="btn-primary"
+        (click)="descargar()"
+        [disabled]="!resumen || (!resumen.altas.length && !resumen.bajas.length)"
+      >
+        <i class="bi bi-download"></i> Descargar ZIP
+      </button>
+    </div>
+  </div>
+</div>
