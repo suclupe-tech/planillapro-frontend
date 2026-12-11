@@ -569,3 +569,18 @@ td strong {
 .tregistro-lista li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .tregistro-lista small { display: block; color: var(--text-muted); }
 @media (max-width: 640px) { .header-actions { flex-direction: column; } }
+
+@media (max-width: 900px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar input {
+    width: 100%;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+}

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EmpresaService } from '../../core/services/empresa';
 
@@ -9,6 +9,9 @@ import { EmpresaService } from '../../core/services/empresa';
   styleUrl: './sidebar.scss'
 })
 export class Sidebar implements OnInit, OnDestroy {
+  @Input() abierto = false;
+  @Output() cerrar = new EventEmitter<void>();
+
   companyLogoUrl = '';
   private nombreEmpresa = '';
   private suscripcion?: Subscription;

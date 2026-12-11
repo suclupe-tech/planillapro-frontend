@@ -305,3 +305,15 @@
     font-size: 11px;
   }
 }
+
+// Que el globo de la primera y la última barra no se salga de la tarjeta.
+.bar-item:first-child .bar-tooltip {
+  left: 0;
+  transform: none;
+}
+
+.bar-item:last-child .bar-tooltip {
+  left: auto;
+  right: 0;
+  transform: none;
+}

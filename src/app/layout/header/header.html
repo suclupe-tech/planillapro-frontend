@@ -1,5 +1,12 @@
 <header class="topbar">
-  <h1>Sistema de Gestión de Planillas</h1>
+  <button type="button" class="menu-toggle" (click)="abrirMenu.emit()" aria-label="Abrir menú">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <h1>
+    <span class="titulo-largo">Sistema de Gestión de Planillas</span>
+    <span class="titulo-corto">PlanillaPro</span>
+  </h1>
 
   <div class="topbar-user">
     <div class="user-info">
@@ -17,6 +24,9 @@
       <i class="bi" [class.bi-sun-fill]="theme.esOscuro" [class.bi-moon-stars-fill]="!theme.esOscuro"></i>
     </button>
 
-    <button type="button" class="btn-logout" (click)="cerrarSesion()">Cerrar sesión</button>
+    <button type="button" class="btn-logout" (click)="cerrarSesion()" aria-label="Cerrar sesión">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Cerrar sesión</span>
+    </button>
   </div>
 </header>

@@ -1,11 +1,13 @@
 <div class="app-layout">
-    <app-sidebar></app-sidebar>
+  <app-sidebar [abierto]="menuAbierto" (cerrar)="menuAbierto = false"></app-sidebar>
 
-    <div class="main-content">
-    <app-header></app-header>
+  <div class="menu-backdrop" *ngIf="menuAbierto" (click)="menuAbierto = false"></div>
+
+  <div class="main-content">
+    <app-header (abrirMenu)="menuAbierto = true"></app-header>
 
     <main class="page-content">
-        <router-outlet></router-outlet>
+      <router-outlet></router-outlet>
     </main>
-    </div>
+  </div>
 </div>

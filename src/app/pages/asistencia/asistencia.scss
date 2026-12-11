@@ -151,3 +151,9 @@ td {
   background: var(--primary-soft);
   border-color: var(--primary);
 }
+
+@media (max-width: 900px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+}

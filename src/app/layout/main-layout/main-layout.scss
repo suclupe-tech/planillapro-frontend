@@ -6,10 +6,34 @@
 
 .main-content {
   flex: 1;
+  min-width: 0;
   margin-left: 256px;
   min-height: 100vh;
 }
 
 .page-content {
   padding: 28px;
+}
+
+.menu-backdrop {
+  display: none;
+}
+
+// En pantallas chicas el menú se oculta y se abre con el botón del encabezado.
+@media (max-width: 900px) {
+  .main-content {
+    margin-left: 0;
+  }
+
+  .page-content {
+    padding: 16px;
+  }
+
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.5);
+  }
 }

@@ -121,3 +121,13 @@ textarea {
   background: var(--surface-alt);
   transform: rotate(15deg);
 }
+
+// Pantallas chicas: las tablas anchas se desplazan dentro de su tarjeta
+// en vez de ensanchar toda la página.
+@media (max-width: 900px) {
+  .page-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

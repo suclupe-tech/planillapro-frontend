@@ -147,3 +147,9 @@
   font-weight: 700;
   font-size: 13px;
 }
+
+@media (max-width: 900px) {
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
