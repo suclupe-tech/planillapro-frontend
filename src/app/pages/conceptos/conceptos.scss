@@ -307,3 +307,11 @@ tr.inactivo td {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 900px) {
+  .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

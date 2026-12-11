@@ -1,4 +1,4 @@
-<aside class="sidebar">
+<aside class="sidebar" [class.abierto]="abierto">
   <div class="sidebar-logo">
     <div class="company-logo" *ngIf="companyLogoUrl; else initialsLogo">
       <img [src]="companyLogoUrl" [alt]="companyName">
@@ -13,6 +13,10 @@
     <span class="company-name">
       {{ companyName }}
     </span>
+
+    <button type="button" class="menu-close" (click)="cerrar.emit()" aria-label="Cerrar menú">
+      <i class="bi bi-x-lg"></i>
+    </button>
   </div>
 
   <nav class="sidebar-menu">

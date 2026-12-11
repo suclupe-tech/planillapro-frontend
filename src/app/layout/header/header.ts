@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../core/services/auth';
 import { ThemeService } from '../../core/services/theme';
@@ -10,6 +10,8 @@ import { ThemeService } from '../../core/services/theme';
   styleUrl: './header.scss'
 })
 export class Header {
+  @Output() abrirMenu = new EventEmitter<void>();
+
   nombres = localStorage.getItem('nombres') || '';
   apellidos = localStorage.getItem('apellidos') || '';
   rolNombre = localStorage.getItem('rolNombre') || '';
