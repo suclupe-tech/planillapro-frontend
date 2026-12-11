@@ -1,26 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import {
   AlertaVacaciones,
-  MotivoCese,
   OcupacionSunat,
-  ResumenTRegistro,
   Trabajador,
-  TrabajadorService,
-  VacacionesTrabajador
+  TrabajadorService
 } from '../../core/services/trabajador';
-import { Boleta, FormatoBoleta, LineaBoleta, PlanillaService } from '../../core/services/planilla';
-
-/** Motivos de cese que acepta el backend. */
-const MOTIVOS_CESE: { valor: MotivoCese; texto: string }[] = [
-  { valor: 'RENUNCIA', texto: 'Renuncia' },
-  { valor: 'TERMINO_CONTRATO', texto: 'Término de contrato' },
-  { valor: 'MUTUO_DISENSO', texto: 'Mutuo disenso' },
-  { valor: 'DESPIDO_ARBITRARIO', texto: 'Despido arbitrario (sin causa justa)' },
-  { valor: 'DESPIDO', texto: 'Despido por falta grave' },
-  { valor: 'JUBILACION', texto: 'Jubilación' },
-  { valor: 'FALLECIMIENTO', texto: 'Fallecimiento' },
-  { valor: 'OTRO', texto: 'Otro' }
-];
+import { formatearFecha, formatearTextoNombre } from '../../core/utils/formato';
 
 /** Tabla 9 de SUNAT. */
 const SITUACIONES_EDUCATIVAS = [
@@ -110,40 +95,19 @@ export class Trabajadores implements OnInit {
   ocupaciones: OcupacionSunat[] = [];
   private busquedaOcupacion?: ReturnType<typeof setTimeout>;
 
-  // Exportación al T-Registro
+  // Modales: cada uno es su propio componente (carpetas de esta página).
   mostrarTRegistro = false;
-  modoTRegistro: 'MOVIMIENTOS' | 'ACTIVOS' = 'MOVIMIENTOS';
-  mesTRegistro = new Date().toISOString().slice(0, 7);
-  resumenTRegistro: ResumenTRegistro | null = null;
-  cargandoTRegistro = false;
-  errorTRegistro = '';
-
-  // Vacaciones
-  alertasVacaciones = new Map<number, AlertaVacaciones>();
   trabajadorVacaciones: Trabajador | null = null;
-  vacaciones: VacacionesTrabajador | null = null;
-  nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
-  guardandoVacacion = false;
-  errorVacaciones = '';
-  saldoCese: number | null = null;
-
-  // Modal "Cese y liquidación"
-  readonly motivosCese = MOTIVOS_CESE;
   trabajadorCese: Trabajador | null = null;
-  fechaCese = '';
-  motivoCese: MotivoCese = 'RENUNCIA';
-  diasVacacionesPendientes = 0;
-  fechaFinContrato = '';
-  calculandoLiquidacion = false;
-  errorLiquidacion = '';
-  liquidacion: Boleta | null = null;
 
-  constructor(
-    private trabajadorService: TrabajadorService,
-    private planillaService: PlanillaService
-  ) { }
+  alertasVacaciones = new Map<number, AlertaVacaciones>();
 
-  // ---------- Vacaciones ----------
+  readonly formatearFecha = formatearFecha;
+  readonly formatearTextoNombre = formatearTextoNombre;
+
+  constructor(private trabajadorService: TrabajadorService) { }
+
+  // ---------- Avisos de vacaciones en la lista ----------
 
   cargarAlertasVacaciones(): void {
     this.trabajadorService.alertasVacaciones().subscribe({
@@ -168,176 +132,6 @@ export class Trabajadores implements OnInit {
       }
     }
     return null;
-  }
-
-  abrirVacaciones(trabajador: Trabajador): void {
-    this.trabajadorVacaciones = trabajador;
-    this.vacaciones = null;
-    this.nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
-    this.errorVacaciones = '';
-    this.recargarVacaciones();
-  }
-
-  cerrarVacaciones(): void {
-    this.trabajadorVacaciones = null;
-  }
-
-  private recargarVacaciones(): void {
-    if (!this.trabajadorVacaciones) {
-      return;
-    }
-    this.trabajadorService.vacaciones(this.trabajadorVacaciones.id).subscribe({
-      next: (datos) => this.vacaciones = datos,
-      error: (error) => this.errorVacaciones = error.error?.message || 'No se pudo cargar las vacaciones'
-    });
-  }
-
-  /** Días calendario del periodo que se está registrando. */
-  get diasNuevaVacacion(): number {
-    const { fechaInicio, fechaFin } = this.nuevaVacacion;
-    if (!fechaInicio || !fechaFin || fechaFin < fechaInicio) {
-      return 0;
-    }
-    return Math.round((Date.parse(fechaFin) - Date.parse(fechaInicio)) / 86_400_000) + 1;
-  }
-
-  registrarVacacion(): void {
-    if (!this.trabajadorVacaciones) {
-      return;
-    }
-    if (!this.diasNuevaVacacion) {
-      this.errorVacaciones = 'Indica un rango de fechas válido';
-      return;
-    }
-    this.guardandoVacacion = true;
-    this.errorVacaciones = '';
-    this.trabajadorService.registrarVacacion(this.trabajadorVacaciones.id, this.nuevaVacacion).subscribe({
-      next: () => {
-        this.guardandoVacacion = false;
-        this.nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
-        this.recargarVacaciones();
-        this.cargarAlertasVacaciones();
-      },
-      error: (error) => {
-        this.guardandoVacacion = false;
-        this.errorVacaciones = error.error?.message || 'No se pudo registrar las vacaciones';
-      }
-    });
-  }
-
-  eliminarVacacion(vacacionId: number): void {
-    if (!this.trabajadorVacaciones || !confirm('¿Eliminar este periodo de vacaciones?')) {
-      return;
-    }
-    this.trabajadorService.eliminarVacacion(this.trabajadorVacaciones.id, vacacionId).subscribe({
-      next: () => {
-        this.recargarVacaciones();
-        this.cargarAlertasVacaciones();
-      },
-      error: (error) => this.errorVacaciones = error.error?.message || 'No se pudo eliminar'
-    });
-  }
-
-  // ---------- Cese y liquidación ----------
-
-  abrirCese(trabajador: Trabajador): void {
-    const hoy = new Date();
-    this.trabajadorCese = trabajador;
-    this.fechaCese = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-    this.motivoCese = 'RENUNCIA';
-    this.diasVacacionesPendientes = 0;
-    this.fechaFinContrato = '';
-    this.errorLiquidacion = '';
-    this.liquidacion = null;
-    this.actualizarSaldoCese();
-  }
-
-  /** Propone los días pendientes según el registro de vacaciones a la fecha de cese. */
-  actualizarSaldoCese(): void {
-    const trabajador = this.trabajadorCese;
-    this.saldoCese = null;
-    if (!trabajador || !this.fechaCese) {
-      return;
-    }
-    this.trabajadorService.vacaciones(trabajador.id, this.fechaCese).subscribe({
-      next: (datos) => {
-        this.saldoCese = Math.max(0, datos.saldo.pendientes);
-        this.diasVacacionesPendientes = this.saldoCese;
-      }
-    });
-  }
-
-  /** Despido arbitrario de un contrato a plazo fijo: la indemnización depende de cuándo terminaba. */
-  get pideFinContrato(): boolean {
-    return this.motivoCese === 'DESPIDO_ARBITRARIO' && this.trabajadorCese?.tipoContrato === 'PLAZO_FIJO';
-  }
-
-  cerrarCese(): void {
-    this.trabajadorCese = null;
-    this.liquidacion = null;
-  }
-
-  calcularLiquidacion(): void {
-    if (!this.trabajadorCese) {
-      return;
-    }
-    if (!this.fechaCese) {
-      this.errorLiquidacion = 'Indica la fecha de cese';
-      return;
-    }
-    if (this.pideFinContrato && !this.fechaFinContrato) {
-      this.errorLiquidacion = 'Indica la fecha de fin del contrato a plazo fijo';
-      return;
-    }
-    const dias = Number(this.diasVacacionesPendientes) || 0;
-    if (dias < 0 || dias > 90) {
-      this.errorLiquidacion = 'Los días de vacaciones pendientes deben estar entre 0 y 90';
-      return;
-    }
-
-    this.calculandoLiquidacion = true;
-    this.errorLiquidacion = '';
-
-    this.trabajadorService.liquidar(this.trabajadorCese.id, {
-      fechaCese: this.fechaCese,
-      motivoCese: this.motivoCese,
-      diasVacacionesPendientes: dias,
-      fechaFinContrato: this.pideFinContrato ? this.fechaFinContrato : undefined
-    }).subscribe({
-      next: (liquidacion) => {
-        this.liquidacion = liquidacion;
-        this.calculandoLiquidacion = false;
-        this.cargarTrabajadores();
-      },
-      error: (error) => {
-        this.errorLiquidacion = error.error?.message || 'No se pudo calcular la liquidación';
-        this.calculandoLiquidacion = false;
-      }
-    });
-  }
-
-  descargarLiquidacion(formato: FormatoBoleta): void {
-    const l = this.liquidacion;
-    if (!l?.periodoPlanillaId) {
-      return;
-    }
-    this.planillaService.descargarBoletaPdf(l.periodoPlanillaId, l.trabajadorId, formato).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const enlace = document.createElement('a');
-        enlace.href = url;
-        enlace.download = `liquidacion-${l.trabajadorDocumento}${formato === 'DUPLICADO' ? '-duplicado' : ''}.pdf`;
-        enlace.click();
-        URL.revokeObjectURL(url);
-      },
-      error: () => this.errorLiquidacion = 'No se pudo descargar el PDF'
-    });
-  }
-
-  /** Explicación corta de cada concepto de la liquidación (viene del backend). */
-  detalleLinea(linea: LineaBoleta): string | null {
-    const obs = linea.observacion || '';
-    return obs && !obs.startsWith('Calculado') ? obs.split('\n').join(' · ') : null;
   }
 
   ngOnInit(): void {
@@ -544,68 +338,6 @@ export class Trabajadores implements OnInit {
     return this.modalidadesContrato.find(m => m.codigo === codigo)?.texto || '-';
   }
 
-  // ---------- T-Registro ----------
-
-  abrirTRegistro(): void {
-    this.mostrarTRegistro = true;
-    this.consultarTRegistro();
-  }
-
-  cerrarTRegistro(): void {
-    this.mostrarTRegistro = false;
-    this.resumenTRegistro = null;
-    this.errorTRegistro = '';
-  }
-
-  private parametrosTRegistro(): [string, number, number] {
-    const [anio, mes] = this.mesTRegistro.split('-').map(Number);
-    return [this.modoTRegistro, anio, mes];
-  }
-
-  consultarTRegistro(): void {
-    if (this.modoTRegistro === 'MOVIMIENTOS' && !this.mesTRegistro) {
-      return;
-    }
-    this.cargandoTRegistro = true;
-    this.errorTRegistro = '';
-    this.trabajadorService.resumenTRegistro(...this.parametrosTRegistro()).subscribe({
-      next: (resumen) => {
-        this.resumenTRegistro = resumen;
-        this.cargandoTRegistro = false;
-      },
-      error: (error) => {
-        this.resumenTRegistro = null;
-        this.errorTRegistro = error.error?.message || 'No se pudo preparar la exportación';
-        this.cargandoTRegistro = false;
-      }
-    });
-  }
-
-  descargarTRegistro(): void {
-    const [modo, anio, mes] = this.parametrosTRegistro();
-    this.trabajadorService.descargarTRegistro(modo, anio, mes).subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const enlace = document.createElement('a');
-        enlace.href = url;
-        enlace.download = modo === 'ACTIVOS' ? 'tregistro-activos.zip' : `tregistro-${this.mesTRegistro}.zip`;
-        enlace.click();
-        URL.revokeObjectURL(url);
-      },
-      error: () => this.errorTRegistro = 'No se pudo descargar el archivo'
-    });
-  }
-
-  formatearTextoNombre(texto: string | null): string {
-    return (texto || '')
-      .toLowerCase()
-      .trim()
-      .split(' ')
-      .filter(palabra => palabra.length > 0)
-      .map(palabra => palabra.charAt(0).toUpperCase() + palabra.slice(1))
-      .join(' ');
-  }
-
   verTrabajador(trabajador: Trabajador): void {
     this.modoFormulario = 'VER';
     this.trabajadorSeleccionadoId = trabajador.id;
@@ -810,15 +542,6 @@ reactivarTrabajador(trabajador: Trabajador): void {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     })}`;
-  }
-
-  formatearFecha(fecha: string | null | undefined): string {
-    if (!fecha) return '-';
-
-    // "2026-03-01" → "01/03/2026" sin pasar por Date: new Date("2026-03-01")
-    // se interpreta en UTC y en Perú (UTC-5) mostraba el día anterior.
-    const [anio, mes, dia] = fecha.substring(0, 10).split('-');
-    return dia && mes && anio ? `${dia}/${mes}/${anio}` : fecha;
   }
 
   obtenerClaseEstado(estado: string | null | undefined): string {

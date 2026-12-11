@@ -6,7 +6,7 @@
     </div>
 
     <div class="header-actions">
-      <button class="btn-secondary" type="button" (click)="abrirTRegistro()">
+      <button class="btn-secondary" type="button" (click)="mostrarTRegistro = true">
         <i class="bi bi-cloud-upload"></i> Exportar T-Registro
       </button>
       <button class="btn-primary" type="button" (click)="abrirFormulario()">
@@ -111,7 +111,7 @@
                 <i class="bi bi-pencil"></i>
               </button>
 
-              <button type="button" title="Vacaciones" (click)="abrirVacaciones(trabajador)">
+              <button type="button" title="Vacaciones" (click)="trabajadorVacaciones = trabajador">
                 <i class="bi bi-sun"></i>
               </button>
 
@@ -120,7 +120,7 @@
                 type="button"
                 title="Cese y liquidación"
                 class="btn-action-danger"
-                (click)="abrirCese(trabajador)"
+                (click)="trabajadorCese = trabajador"
               >
                 <i class="bi bi-person-x"></i>
               </button>
@@ -645,238 +645,19 @@
     </div>
   </div>
 </div>
-<!-- Modal: cese y liquidación -->
-<div class="modal-backdrop dialogo" *ngIf="trabajadorCese">
-  <div class="modal modal-cese">
-    <div class="modal-header">
-      <div>
-        <h3>{{ liquidacion ? 'Liquidación calculada' : 'Cese y liquidación' }}</h3>
-        <p>{{ trabajadorCese.nombres }} {{ trabajadorCese.apellidos }} · ingresó el {{ formatearFecha(trabajadorCese.fechaIngreso) }}</p>
-      </div>
-      <button type="button" class="btn-close" (click)="cerrarCese()">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
 
-    <!-- Paso 1: datos del cese -->
-    <div class="modal-body" *ngIf="!liquidacion">
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="fechaCese">Fecha de cese (último día de trabajo)</label>
-          <input id="fechaCese" type="date" [(ngModel)]="fechaCese" name="fechaCese" (change)="actualizarSaldoCese()">
-        </div>
-        <div class="form-group">
-          <label for="motivoCese">Motivo</label>
-          <select id="motivoCese" [(ngModel)]="motivoCese" name="motivoCese">
-            <option *ngFor="let m of motivosCese" [value]="m.valor">{{ m.texto }}</option>
-          </select>
-          <small class="hint" *ngIf="motivoCese === 'DESPIDO_ARBITRARIO'">Se calcula la indemnización por despido. No corresponde si cesa dentro del periodo de prueba (3 meses).</small>
-          <small class="hint" *ngIf="motivoCese === 'DESPIDO'">Con causa justa no se paga indemnización por despido.</small>
-        </div>
-        <div class="form-group" *ngIf="pideFinContrato">
-          <label for="finContrato">Fin del contrato a plazo fijo</label>
-          <input id="finContrato" type="date" [(ngModel)]="fechaFinContrato" name="finContrato">
-          <small class="hint">Se paga 1.5 remuneraciones por cada mes que faltaba (régimen general).</small>
-        </div>
-        <div class="form-group">
-          <label for="diasVac">Días de vacaciones ganadas y no gozadas</label>
-          <input id="diasVac" type="number" min="0" max="90" [(ngModel)]="diasVacacionesPendientes" name="diasVac">
-          <small class="hint" *ngIf="saldoCese !== null">Según el registro de vacaciones a la fecha de cese: {{ saldoCese }} días. Puedes corregirlo.</small>
-          <small class="hint" *ngIf="saldoCese === null">Solo de años completos que no tomó. Ej.: un año sin vacaciones = 30 días (15 en MYPE).</small>
-        </div>
-      </div>
+<app-cese-modal
+  *ngIf="trabajadorCese"
+  [trabajador]="trabajadorCese"
+  (liquidado)="cargarTrabajadores()"
+  (cerrar)="trabajadorCese = null"
+></app-cese-modal>
 
-      <div class="aviso">
-        <i class="bi bi-info-circle"></i>
-        <span>
-          Se calculan CTS, gratificación y vacaciones truncas. El trabajador queda <strong>inactivo</strong>.
-          Los días trabajados del último mes se pagan en la planilla mensual. La liquidación se paga dentro de las 48 horas.
-        </span>
-      </div>
-    </div>
+<app-vacaciones-modal
+  *ngIf="trabajadorVacaciones"
+  [trabajador]="trabajadorVacaciones"
+  (cambiaron)="cargarAlertasVacaciones()"
+  (cerrar)="trabajadorVacaciones = null"
+></app-vacaciones-modal>
 
-    <!-- Paso 2: resultado -->
-    <div class="modal-body" *ngIf="liquidacion">
-      <div class="liq-lineas">
-        <div class="liq-linea" *ngFor="let l of liquidacion.ingresos">
-          <div>
-            <span>{{ l.conceptoNombre }}</span>
-            <small *ngIf="detalleLinea(l) as detalle">{{ detalle }}</small>
-          </div>
-          <strong>{{ l.monto | number: '1.2-2' }}</strong>
-        </div>
-        <div class="liq-linea descuento" *ngFor="let l of liquidacion.descuentos">
-          <div><span>{{ l.conceptoNombre }}</span><small>Descuento sobre vacaciones</small></div>
-          <strong>− {{ l.monto | number: '1.2-2' }}</strong>
-        </div>
-      </div>
-      <div class="liq-total">
-        <span>Total a pagar</span>
-        <strong>S/ {{ liquidacion.netoPagar | number: '1.2-2' }}</strong>
-      </div>
-      <small class="hint" *ngIf="liquidacion.aportesEmpleador.length">
-        La empresa además aporta EsSalud: S/ {{ liquidacion.totalAportesEmpleador | number: '1.2-2' }}.
-        La liquidación también aparece en Planillas.
-      </small>
-    </div>
-
-    <div class="modal-error" *ngIf="errorLiquidacion">{{ errorLiquidacion }}</div>
-
-    <div class="modal-footer">
-      <ng-container *ngIf="!liquidacion">
-        <button type="button" class="btn-secondary" (click)="cerrarCese()">Cancelar</button>
-        <button type="button" class="btn-danger" (click)="calcularLiquidacion()" [disabled]="calculandoLiquidacion">
-          {{ calculandoLiquidacion ? 'Calculando…' : 'Registrar cese y calcular' }}
-        </button>
-      </ng-container>
-      <ng-container *ngIf="liquidacion">
-        <button type="button" class="btn-secondary" (click)="descargarLiquidacion('DUPLICADO')">
-          <i class="bi bi-printer"></i> PDF para imprimir
-        </button>
-        <button type="button" class="btn-primary" (click)="descargarLiquidacion('DIGITAL')">
-          <i class="bi bi-download"></i> PDF digital
-        </button>
-      </ng-container>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: vacaciones -->
-<div class="modal-backdrop dialogo" *ngIf="trabajadorVacaciones">
-  <div class="modal modal-vacaciones">
-    <div class="modal-header">
-      <div>
-        <h3>Vacaciones</h3>
-        <p>{{ trabajadorVacaciones.nombres }} {{ trabajadorVacaciones.apellidos }} · ingresó el {{ formatearFecha(trabajadorVacaciones.fechaIngreso) }}</p>
-      </div>
-      <button type="button" class="btn-close" (click)="cerrarVacaciones()">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <div class="modal-body" *ngIf="vacaciones as v">
-      <div class="vac-saldo">
-        <div><span>Ganados</span><strong>{{ v.saldo.ganados }}</strong><small>{{ v.saldo.aniosCompletos }} año(s) × {{ v.saldo.diasPorAnio }}</small></div>
-        <div><span>Gozados</span><strong>{{ v.saldo.gozados }}</strong><small>hasta hoy</small></div>
-        <div class="destacado" [class.negativo]="v.saldo.pendientes < 0">
-          <span>{{ v.saldo.pendientes < 0 ? 'Adelantados' : 'Pendientes' }}</span>
-          <strong>{{ v.saldo.pendientes < 0 ? -v.saldo.pendientes : v.saldo.pendientes }}</strong>
-          <small *ngIf="v.saldo.proximoVencimiento">gozar antes del {{ formatearFecha(v.saldo.proximoVencimiento) }}</small>
-          <small *ngIf="!v.saldo.proximoVencimiento">días</small>
-        </div>
-        <div><span>En curso</span><strong>{{ v.saldo.truncos }}</strong><small>del año actual</small></div>
-      </div>
-
-      <div class="vac-alerta" *ngIf="v.saldo.vencidos > 0">
-        <i class="bi bi-exclamation-triangle"></i>
-        {{ v.saldo.vencidos }} días no se gozaron dentro del plazo legal. La indemnización vacacional (rem. ÷ 30 por día) se paga sola en la planilla del mes en que vencieron, o en la liquidación si cesa antes.
-      </div>
-
-      <h4>Registrar vacaciones</h4>
-      <div class="vac-form">
-        <div class="form-group">
-          <label for="vacInicio">Desde</label>
-          <input id="vacInicio" type="date" [(ngModel)]="nuevaVacacion.fechaInicio" name="vacInicio">
-        </div>
-        <div class="form-group">
-          <label for="vacFin">Hasta</label>
-          <input id="vacFin" type="date" [(ngModel)]="nuevaVacacion.fechaFin" name="vacFin">
-        </div>
-        <div class="form-group">
-          <label for="vacObs">Observación</label>
-          <input id="vacObs" type="text" maxlength="250" [(ngModel)]="nuevaVacacion.observacion" name="vacObs" placeholder="Opcional">
-        </div>
-        <button type="button" class="btn-primary" (click)="registrarVacacion()" [disabled]="guardandoVacacion || !diasNuevaVacacion">
-          {{ diasNuevaVacacion ? 'Registrar ' + diasNuevaVacacion + ' días' : 'Registrar' }}
-        </button>
-      </div>
-      <small class="hint" *ngIf="diasNuevaVacacion && diasNuevaVacacion > v.saldo.pendientes">
-        Supera los días pendientes: quedarán como vacaciones adelantadas.
-      </small>
-
-      <h4>Historial</h4>
-      <div class="vac-vacio" *ngIf="v.registros.length === 0">Aún no hay vacaciones registradas.</div>
-      <div class="vac-registro" *ngFor="let r of v.registros">
-        <div>
-          <strong>{{ formatearFecha(r.fechaInicio) }} – {{ formatearFecha(r.fechaFin) }}</strong>
-          <small>{{ r.dias }} días<span *ngIf="r.observacion"> · {{ r.observacion }}</span></small>
-        </div>
-        <button type="button" class="btn-icon" title="Eliminar" (click)="eliminarVacacion(r.id)">
-          <i class="bi bi-trash"></i>
-        </button>
-      </div>
-      <small class="hint">Los días se pagan como "Remuneración vacacional" en la planilla del mes.</small>
-    </div>
-
-    <div class="modal-error" *ngIf="errorVacaciones">{{ errorVacaciones }}</div>
-  </div>
-</div>
-
-<!-- Modal: exportación al T-Registro -->
-<div class="modal-backdrop dialogo" *ngIf="mostrarTRegistro">
-  <div class="modal modal-cese">
-    <div class="modal-header">
-      <div>
-        <h3>Exportar al T-Registro</h3>
-        <p>Archivos para importar altas y bajas en SUNAT Operaciones en Línea</p>
-      </div>
-      <button type="button" class="btn-close" (click)="cerrarTRegistro()" aria-label="Cerrar">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <div class="modal-body">
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Qué exportar</label>
-          <select name="modoTRegistro" [(ngModel)]="modoTRegistro" (ngModelChange)="consultarTRegistro()">
-            <option value="MOVIMIENTOS">Ingresos y ceses de un mes</option>
-            <option value="ACTIVOS">Todos los activos (carga inicial)</option>
-          </select>
-        </div>
-        <div class="form-group" *ngIf="modoTRegistro === 'MOVIMIENTOS'">
-          <label>Mes</label>
-          <input type="month" name="mesTRegistro" [(ngModel)]="mesTRegistro" (change)="consultarTRegistro()" />
-        </div>
-      </div>
-
-      <p class="hint" *ngIf="cargandoTRegistro">Preparando…</p>
-
-      <ng-container *ngIf="resumenTRegistro as r">
-        <h4>Altas ({{ r.altas.length }})</h4>
-        <p class="hint" *ngIf="!r.altas.length">Ninguna</p>
-        <ul class="tregistro-lista">
-          <li *ngFor="let a of r.altas"><span>{{ a.nombre }}</span> <small>DNI {{ a.documento }} · ingreso {{ a.fecha }}</small></li>
-        </ul>
-
-        <ng-container *ngIf="r.modo === 'MOVIMIENTOS'">
-          <h4>Bajas ({{ r.bajas.length }})</h4>
-          <p class="hint" *ngIf="!r.bajas.length">Ninguna</p>
-          <ul class="tregistro-lista">
-            <li *ngFor="let b of r.bajas"><span>{{ b.nombre }}</span> <small>DNI {{ b.documento }} · cese {{ b.fecha }} · {{ formatearTextoNombre((b.detalle || '').replace('_', ' ')) }}</small></li>
-          </ul>
-        </ng-container>
-
-        <div class="aviso" *ngFor="let o of r.observaciones">
-          <i class="bi bi-exclamation-triangle"></i> <span>{{ o }}</span>
-        </div>
-
-        <p class="hint" *ngIf="r.archivos.length">Archivos: {{ r.archivos.join(', ') }}</p>
-      </ng-container>
-    </div>
-
-    <div class="modal-error" *ngIf="errorTRegistro">{{ errorTRegistro }}</div>
-
-    <div class="modal-footer">
-      <button type="button" class="btn-secondary" (click)="cerrarTRegistro()">Cerrar</button>
-      <button
-        type="button"
-        class="btn-primary"
-        (click)="descargarTRegistro()"
-        [disabled]="!resumenTRegistro || (!resumenTRegistro.altas.length && !resumenTRegistro.bajas.length)"
-      >
-        <i class="bi bi-download"></i> Descargar ZIP
-      </button>
-    </div>
-  </div>
-</div>
+<app-tregistro-modal *ngIf="mostrarTRegistro" (cerrar)="mostrarTRegistro = false"></app-tregistro-modal>

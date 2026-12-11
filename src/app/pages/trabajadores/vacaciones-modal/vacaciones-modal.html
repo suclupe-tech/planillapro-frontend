@@ -1,0 +1,69 @@
+<div class="modal-backdrop dialogo">
+  <div class="modal modal-vacaciones">
+    <div class="modal-header">
+      <div>
+        <h3>Vacaciones</h3>
+        <p>{{ trabajador.nombres }} {{ trabajador.apellidos }} · ingresó el {{ formatearFecha(trabajador.fechaIngreso) }}</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrar.emit()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="vacaciones as v">
+      <div class="vac-saldo">
+        <div><span>Ganados</span><strong>{{ v.saldo.ganados }}</strong><small>{{ v.saldo.aniosCompletos }} año(s) × {{ v.saldo.diasPorAnio }}</small></div>
+        <div><span>Gozados</span><strong>{{ v.saldo.gozados }}</strong><small>hasta hoy</small></div>
+        <div class="destacado" [class.negativo]="v.saldo.pendientes < 0">
+          <span>{{ v.saldo.pendientes < 0 ? 'Adelantados' : 'Pendientes' }}</span>
+          <strong>{{ v.saldo.pendientes < 0 ? -v.saldo.pendientes : v.saldo.pendientes }}</strong>
+          <small *ngIf="v.saldo.proximoVencimiento">gozar antes del {{ formatearFecha(v.saldo.proximoVencimiento) }}</small>
+          <small *ngIf="!v.saldo.proximoVencimiento">días</small>
+        </div>
+        <div><span>En curso</span><strong>{{ v.saldo.truncos }}</strong><small>del año actual</small></div>
+      </div>
+
+      <div class="vac-alerta" *ngIf="v.saldo.vencidos > 0">
+        <i class="bi bi-exclamation-triangle"></i>
+        {{ v.saldo.vencidos }} días no se gozaron dentro del plazo legal. La indemnización vacacional (rem. ÷ 30 por día) se paga sola en la planilla del mes en que vencieron, o en la liquidación si cesa antes.
+      </div>
+
+      <h4>Registrar vacaciones</h4>
+      <div class="vac-form">
+        <div class="form-group">
+          <label for="vacInicio">Desde</label>
+          <input id="vacInicio" type="date" [(ngModel)]="nuevaVacacion.fechaInicio" name="vacInicio">
+        </div>
+        <div class="form-group">
+          <label for="vacFin">Hasta</label>
+          <input id="vacFin" type="date" [(ngModel)]="nuevaVacacion.fechaFin" name="vacFin">
+        </div>
+        <div class="form-group">
+          <label for="vacObs">Observación</label>
+          <input id="vacObs" type="text" maxlength="250" [(ngModel)]="nuevaVacacion.observacion" name="vacObs" placeholder="Opcional">
+        </div>
+        <button type="button" class="btn-primary" (click)="registrarVacacion()" [disabled]="guardandoVacacion || !diasNuevaVacacion">
+          {{ diasNuevaVacacion ? 'Registrar ' + diasNuevaVacacion + ' días' : 'Registrar' }}
+        </button>
+      </div>
+      <small class="hint" *ngIf="diasNuevaVacacion && diasNuevaVacacion > v.saldo.pendientes">
+        Supera los días pendientes: quedarán como vacaciones adelantadas.
+      </small>
+
+      <h4>Historial</h4>
+      <div class="vac-vacio" *ngIf="v.registros.length === 0">Aún no hay vacaciones registradas.</div>
+      <div class="vac-registro" *ngFor="let r of v.registros">
+        <div>
+          <strong>{{ formatearFecha(r.fechaInicio) }} – {{ formatearFecha(r.fechaFin) }}</strong>
+          <small>{{ r.dias }} días<span *ngIf="r.observacion"> · {{ r.observacion }}</span></small>
+        </div>
+        <button type="button" class="btn-icon" title="Eliminar" (click)="eliminarVacacion(r.id)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+      <small class="hint">Los días se pagan como "Remuneración vacacional" en la planilla del mes.</small>
+    </div>
+
+    <div class="modal-error" *ngIf="errorVacaciones">{{ errorVacaciones }}</div>
+  </div>
+</div>

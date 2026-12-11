@@ -1,0 +1,21 @@
+.modal-tregistro {
+  width: 620px;
+}
+
+.modal-tregistro .form-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+.modal-tregistro .form-group:last-child {
+  grid-column: 1 / -1;
+}
+
+.tregistro-lista { margin: 0 0 8px; padding: 0; list-style: none; }
+.tregistro-lista li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.tregistro-lista small { display: block; color: var(--text-muted); }
+
+@media (max-width: 640px) {
+  .modal-tregistro .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
