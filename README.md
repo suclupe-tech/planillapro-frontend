@@ -1,59 +1,38 @@
-# PlanillaproFrontend
+# PlanillaPro — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.4.
+Interfaz web de PlanillaPro, un sistema de planillas para empresas peruanas: sueldos, AFP/ONP, renta de 5ta, vacaciones, gratificaciones, CTS, liquidaciones, PLAME, T-Registro y AFPnet.
 
-## Development server
+El backend (Spring Boot) y la descripción completa del proyecto están en [planillas-backend](https://github.com/suclupe-tech/planillas-backend).
 
-To start a local development server, run:
+**Demo en vivo:** https://planillapro.onrender.com — usa solo datos ficticios. Pídeme el acceso por mi [perfil de GitHub](https://github.com/suclupe-tech).
 
-```bash
-ng serve
-```
+![Dashboard](docs/dashboard.png)
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Características
 
-## Code scaffolding
+- Angular 20.
+- Diseño responsive: en celular el menú se abre con un botón y las tablas se desplazan dentro de su tarjeta.
+- Modo claro y oscuro, con colores definidos como variables de tema.
+- Sesión con JWT; los botones para editar se muestran según el rol del usuario.
+- Gráfico del dashboard hecho a mano en HTML/CSS, sin librerías de gráficos.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+<img src="docs/movil.png" alt="Vista en celular" width="260">
 
-```bash
-ng generate component component-name
-```
+## Correr en local
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+Requisitos: Node 20.19 o superior, y el backend corriendo en `http://localhost:8080`.
 
 ```bash
-ng build
+npm ci
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Luego abre `http://localhost:4200`.
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Compilar para producción
 
 ```bash
-ng test
+API_URL=https://tu-backend/api npm run build:render
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+`scripts/configurar-api.mjs` pone la dirección del backend al compilar. Debe terminar en `/api`; si no, el build falla. En Render esto se hace solo con `render.yaml`.
