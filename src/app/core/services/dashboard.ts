@@ -26,6 +26,10 @@ export interface TotalMensualPlanilla {
   totalIngresos: number;
   totalDescuentos: number;
   totalNetoPagar: number;
+  netoMensual: number;
+  netoGratificacion: number;
+  netoCts: number;
+  netoOtros: number;
 }
 
 @Injectable({
