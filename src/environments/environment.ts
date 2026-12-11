@@ -1,5 +1,5 @@
 // Configuración para producción (ng build).
-// Cuando subas el sistema a un servidor, cambia apiUrl por la dirección real del backend.
+// En Render, scripts/configurar-api.mjs reemplaza apiUrl con la variable API_URL al compilar.
 export const environment = {
   production: true,
   apiUrl: 'http://localhost:8080/api'
