@@ -1,0 +1,46 @@
+<ng-container *ngIf="visible">
+  <button
+    type="button"
+    class="theme-toggle campana"
+    [class.activa]="deHoy.length > 0"
+    (click)="alternar()"
+    [attr.aria-expanded]="abierto"
+    [attr.aria-label]="'Cumpleaños: ' + cumpleanos.length + ' en los próximos 7 días'"
+    title="Cumpleaños"
+  >
+    <i class="bi bi-bell"></i>
+    <span class="contador" *ngIf="cumpleanos.length > 0">{{ cumpleanos.length }}</span>
+  </button>
+
+  <div class="panel" *ngIf="abierto" role="dialog" aria-label="Cumpleaños">
+    <div class="panel-titulo">
+      <strong>Cumpleaños</strong>
+      <span>Hoy y próximos 7 días</span>
+    </div>
+
+    <ul *ngIf="cumpleanos.length > 0; else vacio">
+      <li *ngFor="let c of cumpleanos" [class.hoy]="c.diasFaltantes === 0">
+        <span class="icono">{{ c.diasFaltantes === 0 ? '🎂' : '🎁' }}</span>
+        <div>
+          <span class="cuando">{{ cuando(c) }}</span>
+          <span class="nombre">{{ nombreCompleto(c) }}</span>
+          <span class="detalle">{{ c.area || 'Sin área' }} · cumple {{ c.edad }} años</span>
+        </div>
+      </li>
+    </ul>
+    <ng-template #vacio>
+      <p class="vacio">Nadie cumple años en los próximos 7 días.</p>
+    </ng-template>
+  </div>
+
+  <div class="aviso" *ngIf="avisoVisible" role="status">
+    <span class="icono">🎂</span>
+    <div>
+      <strong>{{ deHoy.length === 1 ? 'Hoy cumple años' : 'Hoy cumplen años' }}</strong>
+      <span *ngFor="let c of deHoy">{{ nombreCompleto(c) }} · {{ c.area || 'Sin área' }}</span>
+    </div>
+    <button type="button" class="cerrar" (click)="cerrarAviso()" aria-label="Cerrar aviso">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+</ng-container>

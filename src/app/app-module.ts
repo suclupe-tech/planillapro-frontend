@@ -6,6 +6,7 @@ import { App } from './app';
 import { MainLayout } from './layout/main-layout/main-layout';
 import { Sidebar } from './layout/sidebar/sidebar';
 import { Header } from './layout/header/header';
+import { CampanaCumpleanos } from './layout/header/campana-cumpleanos/campana-cumpleanos';
 import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Trabajadores } from './pages/trabajadores/trabajadores';
@@ -30,6 +31,7 @@ import { Conceptos } from './pages/conceptos/conceptos';
     MainLayout,
     Sidebar,
     Header,
+    CampanaCumpleanos,
     Login,
     Dashboard,
     Trabajadores,
