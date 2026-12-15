@@ -360,6 +360,12 @@ export class Trabajadores implements OnInit {
     this.mostrarFormulario = true;
   }
 
+  /** Fecha local de hoy en formato yyyy-MM-dd, para el máximo del campo de nacimiento. */
+  get hoyIso(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   guardarTrabajador(): void {
     this.errorMessage = '';
     this.successMessage = '';
@@ -373,6 +379,16 @@ export class Trabajadores implements OnInit {
       !this.nuevoTrabajador.fechaIngreso
     ) {
       this.errorMessage = 'Complete los campos obligatorios del trabajador';
+      return;
+    }
+
+    if (!this.nuevoTrabajador.fechaNacimiento) {
+      this.errorMessage = 'Ingrese la fecha de nacimiento del trabajador';
+      return;
+    }
+
+    if (this.nuevoTrabajador.fechaNacimiento >= this.hoyIso) {
+      this.errorMessage = 'La fecha de nacimiento debe ser anterior a hoy';
       return;
     }
 
