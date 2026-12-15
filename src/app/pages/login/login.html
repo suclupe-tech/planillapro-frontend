@@ -24,6 +24,25 @@
     <h2>Bienvenido</h2>
     <p class="subtitle">Ingresa tus credenciales para continuar</p>
 
+    <div class="demo-box despertando" *ngIf="estadoDemo === 'despertando'" role="status">
+      <span class="spinner spinner-dark"></span>
+      <div>
+        <strong>Despertando el servidor…</strong>
+        <p>La demo usa un plan gratuito que se duerme sin uso. La primera carga tarda cerca de un minuto.</p>
+      </div>
+    </div>
+
+    <div class="demo-box" *ngIf="estadoDemo === 'lista' && demo">
+      <div class="demo-titulo"><i class="bi bi-person-badge"></i> Cuenta de demostración · datos ficticios</div>
+      <dl>
+        <dt>Usuario</dt><dd>{{ demo.email }}</dd>
+        <dt>Contraseña</dt><dd>{{ demo.password }}</dd>
+      </dl>
+      <button type="button" class="btn-demo" (click)="entrarConDemo()" [disabled]="loading">
+        Entrar con la cuenta demo
+      </button>
+    </div>
+
     <form (ngSubmit)="ingresar()">
       <div class="form-group">
         <label for="email">Correo electrónico</label>

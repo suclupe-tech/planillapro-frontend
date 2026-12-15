@@ -4,7 +4,7 @@ Interfaz web de PlanillaPro, un sistema de planillas para empresas peruanas: sue
 
 El backend (Spring Boot) y la descripción completa del proyecto están en [planillas-backend](https://github.com/suclupe-tech/planillas-backend).
 
-**Demo en vivo:** https://planillapro.onrender.com — usa solo datos ficticios. Pídeme el acceso por mi [perfil de GitHub](https://github.com/suclupe-tech).
+**Demo en vivo:** https://planillapro.onrender.com — usa solo datos ficticios. En la pantalla de login pulsa **Entrar con la cuenta demo**; no necesitas pedir acceso. Si nadie la usó en los últimos 15 minutos, la primera carga tarda cerca de un minuto (plan gratuito de Render) y los datos vuelven a su estado inicial.
 
 ![Dashboard](docs/dashboard.png)
 
