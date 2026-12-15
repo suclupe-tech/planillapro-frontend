@@ -31,6 +31,11 @@ export class Login implements OnInit, OnDestroy {
   demo: AccesoDemo | null = null;
   estadoDemo: EstadoDemo = 'consultando';
   private avisoLento?: ReturnType<typeof setTimeout>;
+  private reintento?: ReturnType<typeof setTimeout>;
+  private readonly inicioConsulta = Date.now();
+  private destruido = false;
+  /** Render tarda cerca de un minuto en despertar; pasados 3 minutos se deja de insistir. */
+  private static readonly ESPERA_MAXIMA_MS = 180_000;
 
   constructor(
     private http: HttpClient,
@@ -42,27 +47,39 @@ export class Login implements OnInit, OnDestroy {
   /**
    * Solo el backend con perfil demo responde esta ruta; en otro despliegue da 404 y no se muestra nada.
    * La consulta también despierta al servidor gratuito mientras el visitante lee la pantalla.
+   * Mientras el servidor arranca (sin respuesta, 502/503/504) se reintenta: el botón solo aparece
+   * cuando los datos demo ya están cargados y el login funciona.
    */
   ngOnInit(): void {
     this.avisoLento = setTimeout(() => {
       if (this.estadoDemo === 'consultando') this.estadoDemo = 'despertando';
     }, 3000);
+    this.consultarDemo();
+  }
 
+  ngOnDestroy(): void {
+    this.destruido = true;
+    clearTimeout(this.avisoLento);
+    clearTimeout(this.reintento);
+  }
+
+  private consultarDemo(): void {
     this.http.get<AccesoDemo>(`${environment.apiUrl}/demo/acceso`).subscribe({
       next: (acceso) => {
         this.demo = acceso;
         this.estadoDemo = 'lista';
         clearTimeout(this.avisoLento);
       },
-      error: () => {
+      error: (error) => {
+        const arrancando = [0, 502, 503, 504].includes(error.status);
+        if (arrancando && Date.now() - this.inicioConsulta < Login.ESPERA_MAXIMA_MS && !this.destruido) {
+          this.reintento = setTimeout(() => this.consultarDemo(), 3000);
+          return;
+        }
         this.estadoDemo = 'sin-demo';
         clearTimeout(this.avisoLento);
       }
     });
-  }
-
-  ngOnDestroy(): void {
-    clearTimeout(this.avisoLento);
   }
 
   entrarConDemo(): void {
