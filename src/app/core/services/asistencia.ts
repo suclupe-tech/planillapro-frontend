@@ -15,6 +15,7 @@ export interface Asistencia {
   horaSalida: string | null;
   horasTrabajadas: number;
   horasExtra: number;
+  horasDescanso: number;
   estado: EstadoAsistencia;
   observacion: string | null;
 }
@@ -42,6 +43,7 @@ export interface FilaZlink {
   salida: string | null;
   horasTrabajadas: number | null;
   horasExtra: number | null;
+  horasDescanso: number | null;
   estado: EstadoFilaZlink;
   detalle: string | null;
 }
@@ -55,6 +57,7 @@ export interface ImportacionZlink {
   errores: number;
   guardadas: number;
   horasExtra: number;
+  horasDescanso: number;
   filas: FilaZlink[];
 }
 

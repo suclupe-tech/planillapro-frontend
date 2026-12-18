@@ -509,6 +509,7 @@ export class Planillas implements OnInit {
     const obs = linea.observacion || '';
     const explica = (linea.conceptoCodigo === 'SUELDO_BASICO' && obs.endsWith(' días'))
       || (linea.conceptoCodigo === 'HORAS_EXTRA' && obs.includes(' h al '))
+      || (linea.conceptoCodigo === 'TRABAJO_DESCANSO' && obs.includes(' h en día de descanso'))
       || ((linea.conceptoCodigo === 'CTS' || linea.conceptoCodigo === 'CTS_TRUNCA') && obs.startsWith('Sueldo '))
       || (linea.conceptoCodigo === 'GRATIFICACION_TRUNCA' && obs.includes(' del semestre'))
       || (linea.conceptoCodigo === 'GRATIFICACION' && obs.includes('incluye prom. '))
