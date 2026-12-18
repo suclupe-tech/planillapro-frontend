@@ -1,0 +1,63 @@
+<section class="card">
+  <h3 class="section-title"><i class="bi bi-clock-history"></i> Horario de trabajo</h3>
+  <p class="section-help">
+    Jornada y refrigerio de cada día. Las horas trabajadas por encima de la jornada del día se cuentan como horas extra;
+    en un día de descanso todo lo trabajado es extra.
+    <span *ngIf="!cargando && !personalizado"> Ahora se usa el horario por defecto.</span>
+  </p>
+
+  <div class="state" *ngIf="cargando"><span class="spinner"></span> Cargando horario...</div>
+
+  <ng-container *ngIf="!cargando && dias.length">
+    <div class="tabla" role="table" aria-label="Horario semanal">
+      <div class="fila cabecera" role="row">
+        <span role="columnheader">Día</span>
+        <span role="columnheader">Descanso</span>
+        <span role="columnheader">Jornada (horas)</span>
+        <span role="columnheader">Refrigerio (min)</span>
+        <span role="columnheader" class="ejemplo">Entrando 8:00 sale</span>
+      </div>
+
+      <div class="fila" role="row" *ngFor="let d of dias" [class.descanso]="esDescanso(d)">
+        <span class="dia" role="cell">{{ nombre(d.diaSemana) }}</span>
+        <span role="cell">
+          <label class="switch">
+            <input type="checkbox" [checked]="esDescanso(d)" (change)="cambiarDescanso(d, $any($event.target).checked)"
+                   [attr.aria-label]="'Descanso el ' + nombre(d.diaSemana)">
+            <span>{{ esDescanso(d) ? 'Sí' : 'No' }}</span>
+          </label>
+        </span>
+        <span role="cell">
+          <input type="number" min="0" max="24" step="0.5" [(ngModel)]="d.horasJornada" [name]="'jornada' + d.diaSemana"
+                 [disabled]="esDescanso(d)" [attr.aria-label]="'Horas de jornada del ' + nombre(d.diaSemana)">
+        </span>
+        <span role="cell">
+          <input type="number" min="0" max="240" step="15" [(ngModel)]="d.minutosRefrigerio" [name]="'refrigerio' + d.diaSemana"
+                 [disabled]="esDescanso(d)" [attr.aria-label]="'Minutos de refrigerio del ' + nombre(d.diaSemana)">
+        </span>
+        <span role="cell" class="ejemplo">{{ esDescanso(d) ? '—' : salidaDesdeOcho(d) }}</span>
+      </div>
+    </div>
+
+    <div class="resumen" [class.alerta]="superaMaximo">
+      <i class="bi" [class.bi-check-circle-fill]="!superaMaximo" [class.bi-exclamation-triangle-fill]="superaMaximo"></i>
+      Total semanal: <strong>{{ totalSemanal }} horas</strong>
+      <span *ngIf="!superaMaximo">· dentro del máximo legal de 48 horas</span>
+      <span *ngIf="superaMaximo">· supera el máximo de 48 horas; lo que pase de 48 debe pagarse como horas extra</span>
+    </div>
+
+    <div class="acciones">
+      <span class="msg error" *ngIf="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</span>
+      <span class="msg ok" *ngIf="!error && exito"><i class="bi bi-check-circle-fill"></i> {{ exito }}</span>
+      <button type="button" class="btn-secondary" (click)="descartar()" [disabled]="!hayCambios || guardando">Descartar</button>
+      <button type="button" class="btn-primary" (click)="guardar()" [disabled]="!hayCambios || guardando">
+        {{ guardando ? 'Guardando...' : 'Guardar horario' }}
+      </button>
+    </div>
+  </ng-container>
+
+  <div class="acciones" *ngIf="!cargando && !dias.length && error">
+    <span class="msg error"><i class="bi bi-exclamation-circle"></i> {{ error }}</span>
+    <button type="button" class="btn-secondary" (click)="cargar()">Reintentar</button>
+  </div>
+</section>
