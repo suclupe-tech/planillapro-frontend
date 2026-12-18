@@ -102,6 +102,10 @@ export class Asistencia implements OnInit {
     return this.visibles.reduce((t, r) => t + Number(r.horasTrabajadas || 0), 0);
   }
 
+  get totalDescanso(): number {
+    return this.visibles.reduce((t, r) => t + Number(r.horasDescanso || 0), 0);
+  }
+
   get totalExtra(): number {
     return this.visibles.reduce((t, r) => t + Number(r.horasExtra || 0), 0);
   }

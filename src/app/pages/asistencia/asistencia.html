@@ -45,6 +45,9 @@
     <div class="dato"><span>Registros</span><strong>{{ visibles.length }}</strong></div>
     <div class="dato"><span>Horas trabajadas</span><strong>{{ totalHoras | number:'1.0-2' }}</strong></div>
     <div class="dato"><span>Horas extra</span><strong>{{ totalExtra | number:'1.0-2' }}</strong></div>
+    <div class="dato" title="Trabajo en el día de descanso: se paga aparte, con 100 % de recargo">
+      <span>Horas en descanso</span><strong>{{ totalDescanso | number:'1.0-2' }}</strong>
+    </div>
     <div class="dato" [class.alerta]="sinSalida > 0">
       <span>Sin marca de salida</span><strong>{{ sinSalida }}</strong>
     </div>
@@ -53,7 +56,7 @@
   <section class="card">
     <div class="section-header">
       <h3>Registro de asistencia</h3>
-      <p>Horas extra calculadas con el horario de la empresa (Mi empresa → Horario de trabajo)</p>
+      <p>Horas extra calculadas con el horario de la empresa (Mi empresa → Horario de trabajo). Lo trabajado en el día de descanso se paga aparte, al 100 %.</p>
     </div>
 
     <div class="state" *ngIf="cargando"><span class="spinner"></span> Cargando asistencias...</div>
@@ -77,6 +80,7 @@
             <th>Salida</th>
             <th class="num">Horas</th>
             <th class="num">Extra</th>
+            <th class="num" title="Horas en día de descanso (se pagan al 100 %)">Descanso</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -94,6 +98,7 @@
             </td>
             <td class="num">{{ r.horasTrabajadas | number:'1.2-2' }}</td>
             <td class="num" [class.extra]="r.horasExtra > 0">{{ r.horasExtra | number:'1.2-2' }}</td>
+            <td class="num" [class.descanso]="r.horasDescanso > 0">{{ r.horasDescanso | number:'1.2-2' }}</td>
             <td><span class="badge" [ngClass]="claseEstado(r.estado)">{{ textoEstado(r.estado) }}</span></td>
             <td>
               <div class="actions">
@@ -246,6 +251,7 @@
                 <th>Salida</th>
                 <th class="num">Horas</th>
                 <th class="num">Extra</th>
+                <th class="num" title="Horas en día de descanso (se pagan al 100 %)">Descanso</th>
                 <th>Estado</th>
               </tr>
             </thead>
@@ -259,6 +265,7 @@
                 <td>{{ hora(f.salida) }}</td>
                 <td class="num">{{ f.horasTrabajadas !== null ? (f.horasTrabajadas | number:'1.2-2') : '-' }}</td>
                 <td class="num" [class.extra]="(f.horasExtra || 0) > 0">{{ f.horasExtra !== null ? (f.horasExtra | number:'1.2-2') : '-' }}</td>
+                <td class="num" [class.descanso]="(f.horasDescanso || 0) > 0">{{ f.horasDescanso !== null ? (f.horasDescanso | number:'1.2-2') : '-' }}</td>
                 <td>
                   <span class="badge" [ngClass]="claseFila(f.estado)" [title]="f.detalle || ''">{{ textoFila(f.estado) }}</span>
                 </td>
@@ -275,6 +282,7 @@
         <h4>{{ resultado.guardadas }} {{ resultado.guardadas === 1 ? 'asistencia importada' : 'asistencias importadas' }}</h4>
         <p>
           {{ resultado.horasExtra | number:'1.0-2' }} horas extra en total.
+          <span *ngIf="resultado.horasDescanso">{{ resultado.horasDescanso | number:'1.0-2' }} horas en día de descanso (se pagan al 100 %).</span>
           <span *ngIf="resultado.unaMarca">{{ resultado.unaMarca }} con una sola marca: completa la salida desde el listado.</span>
           <span *ngIf="resultado.yaRegistradas + resultado.sinTrabajador + resultado.errores">
             {{ resultado.yaRegistradas + resultado.sinTrabajador + resultado.errores }} filas omitidas.
