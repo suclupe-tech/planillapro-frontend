@@ -51,6 +51,7 @@ interface FormularioTrabajador {
   tipoComisionAfp: '' | 'FLUJO' | 'MIXTA';
   cuspp: string;
   tieneAsignacionFamiliar: boolean;
+  codigoMarcacion: string;
   // Datos para el T-Registro de SUNAT
   fechaNacimiento: string;
   sexo: '' | 'M' | 'F';
@@ -221,6 +222,7 @@ export class Trabajadores implements OnInit {
       tipoComisionAfp: '',
       cuspp: '',
       tieneAsignacionFamiliar: false,
+      codigoMarcacion: '',
       fechaNacimiento: '',
       sexo: '',
       categoriaOcupacional: '',
@@ -252,6 +254,7 @@ export class Trabajadores implements OnInit {
       tipoComisionAfp: trabajador.tipoComisionAfp || '',
       cuspp: trabajador.cuspp || '',
       tieneAsignacionFamiliar: !!trabajador.tieneAsignacionFamiliar,
+      codigoMarcacion: trabajador.codigoMarcacion || '',
       fechaNacimiento: trabajador.fechaNacimiento || '',
       sexo: trabajador.sexo || '',
       categoriaOcupacional: trabajador.categoriaOcupacional || '',
@@ -277,6 +280,7 @@ export class Trabajadores implements OnInit {
       tipoComisionAfp: esAfp ? f.tipoComisionAfp : null,
       cuspp: esAfp && f.cuspp.trim() ? f.cuspp.trim().toUpperCase() : null,
       fechaNacimiento: f.fechaNacimiento || null,
+      codigoMarcacion: f.codigoMarcacion.trim() || null,
       modalidadContrato: f.tipoContrato === 'PLAZO_FIJO' ? f.modalidadContrato : ''
     };
   }
@@ -384,6 +388,11 @@ export class Trabajadores implements OnInit {
 
     if (!this.nuevoTrabajador.fechaNacimiento) {
       this.errorMessage = 'Ingrese la fecha de nacimiento del trabajador';
+      return;
+    }
+
+    if (this.nuevoTrabajador.codigoMarcacion && !/^[A-Za-z0-9]{1,20}$/.test(this.nuevoTrabajador.codigoMarcacion.trim())) {
+      this.errorMessage = 'El código de marcación solo admite letras y números (máximo 20)';
       return;
     }
 

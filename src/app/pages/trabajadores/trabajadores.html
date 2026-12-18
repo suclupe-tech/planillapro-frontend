@@ -284,6 +284,10 @@
 
             <div class="ficha-grid">
               <div class="ficha-item">
+                <span class="label">Código de marcación</span>
+                <span class="value">{{ nuevoTrabajador.codigoMarcacion || '-' }}</span>
+              </div>
+              <div class="ficha-item">
                 <span class="label">Fecha de nacimiento</span>
                 <span class="value">{{ nuevoTrabajador.fechaNacimiento || '-' }}</span>
               </div>
@@ -429,6 +433,18 @@
               [max]="hoyIso"
               [(ngModel)]="nuevoTrabajador.fechaNacimiento"
             />
+          </div>
+
+          <div class="form-group">
+            <label>Código de marcación</label>
+            <input
+              type="text"
+              name="codigoMarcacion"
+              maxlength="20"
+              [(ngModel)]="nuevoTrabajador.codigoMarcacion"
+              placeholder="ID de persona en el reloj (ej. 000123)"
+            />
+            <small class="hint">Opcional. El mismo "ID de persona" del reloj ZKTeco para importar marcaciones.</small>
           </div>
 
           <div class="form-group">

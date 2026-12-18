@@ -15,6 +15,8 @@ export interface Trabajador {
   sueldoBase: number;
   fechaIngreso: string;
   estado: string;
+  /** Código en el reloj de asistencia (ZKBio Zlink: "ID de persona"). */
+  codigoMarcacion: string | null;
   telefono: string;
   email: string;
   direccion: string;
