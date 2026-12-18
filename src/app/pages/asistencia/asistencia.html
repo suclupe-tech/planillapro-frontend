@@ -5,105 +5,295 @@
       <p>Registro y control de días y horas trabajadas</p>
     </div>
 
-    <button class="btn-primary" type="button">
-      + Registrar Asistencia
-    </button>
+    <div class="header-actions">
+      <button class="btn-secondary" type="button" (click)="abrirImportar()">
+        <i class="bi bi-fingerprint"></i> Importar de Zlink
+      </button>
+      <button class="btn-primary" type="button" (click)="nuevo()">
+        <i class="bi bi-plus-lg"></i> Registrar asistencia
+      </button>
+    </div>
   </div>
 
   <section class="card">
     <div class="filters-grid">
       <div class="form-group">
-        <label>Fecha desde</label>
-        <input type="date">
+        <label for="desde">Fecha desde</label>
+        <input id="desde" type="date" [(ngModel)]="fechaDesde">
       </div>
 
       <div class="form-group">
-        <label>Fecha hasta</label>
-        <input type="date">
+        <label for="hasta">Fecha hasta</label>
+        <input id="hasta" type="date" [(ngModel)]="fechaHasta">
       </div>
 
       <div class="form-group">
-        <label>Trabajador</label>
-        <select>
-          <option>Todos los trabajadores</option>
+        <label for="trab">Trabajador</label>
+        <select id="trab" [(ngModel)]="trabajadorFiltro">
+          <option value="">Todos los trabajadores</option>
+          <option *ngFor="let t of trabajadores" [value]="t.id">{{ t.apellidos }}, {{ t.nombres }}</option>
         </select>
       </div>
 
       <div class="form-group button-group">
-        <button class="btn-secondary" type="button">
-          Buscar
-        </button>
+        <button class="btn-secondary" type="button" (click)="buscar()" [disabled]="cargando">Buscar</button>
       </div>
     </div>
   </section>
 
+  <div class="resumen" *ngIf="!cargando && !error && visibles.length">
+    <div class="dato"><span>Registros</span><strong>{{ visibles.length }}</strong></div>
+    <div class="dato"><span>Horas trabajadas</span><strong>{{ totalHoras | number:'1.0-2' }}</strong></div>
+    <div class="dato"><span>Horas extra</span><strong>{{ totalExtra | number:'1.0-2' }}</strong></div>
+    <div class="dato" [class.alerta]="sinSalida > 0">
+      <span>Sin marca de salida</span><strong>{{ sinSalida }}</strong>
+    </div>
+  </div>
+
   <section class="card">
     <div class="section-header">
-      <h3>Registro de Asistencia</h3>
-      <p>Listado de asistencias registradas por trabajador</p>
+      <h3>Registro de asistencia</h3>
+      <p>Horas extra calculadas con el horario de la empresa (Mi empresa → Horario de trabajo)</p>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Trabajador</th>
-          <th>Fecha</th>
-          <th>Entrada</th>
-          <th>Salida</th>
-          <th>Horas Trabajadas</th>
-          <th>Horas Extra</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
+    <div class="state" *ngIf="cargando"><span class="spinner"></span> Cargando asistencias...</div>
 
-      <tbody>
-        <tr>
-          <td><strong>Juan Carlos Perez Lopez</strong></td>
-          <td>2026-07-22</td>
-          <td>08:00</td>
-          <td>18:00</td>
-          <td>8.00</td>
-          <td>1.00</td>
-          <td>
-            <span class="badge success">ASISTIÓ</span>
-          </td>
-          <td>
-            <div class="actions">
-              <button type="button" title="Ver">
-                <i class="bi bi-eye"></i>
-              </button>
+    <div class="state error" *ngIf="!cargando && error">
+      <i class="bi bi-exclamation-triangle"></i> {{ error }}
+    </div>
 
-              <button type="button" title="Editar">
-                <i class="bi bi-pencil"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
+    <div class="state vacio" *ngIf="!cargando && !error && !visibles.length">
+      <i class="bi bi-calendar-x"></i>
+      <span>No hay asistencias en este rango. Regístralas a mano o importa el Excel de Zlink.</span>
+    </div>
 
-        <tr>
-          <td><strong>María Torres</strong></td>
-          <td>2026-07-22</td>
-          <td>-</td>
-          <td>-</td>
-          <td>0.00</td>
-          <td>0.00</td>
-          <td>
-            <span class="badge danger">FALTA</span>
-          </td>
-          <td>
-            <div class="actions">
-              <button type="button" title="Ver">
-                <i class="bi bi-eye"></i>
-              </button>
-
-              <button type="button" title="Editar">
-                <i class="bi bi-pencil"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="tabla-scroll" *ngIf="!cargando && !error && visibles.length">
+      <table>
+        <thead>
+          <tr>
+            <th>Trabajador</th>
+            <th>Fecha</th>
+            <th>Entrada</th>
+            <th>Salida</th>
+            <th class="num">Horas</th>
+            <th class="num">Extra</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of visibles">
+            <td>
+              <strong>{{ r.trabajadorNombre }}</strong>
+              <small class="obs" *ngIf="r.observacion">{{ r.observacion }}</small>
+            </td>
+            <td>{{ fecha(r.fecha, true) }}</td>
+            <td>{{ hora(r.horaEntrada) }}</td>
+            <td [class.falta-salida]="r.horaEntrada && !r.horaSalida && (r.estado === 'ASISTIO' || r.estado === 'TARDANZA')">
+              {{ r.horaEntrada && !r.horaSalida && (r.estado === 'ASISTIO' || r.estado === 'TARDANZA') ? 'Falta' : hora(r.horaSalida) }}
+            </td>
+            <td class="num">{{ r.horasTrabajadas | number:'1.2-2' }}</td>
+            <td class="num" [class.extra]="r.horasExtra > 0">{{ r.horasExtra | number:'1.2-2' }}</td>
+            <td><span class="badge" [ngClass]="claseEstado(r.estado)">{{ textoEstado(r.estado) }}</span></td>
+            <td>
+              <div class="actions">
+                <button type="button" title="Editar" (click)="editar(r)" [attr.aria-label]="'Editar asistencia de ' + r.trabajadorNombre">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" title="Eliminar" class="peligro" (click)="eliminar(r)" [attr.aria-label]="'Eliminar asistencia de ' + r.trabajadorNombre">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
+</div>
+
+<!-- Registro manual -->
+<div class="modal-backdrop dialogo" *ngIf="mostrarFormulario" (keydown.escape)="cerrarFormulario()">
+  <div class="modal formulario" role="dialog" aria-modal="true" aria-labelledby="tituloAsistencia">
+    <div class="modal-header">
+      <div>
+        <h3 id="tituloAsistencia">{{ editandoId ? 'Editar asistencia' : 'Registrar asistencia' }}</h3>
+        <p>Las horas trabajadas y extra se calculan solas con el horario de la empresa.</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarFormulario()" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-group-full">
+          <label for="fTrab">Trabajador</label>
+          <select id="fTrab" name="trabajadorId" [(ngModel)]="form.trabajadorId">
+            <option value="">Seleccione</option>
+            <option *ngFor="let t of trabajadores" [value]="t.id">{{ t.apellidos }}, {{ t.nombres }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fFecha">Fecha</label>
+          <input id="fFecha" type="date" name="fecha" [(ngModel)]="form.fecha">
+        </div>
+        <div class="form-group">
+          <label for="fEstado">Estado</label>
+          <select id="fEstado" name="estado" [(ngModel)]="form.estado">
+            <option *ngFor="let e of estados" [value]="e.valor">{{ e.texto }}</option>
+          </select>
+        </div>
+        <ng-container *ngIf="conHoras">
+          <div class="form-group">
+            <label for="fEntrada">Hora de entrada</label>
+            <input id="fEntrada" type="time" name="horaEntrada" [(ngModel)]="form.horaEntrada">
+          </div>
+          <div class="form-group">
+            <label for="fSalida">Hora de salida</label>
+            <input id="fSalida" type="time" name="horaSalida" [(ngModel)]="form.horaSalida">
+            <span class="hint">Déjala vacía si aún no marcó la salida.</span>
+          </div>
+        </ng-container>
+        <div class="form-group form-group-full">
+          <label for="fObs">Observación <span class="optional">opcional</span></label>
+          <input id="fObs" type="text" name="observacion" maxlength="255" [(ngModel)]="form.observacion">
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-error" *ngIf="errorFormulario"><i class="bi bi-exclamation-circle"></i> {{ errorFormulario }}</div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" (click)="cerrarFormulario()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="guardar()" [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Importación de Zlink -->
+<div class="modal-backdrop dialogo" *ngIf="mostrarImportar" (keydown.escape)="cerrarImportar()">
+  <div class="modal importar" role="dialog" aria-modal="true" aria-labelledby="tituloImportar">
+    <div class="modal-header">
+      <div>
+        <h3 id="tituloImportar">Importar marcaciones de Zlink</h3>
+        <p>Reporte "Primero y último" exportado desde ZKBio Zlink en Excel (.xlsx)</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarImportar()" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Paso 1: elegir archivo -->
+      <ng-container *ngIf="!previa && !resultado">
+        <ol class="pasos">
+          <li>En Zlink, abre <strong>Asistencia → Informes → Primero y último</strong>, elige las fechas y exporta a Excel.</li>
+          <li>Cada trabajador debe tener su <strong>código de marcación</strong> (el "ID de persona" de Zlink) en Trabajadores.</li>
+          <li>Sube el archivo: primero verás una vista previa, no se guarda nada hasta que confirmes.</li>
+        </ol>
+
+        <label class="zona-archivo" [class.ocupado]="procesando">
+          <input type="file" accept=".xlsx" (change)="elegirArchivo($event)" [disabled]="procesando" hidden>
+          <ng-container *ngIf="!procesando">
+            <i class="bi bi-file-earmark-excel"></i>
+            <strong>Elegir archivo de Zlink</strong>
+            <span>.xlsx · máximo 5 MB</span>
+          </ng-container>
+          <ng-container *ngIf="procesando">
+            <span class="spinner"></span>
+            <strong>Leyendo {{ archivo?.name }}...</strong>
+          </ng-container>
+        </label>
+
+        <p class="ejemplo">
+          ¿Sin reloj a la mano? <a href="ejemplo-zlink.xlsx" download>Descarga un archivo de ejemplo</a> con datos ficticios.
+        </p>
+      </ng-container>
+
+      <!-- Paso 2: vista previa -->
+      <ng-container *ngIf="previa">
+        <p class="archivo-nombre"><i class="bi bi-file-earmark-excel"></i> {{ archivo?.name }} · {{ previa.total }} filas</p>
+
+        <div class="chips" role="group" aria-label="Filtrar filas">
+          <button type="button" [class.activo]="filtroFilas === ''" (click)="filtroFilas = ''">Todas <b>{{ previa.total }}</b></button>
+          <button type="button" class="success" [class.activo]="filtroFilas === 'NUEVA'" (click)="filtroFilas = 'NUEVA'">Nuevas <b>{{ previa.nuevas }}</b></button>
+          <button type="button" class="warning" [class.activo]="filtroFilas === 'UNA_MARCA'" (click)="filtroFilas = 'UNA_MARCA'">Una marca <b>{{ previa.unaMarca }}</b></button>
+          <button type="button" class="info" [class.activo]="filtroFilas === 'YA_REGISTRADA'" (click)="filtroFilas = 'YA_REGISTRADA'">Ya registradas <b>{{ previa.yaRegistradas }}</b></button>
+          <button type="button" class="danger" [class.activo]="filtroFilas === 'SIN_TRABAJADOR'" (click)="filtroFilas = 'SIN_TRABAJADOR'">Sin trabajador <b>{{ previa.sinTrabajador }}</b></button>
+          <button type="button" class="danger" *ngIf="previa.errores" [class.activo]="filtroFilas === 'ERROR'" (click)="filtroFilas = 'ERROR'">Errores <b>{{ previa.errores }}</b></button>
+        </div>
+
+        <div class="aviso-codigos" *ngIf="codigosSinTrabajador.length">
+          <i class="bi bi-person-exclamation"></i>
+          <div>
+            <strong>{{ codigosSinTrabajador.length }} {{ codigosSinTrabajador.length === 1 ? 'código no está asignado' : 'códigos no están asignados' }} a ningún trabajador.</strong>
+            Esas filas no se importan. Asigna el código en Trabajadores (Editar → Código de marcación) y vuelve a subir el archivo.
+            <ul>
+              <li *ngFor="let c of codigosSinTrabajador.slice(0, 8)"><code>{{ c.codigo }}</code> {{ c.nombre }} · {{ c.filas }} {{ c.filas === 1 ? 'día' : 'días' }}</li>
+              <li *ngIf="codigosSinTrabajador.length > 8">y {{ codigosSinTrabajador.length - 8 }} más</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tabla-scroll previa">
+          <table>
+            <thead>
+              <tr>
+                <th>Fila</th>
+                <th>Código</th>
+                <th>Trabajador</th>
+                <th>Fecha</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th class="num">Horas</th>
+                <th class="num">Extra</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let f of filasVisibles.slice(0, 300)">
+                <td class="muted">{{ f.fila }}</td>
+                <td><code>{{ f.codigo }}</code></td>
+                <td>{{ f.trabajador || f.nombreArchivo || '-' }}</td>
+                <td>{{ fecha(f.fecha, false) }}</td>
+                <td>{{ hora(f.entrada) }}</td>
+                <td>{{ hora(f.salida) }}</td>
+                <td class="num">{{ f.horasTrabajadas !== null ? (f.horasTrabajadas | number:'1.2-2') : '-' }}</td>
+                <td class="num" [class.extra]="(f.horasExtra || 0) > 0">{{ f.horasExtra !== null ? (f.horasExtra | number:'1.2-2') : '-' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="claseFila(f.estado)" [title]="f.detalle || ''">{{ textoFila(f.estado) }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="muted mas" *ngIf="filasVisibles.length > 300">Se muestran 300 de {{ filasVisibles.length }} filas.</p>
+        </div>
+      </ng-container>
+
+      <!-- Paso 3: resultado -->
+      <div class="resultado" *ngIf="resultado">
+        <i class="bi bi-check-circle-fill"></i>
+        <h4>{{ resultado.guardadas }} {{ resultado.guardadas === 1 ? 'asistencia importada' : 'asistencias importadas' }}</h4>
+        <p>
+          {{ resultado.horasExtra | number:'1.0-2' }} horas extra en total.
+          <span *ngIf="resultado.unaMarca">{{ resultado.unaMarca }} con una sola marca: completa la salida desde el listado.</span>
+          <span *ngIf="resultado.yaRegistradas + resultado.sinTrabajador + resultado.errores">
+            {{ resultado.yaRegistradas + resultado.sinTrabajador + resultado.errores }} filas omitidas.
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <div class="modal-error" *ngIf="errorImportar"><i class="bi bi-exclamation-circle"></i> {{ errorImportar }}</div>
+
+    <div class="modal-footer">
+      <ng-container *ngIf="previa">
+        <button type="button" class="btn-secondary" (click)="previa = null; archivo = null" [disabled]="procesando">Elegir otro archivo</button>
+        <button type="button" class="btn-primary" (click)="importar()" [disabled]="procesando || !aGuardar">
+          {{ procesando ? 'Importando...' : aGuardar ? 'Importar ' + aGuardar + (aGuardar === 1 ? ' registro' : ' registros') : 'Nada que importar' }}
+        </button>
+      </ng-container>
+      <button type="button" class="btn-primary" *ngIf="resultado" (click)="cerrarImportar()">Ver asistencias</button>
+      <button type="button" class="btn-secondary" *ngIf="!previa && !resultado" (click)="cerrarImportar()">Cancelar</button>
+    </div>
+  </div>
 </div>
