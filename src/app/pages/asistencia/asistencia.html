@@ -45,8 +45,8 @@
     <div class="dato"><span>Registros</span><strong>{{ visibles.length }}</strong></div>
     <div class="dato"><span>Horas trabajadas</span><strong>{{ totalHoras | number:'1.0-2' }}</strong></div>
     <div class="dato"><span>Horas extra</span><strong>{{ totalExtra | number:'1.0-2' }}</strong></div>
-    <div class="dato" title="Trabajo en el día de descanso: se paga aparte, con 100 % de recargo">
-      <span>Horas en descanso</span><strong>{{ totalDescanso | number:'1.0-2' }}</strong>
+    <div class="dato" title="Trabajo en el día de descanso o en feriado: se paga aparte, con 100 % de recargo">
+      <span>Descanso / feriado</span><strong>{{ totalDescanso | number:'1.0-2' }}</strong>
     </div>
     <div class="dato" [class.alerta]="sinSalida > 0">
       <span>Sin marca de salida</span><strong>{{ sinSalida }}</strong>
@@ -56,7 +56,7 @@
   <section class="card">
     <div class="section-header">
       <h3>Registro de asistencia</h3>
-      <p>Horas extra calculadas con el horario de la empresa (Mi empresa → Horario de trabajo). Lo trabajado en el día de descanso se paga aparte, al 100 %.</p>
+      <p>Horas extra calculadas con el horario de la empresa (Mi empresa → Horario de trabajo). Lo trabajado en el día de descanso o en feriado se paga aparte, al 100 %.</p>
     </div>
 
     <div class="state" *ngIf="cargando"><span class="spinner"></span> Cargando asistencias...</div>
@@ -80,7 +80,7 @@
             <th>Salida</th>
             <th class="num">Horas</th>
             <th class="num">Extra</th>
-            <th class="num" title="Horas en día de descanso (se pagan al 100 %)">Descanso</th>
+            <th class="num" title="Horas en día de descanso o feriado (se pagan al 100 %)">Descanso</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -251,7 +251,7 @@
                 <th>Salida</th>
                 <th class="num">Horas</th>
                 <th class="num">Extra</th>
-                <th class="num" title="Horas en día de descanso (se pagan al 100 %)">Descanso</th>
+                <th class="num" title="Horas en día de descanso o feriado (se pagan al 100 %)">Descanso</th>
                 <th>Estado</th>
               </tr>
             </thead>
@@ -282,7 +282,7 @@
         <h4>{{ resultado.guardadas }} {{ resultado.guardadas === 1 ? 'asistencia importada' : 'asistencias importadas' }}</h4>
         <p>
           {{ resultado.horasExtra | number:'1.0-2' }} horas extra en total.
-          <span *ngIf="resultado.horasDescanso">{{ resultado.horasDescanso | number:'1.0-2' }} horas en día de descanso (se pagan al 100 %).</span>
+          <span *ngIf="resultado.horasDescanso">{{ resultado.horasDescanso | number:'1.0-2' }} horas en descanso o feriado (se pagan al 100 %).</span>
           <span *ngIf="resultado.unaMarca">{{ resultado.unaMarca }} con una sola marca: completa la salida desde el listado.</span>
           <span *ngIf="resultado.yaRegistradas + resultado.sinTrabajador + resultado.errores">
             {{ resultado.yaRegistradas + resultado.sinTrabajador + resultado.errores }} filas omitidas.

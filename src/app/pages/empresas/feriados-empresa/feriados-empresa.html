@@ -1,0 +1,55 @@
+<section class="card">
+  <div class="titulo">
+    <h3 class="section-title"><i class="bi bi-calendar-event"></i> Feriados</h3>
+    <label class="anio">
+      Año
+      <select [ngModel]="anio" (ngModelChange)="cambiarAnio($event)" name="anioFeriados" aria-label="Año de los feriados">
+        <option *ngFor="let a of anios" [ngValue]="a">{{ a }}</option>
+      </select>
+    </label>
+  </div>
+  <p class="section-help">
+    Lo trabajado en un feriado se paga aparte, con 100 % de recargo, igual que el día de descanso.
+    Los nacionales ya están cargados; agrega los feriados regionales o locales de tu empresa.
+    Los "días no laborables" no son feriados: no los registres aquí.
+  </p>
+
+  <div class="state" *ngIf="cargando"><span class="spinner"></span> Cargando feriados...</div>
+
+  <ng-container *ngIf="!cargando">
+    <p class="vacio" *ngIf="!feriados.length && !error">No hay feriados cargados para {{ anio }}.</p>
+
+    <ul class="lista" *ngIf="feriados.length">
+      <li *ngFor="let f of feriados" [class.propio]="!f.nacional">
+        <span class="fecha" [class.domingo]="esDomingo(f.fecha)">{{ fecha(f.fecha) }}</span>
+        <span class="nombre">{{ f.nombre }}</span>
+        <span class="tipo" [class.empresa]="!f.nacional">{{ f.nacional ? 'Nacional' : 'De la empresa' }}</span>
+        <button type="button" class="quitar" *ngIf="!f.nacional" (click)="eliminar(f)"
+                title="Eliminar" [attr.aria-label]="'Eliminar el feriado ' + f.nombre">
+          <i class="bi bi-trash"></i>
+        </button>
+      </li>
+    </ul>
+
+    <form class="agregar" (ngSubmit)="agregar()">
+      <label>
+        Fecha
+        <input type="date" [(ngModel)]="nuevo.fecha" name="fechaFeriado">
+      </label>
+      <label class="crece">
+        Nombre
+        <input type="text" maxlength="120" [(ngModel)]="nuevo.nombre" name="nombreFeriado"
+               placeholder="Ej. Aniversario de la provincia">
+      </label>
+      <button type="submit" class="btn-primary" [disabled]="guardando">
+        <i class="bi bi-plus-lg"></i> {{ guardando ? 'Agregando...' : 'Agregar feriado' }}
+      </button>
+    </form>
+  </ng-container>
+
+  <div class="acciones" *ngIf="error || exito">
+    <span class="msg error" *ngIf="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</span>
+    <span class="msg ok" *ngIf="!error && exito"><i class="bi bi-check-circle-fill"></i> {{ exito }}</span>
+    <button type="button" class="btn-secondary" *ngIf="error && !feriados.length" (click)="cargar()">Reintentar</button>
+  </div>
+</section>

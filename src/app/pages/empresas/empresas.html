@@ -160,4 +160,5 @@
 
   <!-- Horario: se guarda aparte porque cambia el cálculo de horas extra -->
   <app-horario-empresa *ngIf="puedeEditar && !cargando && !errorCarga"></app-horario-empresa>
+  <app-feriados-empresa *ngIf="puedeEditar && !cargando && !errorCarga"></app-feriados-empresa>
 </div>
