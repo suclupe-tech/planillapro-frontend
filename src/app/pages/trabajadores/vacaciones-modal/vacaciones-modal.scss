@@ -122,3 +122,19 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.vac-registro small.acu-estado.vigente {
+  color: var(--success);
+}
+
+.vac-registro small.acu-estado.pendiente {
+  color: var(--warning);
+}
+
+.vac-registro small.acu-estado.sin-efecto {
+  color: var(--danger);
+}
+
+.acu-form {
+  margin-top: 12px;
+}
