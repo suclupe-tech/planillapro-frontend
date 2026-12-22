@@ -1,0 +1,120 @@
+.titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.titulo .section-title { margin: 0; }
+
+.titulo + .section-help { margin-top: 0; }
+
+.anio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+select,
+.agregar input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+select:focus,
+.agregar input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.vacio { color: var(--text-muted); font-size: 14px; }
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  columns: 2;
+  column-gap: 0;
+}
+
+.lista li {
+  display: grid;
+  grid-template-columns: 92px 1fr auto 32px;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text);
+  break-inside: avoid;
+}
+
+.lista li.propio { background: var(--primary-soft); }
+
+.fecha {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.fecha.domingo { color: var(--text-muted); }
+
+.tipo {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.tipo.empresa { color: var(--primary); font-weight: 700; }
+
+.quitar {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--danger);
+  cursor: pointer;
+}
+
+.agregar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.agregar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.agregar .crece { flex: 1; min-width: 220px; }
+
+@media (max-width: 900px) {
+  .lista { columns: 1; }
+}
+
+@media (max-width: 700px) {
+  .lista li { grid-template-columns: 84px 1fr 32px; }
+  .lista li .tipo { display: none; }
+  .agregar .btn-primary { width: 100%; justify-content: center; }
+}

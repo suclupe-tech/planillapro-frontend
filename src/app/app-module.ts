@@ -8,6 +8,7 @@ import { Sidebar } from './layout/sidebar/sidebar';
 import { Header } from './layout/header/header';
 import { CampanaCumpleanos } from './layout/header/campana-cumpleanos/campana-cumpleanos';
 import { HorarioEmpresaComponent } from './pages/empresas/horario-empresa/horario-empresa';
+import { FeriadosEmpresaComponent } from './pages/empresas/feriados-empresa/feriados-empresa';
 import { Login } from './pages/login/login';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Trabajadores } from './pages/trabajadores/trabajadores';
@@ -34,6 +35,7 @@ import { Conceptos } from './pages/conceptos/conceptos';
     Header,
     CampanaCumpleanos,
     HorarioEmpresaComponent,
+    FeriadosEmpresaComponent,
     Login,
     Dashboard,
     Trabajadores,
