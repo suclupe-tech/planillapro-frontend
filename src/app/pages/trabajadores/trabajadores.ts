@@ -190,6 +190,7 @@ export class Trabajadores implements OnInit {
   }
 
   abrirFormulario(): void {
+    this.errorMessage = '';
     this.mostrarFormulario = true;
     this.modoFormulario = 'CREAR';
     this.trabajadorSeleccionadoId = null;
@@ -297,6 +298,8 @@ export class Trabajadores implements OnInit {
 
   cerrarFormulario(): void {
     this.mostrarFormulario = false;
+    // El error era del formulario: no debe quedar en la página al cerrarlo.
+    this.errorMessage = '';
     this.limpiarFormulario();
   }
 
@@ -350,6 +353,7 @@ export class Trabajadores implements OnInit {
     this.nuevoTrabajador = this.formularioDesde(trabajador);
     this.ocupacionTexto = this.textoOcupacion(trabajador);
 
+    this.errorMessage = '';
     this.mostrarFormulario = true;
   }
 
@@ -361,6 +365,7 @@ export class Trabajadores implements OnInit {
     this.ocupacionTexto = this.textoOcupacion(trabajador);
     this.ocupaciones = [];
 
+    this.errorMessage = '';
     this.mostrarFormulario = true;
   }
 
