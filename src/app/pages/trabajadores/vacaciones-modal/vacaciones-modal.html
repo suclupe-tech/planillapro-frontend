@@ -49,6 +49,10 @@
       <small class="hint" *ngIf="diasNuevaVacacion && diasNuevaVacacion > v.saldo.pendientes">
         Supera los días pendientes: quedarán como vacaciones adelantadas.
       </small>
+      <small class="hint" *ngIf="diasNuevaVacacion && diasNuevaVacacion < 7 && v.saldo.diasPorAnio === 30">
+        Periodo fraccionado: necesita la solicitud y el acuerdo escrito del trabajador antes del goce. De los 30 días del año, 15 deben
+        tomarse seguidos o en dos tramos de al menos 7 y 8 días (D.S. 002-2019-TR).
+      </small>
 
       <h4>Historial</h4>
       <div class="vac-vacio" *ngIf="v.registros.length === 0">Aún no hay vacaciones registradas.</div>
