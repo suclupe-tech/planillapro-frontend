@@ -257,6 +257,14 @@ td.extra {
   font-weight: 700;
 }
 
+td small.compensado {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success);
+  white-space: nowrap;
+}
+
 td.descanso {
   color: var(--warning);
   font-weight: 700;

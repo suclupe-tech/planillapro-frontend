@@ -102,8 +102,11 @@ export class Asistencia implements OnInit {
     return this.visibles.reduce((t, r) => t + Number(r.horasTrabajadas || 0), 0);
   }
 
+  /** Horas en descanso o feriado que se pagan con recargo (sin las compensadas con otro día libre). */
   get totalDescanso(): number {
-    return this.visibles.reduce((t, r) => t + Number(r.horasDescanso || 0), 0);
+    return this.visibles
+      .filter(r => !r.fechaDescansoSustitutorio)
+      .reduce((t, r) => t + Number(r.horasDescanso || 0), 0);
   }
 
   get totalExtra(): number {
@@ -162,7 +165,8 @@ export class Asistencia implements OnInit {
       estado: r.estado,
       horaEntrada: r.horaEntrada ? r.horaEntrada.substring(0, 5) : '',
       horaSalida: r.horaSalida ? r.horaSalida.substring(0, 5) : '',
-      observacion: r.observacion || ''
+      observacion: r.observacion || '',
+      fechaDescansoSustitutorio: r.fechaDescansoSustitutorio || ''
     };
     this.errorFormulario = '';
     this.mostrarFormulario = true;
@@ -187,6 +191,10 @@ export class Asistencia implements OnInit {
       this.errorFormulario = 'La salida debe ser posterior a la entrada';
       return;
     }
+    if (this.conHoras && f.fechaDescansoSustitutorio && f.fechaDescansoSustitutorio === f.fecha) {
+      this.errorFormulario = 'El día libre a cambio debe ser distinto del día trabajado';
+      return;
+    }
 
     const request: AsistenciaRequest = {
       empresaId: Number(localStorage.getItem('empresaId')),
@@ -195,7 +203,8 @@ export class Asistencia implements OnInit {
       estado: f.estado,
       horaEntrada: this.conHoras && f.horaEntrada ? f.horaEntrada : null,
       horaSalida: this.conHoras && f.horaSalida ? f.horaSalida : null,
-      observacion: f.observacion.trim() || null
+      observacion: f.observacion.trim() || null,
+      fechaDescansoSustitutorio: this.conHoras && f.fechaDescansoSustitutorio ? f.fechaDescansoSustitutorio : null
     };
 
     this.guardando = true;
@@ -344,7 +353,8 @@ export class Asistencia implements OnInit {
       estado: 'ASISTIO' as EstadoAsistencia,
       horaEntrada: '08:00',
       horaSalida: '',
-      observacion: ''
+      observacion: '',
+      fechaDescansoSustitutorio: ''
     };
   }
 

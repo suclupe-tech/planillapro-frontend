@@ -46,7 +46,7 @@
     <div class="dato"><span>Horas trabajadas</span><strong>{{ totalHoras | number:'1.0-2' }}</strong></div>
     <div class="dato"><span>Horas extra</span><strong>{{ totalExtra | number:'1.0-2' }}</strong></div>
     <div class="dato" title="Trabajo en el día de descanso o en feriado: se paga aparte, con 100 % de recargo">
-      <span>Descanso / feriado</span><strong>{{ totalDescanso | number:'1.0-2' }}</strong>
+      <span>Descanso / feriado a pagar</span><strong>{{ totalDescanso | number:'1.0-2' }}</strong>
     </div>
     <div class="dato" [class.alerta]="sinSalida > 0">
       <span>Sin marca de salida</span><strong>{{ sinSalida }}</strong>
@@ -98,7 +98,11 @@
             </td>
             <td class="num">{{ r.horasTrabajadas | number:'1.2-2' }}</td>
             <td class="num" [class.extra]="r.horasExtra > 0">{{ r.horasExtra | number:'1.2-2' }}</td>
-            <td class="num" [class.descanso]="r.horasDescanso > 0">{{ r.horasDescanso | number:'1.2-2' }}</td>
+            <td class="num" [class.descanso]="r.horasDescanso > 0 && !r.fechaDescansoSustitutorio">
+              {{ r.horasDescanso | number:'1.2-2' }}
+              <small class="compensado" *ngIf="r.fechaDescansoSustitutorio"
+                     [title]="'Descanso sustitutorio: no se paga recargo'">libre el {{ fecha(r.fechaDescansoSustitutorio, false) }}</small>
+            </td>
             <td><span class="badge" [ngClass]="claseEstado(r.estado)">{{ textoEstado(r.estado) }}</span></td>
             <td>
               <div class="actions">
@@ -156,6 +160,14 @@
             <label for="fSalida">Hora de salida</label>
             <input id="fSalida" type="time" name="horaSalida" [(ngModel)]="form.horaSalida">
             <span class="hint">Déjala vacía si aún no marcó la salida.</span>
+          </div>
+          <div class="form-group form-group-full">
+            <label for="fSustituto">Día libre a cambio <span class="optional">opcional</span></label>
+            <input id="fSustituto" type="date" name="fechaDescansoSustitutorio" [(ngModel)]="form.fechaDescansoSustitutorio">
+            <span class="hint">
+              Solo si trabajó en su día de descanso o en un feriado y la empresa le dio otro día libre
+              (descanso sustitutorio). Con día libre a cambio no se paga el recargo del 100 %.
+            </span>
           </div>
         </ng-container>
         <div class="form-group form-group-full">
