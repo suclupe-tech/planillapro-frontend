@@ -18,6 +18,8 @@ export interface Asistencia {
   horasDescanso: number;
   estado: EstadoAsistencia;
   observacion: string | null;
+  /** Día libre dado a cambio: las horas en descanso/feriado no llevan recargo. */
+  fechaDescansoSustitutorio: string | null;
 }
 
 export interface AsistenciaRequest {
@@ -28,6 +30,7 @@ export interface AsistenciaRequest {
   horaSalida: string | null;
   estado: EstadoAsistencia;
   observacion: string | null;
+  fechaDescansoSustitutorio: string | null;
 }
 
 export type EstadoFilaZlink = 'NUEVA' | 'UNA_MARCA' | 'YA_REGISTRADA' | 'SIN_TRABAJADOR' | 'ERROR';
