@@ -93,11 +93,23 @@ export interface RegistroVacacion {
   observacion: string | null;
 }
 
+/** Acuerdo escrito de acumulación de un año de servicio con el siguiente (DL 713, art. 18). */
+export interface AcumulacionVacaciones {
+  id: number;
+  anioServicio: number;
+  fechaAcuerdo: string;
+  observacion: string | null;
+  limiteNormal: string;
+  limiteExtendido: string;
+  estado: 'VIGENTE' | 'PENDIENTE' | 'SIN_EFECTO';
+}
+
 export interface VacacionesTrabajador {
   trabajadorId: number;
   fecha: string;
   saldo: SaldoVacaciones;
   registros: RegistroVacacion[];
+  acumulaciones: AcumulacionVacaciones[];
 }
 
 export interface AlertaVacaciones {
@@ -182,6 +194,18 @@ export class TrabajadorService {
 
   eliminarVacacion(id: number, vacacionId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}/vacaciones/${vacacionId}`, {
+      headers: this.getHeaders()
+    });
+  }
+
+  registrarAcumulacion(id: number, datos: { anioServicio: number; fechaAcuerdo: string; observacion: string }): Observable<AcumulacionVacaciones> {
+    return this.http.post<AcumulacionVacaciones>(`${this.apiUrl}/${id}/vacaciones/acumulaciones`, datos, {
+      headers: this.getHeaders()
+    });
+  }
+
+  eliminarAcumulacion(id: number, acumulacionId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/vacaciones/acumulaciones/${acumulacionId}`, {
       headers: this.getHeaders()
     });
   }

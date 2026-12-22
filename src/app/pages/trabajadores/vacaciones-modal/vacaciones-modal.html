@@ -66,6 +66,49 @@
         </button>
       </div>
       <small class="hint">Los días se pagan como "Remuneración vacacional" en la planilla del mes.</small>
+
+      <h4>Acumulación de vacaciones</h4>
+      <small class="hint">
+        Con acuerdo escrito, el descanso de un año se goza junto con el del siguiente (DL 713, art. 18): no vence ni se
+        indemniza en su plazo normal. Solo vale si de ese año se goza al menos un descanso de 7 días seguidos dentro del plazo normal.
+      </small>
+      <div class="vac-registro" *ngFor="let a of v.acumulaciones">
+        <div>
+          <strong>Año {{ a.anioServicio }} de servicio · acuerdo del {{ formatearFecha(a.fechaAcuerdo) }}</strong>
+          <small class="acu-estado vigente" *ngIf="a.estado === 'VIGENTE'">
+            Vigente: se puede gozar hasta el {{ formatearFecha(a.limiteExtendido) }}
+          </small>
+          <small class="acu-estado pendiente" *ngIf="a.estado === 'PENDIENTE'">
+            Falta registrar un descanso de 7 días seguidos antes del {{ formatearFecha(a.limiteNormal) }}
+          </small>
+          <small class="acu-estado sin-efecto" *ngIf="a.estado === 'SIN_EFECTO'">
+            Sin efecto: no se gozaron 7 días seguidos antes del {{ formatearFecha(a.limiteNormal) }}
+          </small>
+        </div>
+        <button type="button" class="btn-icon" title="Eliminar acuerdo" (click)="eliminarAcumulacion(a.id)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+      <div class="vac-form acu-form">
+        <div class="form-group">
+          <label for="acuAnio">Año de servicio</label>
+          <select id="acuAnio" [(ngModel)]="nuevaAcumulacion.anioServicio" name="acuAnio">
+            <option [ngValue]="0" disabled>Elige</option>
+            <option *ngFor="let n of aniosAcumulables" [ngValue]="n">Año {{ n }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="acuFecha">Fecha del acuerdo</label>
+          <input id="acuFecha" type="date" [(ngModel)]="nuevaAcumulacion.fechaAcuerdo" name="acuFecha">
+        </div>
+        <div class="form-group">
+          <label for="acuObs">Observación</label>
+          <input id="acuObs" type="text" maxlength="250" [(ngModel)]="nuevaAcumulacion.observacion" name="acuObs" placeholder="Opcional">
+        </div>
+        <button type="button" class="btn-secondary" (click)="registrarAcumulacion()" [disabled]="guardandoAcumulacion">
+          Registrar acuerdo
+        </button>
+      </div>
     </div>
 
     <div class="modal-error" *ngIf="errorVacaciones">{{ errorVacaciones }}</div>

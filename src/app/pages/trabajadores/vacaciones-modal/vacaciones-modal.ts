@@ -21,6 +21,8 @@ export class VacacionesModal implements OnInit {
   nuevaVacacion = { fechaInicio: '', fechaFin: '', observacion: '' };
   guardandoVacacion = false;
   errorVacaciones = '';
+  nuevaAcumulacion = { anioServicio: 0, fechaAcuerdo: '', observacion: '' };
+  guardandoAcumulacion = false;
 
   constructor(private trabajadorService: TrabajadorService) { }
 
@@ -62,6 +64,47 @@ export class VacacionesModal implements OnInit {
         this.guardandoVacacion = false;
         this.errorVacaciones = error.error?.message || 'No se pudo registrar las vacaciones';
       }
+    });
+  }
+
+  /** Años de servicio que se pueden acumular: los ya ganados y el que está en curso. */
+  get aniosAcumulables(): number[] {
+    const total = (this.vacaciones?.saldo.aniosCompletos ?? 0) + 1;
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+
+  registrarAcumulacion(): void {
+    const { anioServicio, fechaAcuerdo } = this.nuevaAcumulacion;
+    if (!anioServicio || !fechaAcuerdo) {
+      this.errorVacaciones = 'Indica el año de servicio y la fecha del acuerdo escrito';
+      return;
+    }
+    this.guardandoAcumulacion = true;
+    this.errorVacaciones = '';
+    this.trabajadorService.registrarAcumulacion(this.trabajador.id, this.nuevaAcumulacion).subscribe({
+      next: () => {
+        this.guardandoAcumulacion = false;
+        this.nuevaAcumulacion = { anioServicio: 0, fechaAcuerdo: '', observacion: '' };
+        this.recargarVacaciones();
+        this.cambiaron.emit();
+      },
+      error: (error) => {
+        this.guardandoAcumulacion = false;
+        this.errorVacaciones = error.error?.message || 'No se pudo registrar el acuerdo';
+      }
+    });
+  }
+
+  eliminarAcumulacion(acumulacionId: number): void {
+    if (!confirm('¿Eliminar este acuerdo de acumulación? Si el plazo normal ya venció, corresponderá la indemnización vacacional.')) {
+      return;
+    }
+    this.trabajadorService.eliminarAcumulacion(this.trabajador.id, acumulacionId).subscribe({
+      next: () => {
+        this.recargarVacaciones();
+        this.cambiaron.emit();
+      },
+      error: (error) => this.errorVacaciones = error.error?.message || 'No se pudo eliminar'
     });
   }
 
