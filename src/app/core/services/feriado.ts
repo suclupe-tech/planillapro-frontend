@@ -9,6 +9,8 @@ export interface Feriado {
   fecha: string;
   nombre: string;
   nacional?: boolean;
+  /** Solo al agregar: asistencias de esa fecha que se recalcularon. */
+  asistenciasRecalculadas?: number | null;
 }
 
 /** Feriados nacionales y propios de la empresa: el trabajo en esas fechas se paga al 100 %. */
@@ -32,7 +34,7 @@ export class FeriadoService {
     return this.http.post<Feriado>(this.url, feriado, { headers: this.headers() });
   }
 
-  eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.url}/${id}`, { headers: this.headers() });
+  eliminar(id: number): Observable<{ asistenciasRecalculadas: number }> {
+    return this.http.delete<{ asistenciasRecalculadas: number }>(`${this.url}/${id}`, { headers: this.headers() });
   }
 }
