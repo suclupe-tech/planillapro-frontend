@@ -86,8 +86,7 @@ export class FeriadosEmpresaComponent implements OnInit {
       next: (f) => {
         this.guardando = false;
         this.nuevo = { fecha: '', nombre: '' };
-        this.exito = `Feriado agregado: ${f.nombre}`;
-        setTimeout(() => this.exito = '', 5000);
+        this.mostrarExito(`Feriado agregado: ${f.nombre}.`, f.asistenciasRecalculadas || 0, 'como feriado');
         const anio = Number(f.fecha.slice(0, 4));
         if (anio !== this.anio) {
           this.anio = anio;
@@ -106,10 +105,24 @@ export class FeriadosEmpresaComponent implements OnInit {
       return;
     }
     this.error = '';
+    this.exito = '';
     this.feriadoService.eliminar(f.id).subscribe({
-      next: () => this.cargar(),
+      next: (r) => {
+        this.mostrarExito(`Feriado eliminado: ${f.nombre}.`, r?.asistenciasRecalculadas || 0, 'como día normal');
+        this.cargar();
+      },
       error: (e) => this.error = this.mensaje(e, 'No se pudo eliminar el feriado')
     });
+  }
+
+  /** Avisa cuántas asistencias de esa fecha cambiaron: la planilla del mes puede necesitar recalcularse. */
+  private mostrarExito(texto: string, recalculadas: number, como: string): void {
+    if (recalculadas > 0) {
+      texto += ` Se recalcularon ${recalculadas} ${recalculadas === 1 ? 'asistencia' : 'asistencias'} de esa fecha ${como};`
+        + ' si la planilla del mes ya estaba calculada, vuelve a calcularla.';
+    }
+    this.exito = texto;
+    setTimeout(() => { if (this.exito === texto) this.exito = ''; }, recalculadas > 0 ? 12000 : 5000);
   }
 
   private mensaje(e: unknown, defecto: string): string {
