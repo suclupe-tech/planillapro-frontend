@@ -110,7 +110,7 @@ export class Asistencia implements OnInit {
   }
 
   get totalExtra(): number {
-    return this.visibles.reduce((t, r) => t + Number(r.horasExtra || 0), 0);
+    return this.visibles.filter(r => !r.fueraJornadaMaxima).reduce((t, r) => t + Number(r.horasExtra || 0), 0);
   }
 
   get sinSalida(): number {

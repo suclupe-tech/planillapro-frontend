@@ -486,3 +486,7 @@ code {
 
   .resumen { grid-template-columns: repeat(2, 1fr); }
 }
+
+td small.compensado.no-aplica {
+  color: var(--text-muted);
+}

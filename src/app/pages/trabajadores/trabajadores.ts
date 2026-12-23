@@ -57,6 +57,7 @@ interface FormularioTrabajador {
   sexo: '' | 'M' | 'F';
   categoriaOcupacional: string;
   excepcionDescanso: string;
+  exclusionJornada: string;
   ocupacionCodigo: string;
   situacionEducativa: string;
   modalidadContrato: string;
@@ -229,6 +230,7 @@ export class Trabajadores implements OnInit {
       sexo: '',
       categoriaOcupacional: '',
       excepcionDescanso: '',
+      exclusionJornada: '',
       ocupacionCodigo: '',
       situacionEducativa: '',
       modalidadContrato: '',
@@ -262,6 +264,7 @@ export class Trabajadores implements OnInit {
       sexo: trabajador.sexo || '',
       categoriaOcupacional: trabajador.categoriaOcupacional || '',
       excepcionDescanso: trabajador.excepcionDescanso || '',
+      exclusionJornada: trabajador.exclusionJornada || '',
       ocupacionCodigo: trabajador.ocupacionCodigo || '',
       situacionEducativa: trabajador.situacionEducativa || '',
       modalidadContrato: trabajador.modalidadContrato || '',
@@ -385,6 +388,18 @@ export class Trabajadores implements OnInit {
     { codigo: 'FAMILIAR', texto: 'Familiar del empleador' },
     { codigo: 'PARTICIPACION_TARIFA', texto: 'Cobra 30 % o más de la tarifa' }
   ];
+
+  /** D.S. 007-2002-TR, art. 5 y D.S. 008-2002-TR, arts. 10-11. */
+  readonly exclusionesJornada = [
+    { codigo: 'DIRECCION', texto: 'Dirección (representa al empleador)' },
+    { codigo: 'CONFIANZA', texto: 'Confianza sin control de horario' },
+    { codigo: 'SIN_FISCALIZACION', texto: 'Sin fiscalización inmediata' },
+    { codigo: 'INTERMITENTE', texto: 'Intermitente (espera, vigilancia, custodia)' }
+  ];
+
+  textoExclusionJornada(codigo: string | null | undefined): string {
+    return this.exclusionesJornada.find(e => e.codigo === codigo)?.texto || 'No (jornada máxima normal)';
+  }
 
   textoExcepcionDescanso(codigo: string | null | undefined): string {
     return this.excepcionesDescanso.find(e => e.codigo === codigo)?.texto || 'No (régimen normal)';
