@@ -176,6 +176,20 @@ export class Asistencia implements OnInit {
     this.mostrarFormulario = false;
   }
 
+  /** "lunes 09/11 al domingo 15/11" de la semana de la fecha del formulario (D.Leg. 713, art. 3). */
+  get semanaDelForm(): string | null {
+    const f = this.form?.fecha;
+    if (!f || !/^\d{4}-\d{2}-\d{2}$/.test(f)) return null;
+    const [y, m, d] = f.split('-').map(Number);
+    const dia = new Date(y, m - 1, d);
+    const lunes = new Date(dia);
+    lunes.setDate(dia.getDate() - ((dia.getDay() + 6) % 7));
+    const domingo = new Date(lunes);
+    domingo.setDate(lunes.getDate() + 6);
+    const dm = (x: Date) => `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}`;
+    return `lunes ${dm(lunes)} al domingo ${dm(domingo)}`;
+  }
+
   guardar(): void {
     this.errorFormulario = '';
     const f = this.form;
