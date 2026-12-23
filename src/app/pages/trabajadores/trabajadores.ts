@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import {
   AlertaVacaciones,
   OcupacionSunat,
+  PlanillaCerrada,
   Trabajador,
   TrabajadorService
 } from '../../core/services/trabajador';
@@ -102,6 +103,10 @@ export class Trabajadores implements OnInit {
   mostrarTRegistro = false;
   trabajadorVacaciones: Trabajador | null = null;
   trabajadorCese: Trabajador | null = null;
+
+  /** Al editar: planillas cerradas del trabajador y la fecha de ingreso con la que se calcularon. */
+  planillasCerradas: PlanillaCerrada[] = [];
+  ingresoOriginal: string | null = null;
 
   alertasVacaciones = new Map<number, AlertaVacaciones>();
 
@@ -371,8 +376,34 @@ export class Trabajadores implements OnInit {
     this.ocupacionTexto = this.textoOcupacion(trabajador);
     this.ocupaciones = [];
 
+    this.ingresoOriginal = trabajador.fechaIngreso;
+    this.planillasCerradas = [];
+    this.trabajadorService.planillasCerradas(trabajador.id).subscribe({
+      next: lista => {
+        if (this.trabajadorSeleccionadoId === trabajador.id) {
+          this.planillasCerradas = lista;
+        }
+      },
+      error: () => this.planillasCerradas = []
+    });
+
     this.errorMessage = '';
     this.mostrarFormulario = true;
+  }
+
+  /** Se movió la fecha de ingreso de alguien que ya tiene planillas cerradas: no se recalculan. */
+  get avisoIngresoLiquidado(): boolean {
+    return this.modoFormulario === 'EDITAR'
+      && this.planillasCerradas.length > 0
+      && !!this.ingresoOriginal
+      && this.nuevoTrabajador.fechaIngreso !== this.ingresoOriginal;
+  }
+
+  get textoPlanillasCerradas(): string {
+    const nombres = this.planillasCerradas.map(p => p.nombre);
+    const n = nombres.length;
+    const lista = n <= 3 ? nombres.join(', ') : `${nombres.slice(0, 3).join(', ')} y ${n - 3} más`;
+    return `${n} ${n === 1 ? 'planilla cerrada' : 'planillas cerradas'} (${lista})`;
   }
 
   /** Fecha local de hoy en formato yyyy-MM-dd, para el máximo del campo de nacimiento. */
@@ -478,6 +509,14 @@ export class Trabajadores implements OnInit {
     this.nuevoTrabajador.apellidos = this.formatearTextoNombre(this.nuevoTrabajador.apellidos);
     this.nuevoTrabajador.cargo = this.formatearTextoNombre(this.nuevoTrabajador.cargo);
     this.nuevoTrabajador.area = this.formatearTextoNombre(this.nuevoTrabajador.area);
+
+    if (this.avisoIngresoLiquidado && !confirm(
+      `Este trabajador ya tiene ${this.textoPlanillasCerradas} calculadas con el ingreso `
+      + `${this.formatearFecha(this.ingresoOriginal)}.\n\nCambiar la fecha NO las recalcula: `
+      + `solo afecta lo que se calcule desde ahora (CTS, vacaciones, gratificación, liquidación). `
+      + `El cambio quedará en la auditoría.\n\n¿Guardar de todas formas?`)) {
+      return;
+    }
 
     this.guardando = true;
 

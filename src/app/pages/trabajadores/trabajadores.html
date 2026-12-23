@@ -431,6 +431,11 @@
               name="fechaIngreso"
               [(ngModel)]="nuevoTrabajador.fechaIngreso"
             />
+            <small class="aviso-liquidado" *ngIf="avisoIngresoLiquidado">
+              <i class="bi bi-exclamation-triangle"></i>
+              Ya tiene {{ textoPlanillasCerradas }} con el ingreso {{ formatearFecha(ingresoOriginal) }}.
+              Cambiarla no las recalcula.
+            </small>
           </div>
 
           <div class="form-group">
