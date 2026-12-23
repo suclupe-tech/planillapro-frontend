@@ -1,0 +1,199 @@
+<div class="plataforma-page">
+  <div class="toast" *ngIf="aviso" [class.toast-error]="aviso.tipo === 'error'" role="status">
+    <i class="bi" [class.bi-check-circle-fill]="aviso.tipo === 'ok'" [class.bi-exclamation-triangle-fill]="aviso.tipo === 'error'"></i>
+    {{ aviso.texto }}
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h2>Empresas clientes</h2>
+      <p>Las empresas que usan PlanillaPro. Cada una solo ve sus propios datos.</p>
+    </div>
+    <button class="primary-button" (click)="abrirAlta()" [disabled]="cargando || topeAlcanzado">
+      <i class="bi bi-plus-lg"></i> Nueva empresa
+    </button>
+  </div>
+
+  <div class="resumen" *ngIf="!cargando && !errorCarga">
+    <div class="dato">
+      <span>Empresas activas</span>
+      <strong>{{ activas }}</strong>
+    </div>
+    <div class="dato">
+      <span>Suspendidas</span>
+      <strong>{{ suspendidas }}</strong>
+    </div>
+    <div class="dato">
+      <span>Trabajadores en planilla</span>
+      <strong>{{ trabajadoresTotales }}</strong>
+    </div>
+    <div class="dato" *ngIf="maxEmpresas !== null">
+      <span>Tope de este entorno</span>
+      <strong>{{ empresas.length }} / {{ maxEmpresas }}</strong>
+    </div>
+  </div>
+
+  <p class="aviso-tope" *ngIf="topeAlcanzado">
+    <i class="bi bi-info-circle"></i>
+    Se alcanzó el tope de {{ maxEmpresas }} empresas. En la demo, las empresas creadas se borran cuando el servidor se reinicia.
+  </p>
+
+  <section class="card">
+    <div class="filters-row">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar por razón social o RUC..." [(ngModel)]="busqueda" aria-label="Buscar empresa">
+      </div>
+      <div class="filter-buttons">
+        <button [class.active]="filtro === 'TODAS'" (click)="filtro = 'TODAS'">Todas</button>
+        <button [class.active]="filtro === 'ACTIVA'" (click)="filtro = 'ACTIVA'">Activas</button>
+        <button [class.active]="filtro === 'SUSPENDIDA'" (click)="filtro = 'SUSPENDIDA'">Suspendidas</button>
+      </div>
+    </div>
+
+    <div class="state-message" *ngIf="cargando"><span class="spinner"></span> Cargando empresas...</div>
+    <div class="state-message error" *ngIf="errorCarga">
+      {{ errorCarga }}
+      <button class="link-button" (click)="cargar()">Reintentar</button>
+    </div>
+    <div class="state-message" *ngIf="!cargando && !errorCarga && empresasFiltradas.length === 0">
+      {{ empresas.length === 0 ? 'Aún no hay empresas clientes. Crea la primera con "Nueva empresa".' : 'Ninguna empresa coincide con la búsqueda.' }}
+    </div>
+
+    <div class="table-wrap" *ngIf="!cargando && !errorCarga && empresasFiltradas.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Régimen</th>
+            <th>Trabajadores</th>
+            <th>Administrador</th>
+            <th>Alta</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of empresasFiltradas" [class.suspendida]="e.estado === 'SUSPENDIDA'">
+            <td data-label="Empresa">
+              <strong>{{ e.razonSocial }}</strong>
+              <small class="sub">RUC {{ e.ruc }}<ng-container *ngIf="e.nombreComercial"> · {{ e.nombreComercial }}</ng-container></small>
+            </td>
+            <td data-label="Régimen">{{ textoRegimen(e.regimenLaboral) }}</td>
+            <td data-label="Trabajadores">
+              {{ e.trabajadoresActivos }}
+              <small class="sub">{{ e.usuarios }} {{ e.usuarios === 1 ? 'usuario' : 'usuarios' }}</small>
+            </td>
+            <td data-label="Administrador">{{ e.administradorEmail || '—' }}</td>
+            <td data-label="Alta">{{ e.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td data-label="Estado">
+              <span class="estado" [class.activa]="e.estado === 'ACTIVA'" [class.suspendida]="e.estado === 'SUSPENDIDA'">
+                {{ e.estado === 'ACTIVA' ? 'Activa' : 'Suspendida' }}
+              </span>
+            </td>
+            <td class="acciones">
+              <span class="protegida" *ngIf="e.protegida" title="Es la empresa que usan los visitantes de la demo">
+                <i class="bi bi-shield-lock"></i> Demo
+              </span>
+              <button type="button" class="secondary-button" *ngIf="!e.protegida || e.estado === 'SUSPENDIDA'"
+                      (click)="pedirCambioEstado(e)">
+                {{ e.estado === 'ACTIVA' ? 'Suspender' : 'Reactivar' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Alta de empresa con su primer administrador -->
+<div class="modal-backdrop dialogo" *ngIf="mostrarAlta" (click)="cerrarAlta()">
+  <div class="modal modal-alta" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="titulo-alta">
+    <div class="modal-header">
+      <div>
+        <h3 id="titulo-alta">Nueva empresa cliente</h3>
+        <p>Se crea la empresa y su primer administrador. Él completa el resto en "Mi empresa".</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarAlta()" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form class="modal-body" (ngSubmit)="guardar()" (input)="errorAlta = ''">
+      <div class="form-section-title">Empresa</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="alta-ruc">RUC</label>
+          <input id="alta-ruc" name="ruc" inputmode="numeric" maxlength="11" [(ngModel)]="form.ruc" placeholder="20123456789">
+        </div>
+        <div class="form-group">
+          <label for="alta-regimen">Régimen laboral</label>
+          <select id="alta-regimen" name="regimen" [(ngModel)]="form.regimenLaboral">
+            <option *ngFor="let r of regimenes" [value]="r.valor">{{ r.texto }}</option>
+          </select>
+        </div>
+        <div class="form-group form-group-full">
+          <label for="alta-razon">Razón social</label>
+          <input id="alta-razon" name="razon" maxlength="150" [(ngModel)]="form.razonSocial">
+        </div>
+        <div class="form-group form-group-full">
+          <label for="alta-comercial">Nombre comercial <span class="optional">(opcional)</span></label>
+          <input id="alta-comercial" name="comercial" maxlength="150" [(ngModel)]="form.nombreComercial">
+        </div>
+      </div>
+
+      <div class="form-section-title">Primer administrador</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="alta-nombres">Nombres</label>
+          <input id="alta-nombres" name="nombres" maxlength="100" [(ngModel)]="form.adminNombres">
+        </div>
+        <div class="form-group">
+          <label for="alta-apellidos">Apellidos</label>
+          <input id="alta-apellidos" name="apellidos" maxlength="100" [(ngModel)]="form.adminApellidos">
+        </div>
+        <div class="form-group">
+          <label for="alta-email">Email (será su usuario)</label>
+          <input id="alta-email" name="email" type="email" maxlength="120" autocomplete="off" [(ngModel)]="form.adminEmail">
+        </div>
+        <div class="form-group">
+          <label for="alta-password">Contraseña inicial</label>
+          <input id="alta-password" name="password" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="form.adminPassword">
+          <small class="hint">Mínimo 10 caracteres. Entrégasela por un canal seguro.</small>
+        </div>
+      </div>
+
+      <div class="modal-error" *ngIf="errorAlta" role="alert">{{ errorAlta }}</div>
+
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="cerrarAlta()" [disabled]="guardando">Cancelar</button>
+        <button type="submit" class="primary-button" [disabled]="guardando">
+          {{ guardando ? 'Creando…' : 'Crear empresa' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmación de suspender / reactivar -->
+<div class="modal-backdrop dialogo" *ngIf="confirmando" (click)="confirmando = null">
+  <div class="modal modal-confirmar" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="titulo-estado">
+    <div class="modal-header">
+      <h3 id="titulo-estado">{{ confirmando.estado === 'ACTIVA' ? 'Suspender' : 'Reactivar' }} {{ confirmando.razonSocial }}</h3>
+    </div>
+    <div class="modal-body">
+      <p *ngIf="confirmando.estado === 'ACTIVA'">
+        Sus usuarios ya no podrán ingresar y las sesiones abiertas se cerrarán. Los datos no se borran: puedes reactivarla cuando quieras.
+      </p>
+      <p *ngIf="confirmando.estado === 'SUSPENDIDA'">Sus usuarios podrán volver a ingresar.</p>
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="confirmando = null" [disabled]="cambiandoEstado">Cancelar</button>
+        <button type="button" [class.btn-danger]="confirmando.estado === 'ACTIVA'" [class.primary-button]="confirmando.estado === 'SUSPENDIDA'"
+                (click)="confirmarCambioEstado()" [disabled]="cambiandoEstado">
+          {{ cambiandoEstado ? 'Guardando…' : (confirmando.estado === 'ACTIVA' ? 'Suspender' : 'Reactivar') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

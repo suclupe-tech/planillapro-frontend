@@ -8,6 +8,8 @@ import { ThemeService } from '../../core/services/theme';
 interface AccesoDemo {
   email: string;
   password: string;
+  /** Operador del SaaS (SUPER_ADMIN), con la misma contraseña. */
+  emailPlataforma?: string;
 }
 
 /** Mientras se consulta la demo: tras unos segundos sin respuesta se avisa que el servidor está despertando. */
@@ -82,9 +84,9 @@ export class Login implements OnInit, OnDestroy {
     });
   }
 
-  entrarConDemo(): void {
+  entrarConDemo(comoOperador = false): void {
     if (!this.demo) return;
-    this.email = this.demo.email;
+    this.email = comoOperador && this.demo.emailPlataforma ? this.demo.emailPlataforma : this.demo.email;
     this.password = this.demo.password;
     this.ingresar();
   }
@@ -106,7 +108,7 @@ export class Login implements OnInit, OnDestroy {
       next: (response) => {
         this.authService.guardarSesion(response);
         this.loading = false;
-        this.router.navigate(['/dashboard']);
+        this.router.navigate([response.rolNombre === 'SUPER_ADMIN' ? '/plataforma' : '/dashboard']);
       },
       error: (error) => {
         console.log('ERROR LOGIN:', error);

@@ -312,5 +312,22 @@ input:focus {
   transition: background 0.15s ease;
 }
 
+.demo-botones {
+  display: grid;
+  gap: 8px;
+}
+
+.demo-botones.dos { grid-template-columns: 1fr 1fr; }
+
+.demo-nota {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 420px) {
+  .demo-botones.dos { grid-template-columns: 1fr; }
+}
+
 .btn-demo:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
 .btn-demo:disabled { opacity: 0.6; cursor: not-allowed; }

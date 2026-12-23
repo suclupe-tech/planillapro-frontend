@@ -33,14 +33,25 @@
     </div>
 
     <div class="demo-box" *ngIf="estadoDemo === 'lista' && demo">
-      <div class="demo-titulo"><i class="bi bi-person-badge"></i> Cuenta de demostración · datos ficticios</div>
+      <div class="demo-titulo"><i class="bi bi-person-badge"></i> Cuentas de demostración · datos ficticios</div>
       <dl>
-        <dt>Usuario</dt><dd>{{ demo.email }}</dd>
+        <dt>Empresa</dt><dd>{{ demo.email }}</dd>
+        <ng-container *ngIf="demo.emailPlataforma">
+          <dt>Operador</dt><dd>{{ demo.emailPlataforma }}</dd>
+        </ng-container>
         <dt>Contraseña</dt><dd>{{ demo.password }}</dd>
       </dl>
-      <button type="button" class="btn-demo" (click)="entrarConDemo()" [disabled]="loading">
-        Entrar con la cuenta demo
-      </button>
+      <div class="demo-botones" [class.dos]="demo.emailPlataforma">
+        <button type="button" class="btn-demo" (click)="entrarConDemo()" [disabled]="loading">
+          {{ demo.emailPlataforma ? 'Como empresa' : 'Entrar con la cuenta demo' }}
+        </button>
+        <button type="button" class="btn-demo" *ngIf="demo.emailPlataforma" (click)="entrarConDemo(true)" [disabled]="loading">
+          Como operador
+        </button>
+      </div>
+      <p class="demo-nota" *ngIf="demo.emailPlataforma">
+        La empresa gestiona su planilla. El operador del SaaS da de alta y suspende empresas clientes.
+      </p>
     </div>
 
     <form (ngSubmit)="ingresar()">

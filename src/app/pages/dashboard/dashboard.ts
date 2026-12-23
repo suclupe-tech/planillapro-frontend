@@ -1,3 +1,4 @@
+import { Router } from '@angular/router';
 import { Component, OnInit } from '@angular/core';
 import {
   DashboardService,
@@ -34,9 +35,14 @@ export class Dashboard implements OnInit {
   loading = true;
   errorMessage = '';
 
-  constructor(private dashboardService: DashboardService) { }
+  constructor(private dashboardService: DashboardService, private router: Router) { }
 
   ngOnInit(): void {
+    // El operador del SaaS no tiene planilla propia: su inicio es el panel de empresas clientes.
+    if (localStorage.getItem('rolNombre') === 'SUPER_ADMIN') {
+      this.router.navigate(['/plataforma']);
+      return;
+    }
     this.cargarDashboard();
   }
 
