@@ -299,6 +299,10 @@
                 <span class="label">Categoría</span>
                 <span class="value">{{ nuevoTrabajador.categoriaOcupacional ? formatearTextoNombre(nuevoTrabajador.categoriaOcupacional) : '-' }}</span>
               </div>
+              <div class="ficha-item" *ngIf="nuevoTrabajador.excepcionDescanso">
+                <span class="label">Exceptuado del descanso (art. 5)</span>
+                <span class="value">{{ textoExcepcionDescanso(nuevoTrabajador.excepcionDescanso) }}</span>
+              </div>
               <div class="ficha-item">
                 <span class="label">Ocupación</span>
                 <span class="value">{{ ocupacionTexto || '-' }}</span>
@@ -567,6 +571,18 @@
               Recibe asignación familiar
               <small>Tiene hijos menores de 18 años, o mayores que estudian (10% de la RMV)</small>
             </label>
+          </div>
+
+          <div class="form-group form-group-full">
+            <label for="excepcionDescanso">Exceptuado del pago por trabajar su descanso semanal</label>
+            <select id="excepcionDescanso" name="excepcionDescanso" [(ngModel)]="nuevoTrabajador.excepcionDescanso">
+              <option value="">No (régimen normal)</option>
+              <option *ngFor="let e of excepcionesDescanso" [value]="e.codigo">{{ e.texto }}</option>
+            </select>
+            <small class="hint">
+              D.S. 012-92-TR, art. 5. Si trabaja su día de descanso semanal no se le paga el recargo del 100 %.
+              Los feriados trabajados sí se pagan. Usa esta opción solo si el puesto lo justifica: SUNAFIL puede revisarlo.
+            </small>
           </div>
 
           <div class="form-section-title form-group-full">

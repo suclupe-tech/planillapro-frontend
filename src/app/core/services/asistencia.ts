@@ -20,6 +20,8 @@ export interface Asistencia {
   observacion: string | null;
   /** Día libre dado a cambio: las horas en descanso/feriado no llevan recargo. */
   fechaDescansoSustitutorio: string | null;
+  /** Trabajador exceptuado (art. 5): esas horas en su descanso semanal no llevan recargo. */
+  descansoExceptuado?: boolean;
 }
 
 export interface AsistenciaRequest {

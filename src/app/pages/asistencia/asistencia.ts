@@ -105,7 +105,7 @@ export class Asistencia implements OnInit {
   /** Horas en descanso o feriado que se pagan con recargo (sin las compensadas con otro día libre). */
   get totalDescanso(): number {
     return this.visibles
-      .filter(r => !r.fechaDescansoSustitutorio)
+      .filter(r => !r.fechaDescansoSustitutorio && !r.descansoExceptuado)
       .reduce((t, r) => t + Number(r.horasDescanso || 0), 0);
   }
 

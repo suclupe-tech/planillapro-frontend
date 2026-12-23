@@ -31,6 +31,8 @@ export interface Trabajador {
   fechaNacimiento: string | null;
   sexo: 'M' | 'F' | null;
   categoriaOcupacional: CategoriaOcupacional | null;
+  /** D.S. 012-92-TR, art. 5: no cobra recargo por trabajar su descanso semanal. */
+  excepcionDescanso: string | null;
   ocupacionCodigo: string | null;
   ocupacionNombre: string | null;
   situacionEducativa: string | null;
