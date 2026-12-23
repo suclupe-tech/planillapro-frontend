@@ -56,6 +56,7 @@ interface FormularioTrabajador {
   fechaNacimiento: string;
   sexo: '' | 'M' | 'F';
   categoriaOcupacional: string;
+  excepcionDescanso: string;
   ocupacionCodigo: string;
   situacionEducativa: string;
   modalidadContrato: string;
@@ -227,6 +228,7 @@ export class Trabajadores implements OnInit {
       fechaNacimiento: '',
       sexo: '',
       categoriaOcupacional: '',
+      excepcionDescanso: '',
       ocupacionCodigo: '',
       situacionEducativa: '',
       modalidadContrato: '',
@@ -259,6 +261,7 @@ export class Trabajadores implements OnInit {
       fechaNacimiento: trabajador.fechaNacimiento || '',
       sexo: trabajador.sexo || '',
       categoriaOcupacional: trabajador.categoriaOcupacional || '',
+      excepcionDescanso: trabajador.excepcionDescanso || '',
       ocupacionCodigo: trabajador.ocupacionCodigo || '',
       situacionEducativa: trabajador.situacionEducativa || '',
       modalidadContrato: trabajador.modalidadContrato || '',
@@ -373,6 +376,18 @@ export class Trabajadores implements OnInit {
   get hoyIso(): string {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** D.S. 012-92-TR, art. 5. */
+  readonly excepcionesDescanso = [
+    { codigo: 'DIRECCION', texto: 'Dirección o inspección' },
+    { codigo: 'SIN_FISCALIZACION', texto: 'Sin fiscalización inmediata' },
+    { codigo: 'FAMILIAR', texto: 'Familiar del empleador' },
+    { codigo: 'PARTICIPACION_TARIFA', texto: 'Cobra 30 % o más de la tarifa' }
+  ];
+
+  textoExcepcionDescanso(codigo: string | null | undefined): string {
+    return this.excepcionesDescanso.find(e => e.codigo === codigo)?.texto || 'No (régimen normal)';
   }
 
   guardarTrabajador(): void {
