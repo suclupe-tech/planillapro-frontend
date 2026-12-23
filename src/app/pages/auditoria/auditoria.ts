@@ -56,7 +56,9 @@ const POR_PAGINA = 40;
   styleUrl: './auditoria.scss',
 })
 export class Auditoria implements OnInit, OnDestroy {
-  readonly categorias = CATEGORIAS;
+  /** "Usuarios y accesos" solo para el administrador (el backend tampoco se los da a RRHH ni CONTADOR). */
+  readonly veAccesos = ['ADMIN_EMPRESA', 'SUPER_ADMIN'].includes(localStorage.getItem('rolNombre') || '');
+  readonly categorias = CATEGORIAS.filter(c => c.valor !== 'accesos' || this.veAccesos);
 
   // Filtros (se aplican en el servidor)
   categoria: CategoriaAuditoria | null = null;
