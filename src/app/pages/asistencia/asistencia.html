@@ -165,8 +165,12 @@
             <label for="fSustituto">Día libre a cambio <span class="optional">opcional</span></label>
             <input id="fSustituto" type="date" name="fechaDescansoSustitutorio" [(ngModel)]="form.fechaDescansoSustitutorio">
             <span class="hint">
-              Solo si trabajó en su día de descanso o en un feriado y la empresa le dio otro día libre
-              (descanso sustitutorio). Con día libre a cambio no se paga el recargo del 100 %.
+              Solo si trabajó en su día de descanso o en un feriado y la empresa le dio otro día <b>laborable</b> libre
+              (descanso sustitutorio); así no se paga el recargo del 100 %.
+              <ng-container *ngIf="semanaDelForm as sem">
+                Si fue su descanso semanal, el día libre debe caer en esa misma semana: <b>del {{ sem }}</b>.
+              </ng-container>
+              Si fue un feriado, la ley no fija plazo.
             </span>
           </div>
         </ng-container>
