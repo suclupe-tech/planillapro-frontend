@@ -1,16 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AuditoriaService, RegistroAuditoria } from '../../core/services/auditoria';
-
-type Categoria = 'calculo' | 'manual' | 'descarga' | 'accesos';
+import { Subject, Subscription, debounceTime } from 'rxjs';
+import {
+  AuditoriaService, CategoriaAuditoria, FiltroAuditoria, OpcionesAuditoria, RegistroAuditoria
+} from '../../core/services/auditoria';
 
 interface InfoAccion {
   texto: string;
   icono: string;
-  categoria: Categoria;
+  categoria: CategoriaAuditoria;
 }
 
-/** Cómo se muestra cada acción que registra el backend. */
+/** Cómo se muestra cada acción (las mismas categorías que CategoriaAuditoria del backend). */
 const ACCIONES: Record<string, InfoAccion> = {
   GENERAR_PLANILLA: { texto: 'Calculó la planilla', icono: 'bi-calculator', categoria: 'calculo' },
   CERRAR_PLANILLA: { texto: 'Cerró la planilla', icono: 'bi-lock', categoria: 'calculo' },
@@ -28,8 +29,8 @@ const ACCIONES: Record<string, InfoAccion> = {
   RESTABLECER_PASSWORD: { texto: 'Cambió una contraseña', icono: 'bi-key', categoria: 'accesos' }
 };
 
-const CATEGORIAS: { valor: Categoria | 'todas'; texto: string }[] = [
-  { valor: 'todas', texto: 'Todo' },
+const CATEGORIAS: { valor: CategoriaAuditoria | null; texto: string }[] = [
+  { valor: null, texto: 'Todo' },
   { valor: 'calculo', texto: 'Cálculos y cierres' },
   { valor: 'manual', texto: 'Ajustes manuales' },
   { valor: 'descarga', texto: 'Descargas' },
@@ -49,74 +50,151 @@ const POR_PAGINA = 40;
   templateUrl: './auditoria.html',
   styleUrl: './auditoria.scss',
 })
-export class Auditoria implements OnInit {
+export class Auditoria implements OnInit, OnDestroy {
   readonly categorias = CATEGORIAS;
 
+  // Filtros (se aplican en el servidor)
+  categoria: CategoriaAuditoria | null = null;
+  usuarioId: number | null = null;
+  periodoId: number | null = null;
+  busqueda = '';
+  desde = '';
+  hasta = '';
+
+  opciones: OpcionesAuditoria | null = null;
   registros: RegistroAuditoria[] = [];
+  dias: Dia[] = [];
+  total = 0;
+  pagina = 0;
+  hayMas = false;
+
   cargando = true;
+  cargandoMas = false;
+  exportando = false;
   error = '';
 
-  categoria: Categoria | 'todas' = 'todas';
-  usuario = '';
-  periodo = '';
-  busqueda = '';
-  visibles = POR_PAGINA;
-
-  usuarios: string[] = [];
-  periodos: string[] = [];
+  private readonly busquedaCambio = new Subject<void>();
+  private suscripciones = new Subscription();
+  private consulta?: Subscription;
 
   constructor(private auditoriaService: AuditoriaService) { }
 
   ngOnInit(): void {
-    this.cargar();
+    // Espera a que la persona deje de escribir para no consultar en cada tecla.
+    this.suscripciones.add(this.busquedaCambio.pipe(debounceTime(350)).subscribe(() => this.buscar()));
+    this.cargarOpciones();
+    this.buscar();
   }
 
-  cargar(): void {
+  ngOnDestroy(): void {
+    this.suscripciones.unsubscribe();
+    this.consulta?.unsubscribe();
+  }
+
+  cargarOpciones(): void {
+    this.auditoriaService.opciones().subscribe({
+      next: (opciones) => this.opciones = opciones,
+      error: () => this.opciones = null
+    });
+  }
+
+  /** Vuelve a la primera página con los filtros actuales. */
+  buscar(): void {
+    this.consulta?.unsubscribe();
     this.cargando = true;
     this.error = '';
-    this.auditoriaService.listarEmpresaActual().subscribe({
-      next: (registros) => {
-        this.registros = registros;
-        this.usuarios = [...new Set(registros.map(r => r.usuarioNombreCompleto))].sort();
-        this.periodos = [...new Set(registros.map(r => r.periodoNombre).filter((p): p is string => !!p))];
+    this.consulta = this.auditoriaService.pagina(this.filtro, 0, POR_PAGINA).subscribe({
+      next: (p) => {
+        this.registros = p.contenido;
+        this.total = p.totalElementos;
+        this.pagina = 0;
+        this.hayMas = p.hayMas;
+        this.agrupar();
         this.cargando = false;
       },
       error: (e: HttpErrorResponse) => {
         this.cargando = false;
-        this.error = e.status === 0 ? 'No hay conexión con el servidor'
-          : e.error?.message || 'No se pudo cargar la auditoría';
+        this.error = this.mensajeError(e);
       }
     });
+  }
+
+  verMas(): void {
+    this.cargandoMas = true;
+    this.auditoriaService.pagina(this.filtro, this.pagina + 1, POR_PAGINA).subscribe({
+      next: (p) => {
+        // Si entraron registros nuevos mientras se leía, se evita repetirlos.
+        const vistos = new Set(this.registros.map(r => r.id));
+        this.registros = [...this.registros, ...p.contenido.filter(r => !vistos.has(r.id))];
+        this.pagina = p.pagina;
+        this.hayMas = p.hayMas;
+        this.total = p.totalElementos;
+        this.agrupar();
+        this.cargandoMas = false;
+      },
+      error: (e: HttpErrorResponse) => {
+        this.cargandoMas = false;
+        this.error = this.mensajeError(e);
+      }
+    });
+  }
+
+  elegirCategoria(valor: CategoriaAuditoria | null): void {
+    this.categoria = valor;
+    this.buscar();
+  }
+
+  alEscribir(): void {
+    this.busquedaCambio.next();
+  }
+
+  get hayFiltros(): boolean {
+    return !!this.categoria || !!this.usuarioId || !!this.periodoId || !!this.busqueda.trim() || !!this.desde || !!this.hasta;
+  }
+
+  get rangoInvalido(): boolean {
+    return !!this.desde && !!this.hasta && this.desde > this.hasta;
+  }
+
+  limpiar(): void {
+    this.categoria = null;
+    this.usuarioId = null;
+    this.periodoId = null;
+    this.busqueda = '';
+    this.desde = '';
+    this.hasta = '';
+    this.buscar();
+  }
+
+  cantidad(valor: CategoriaAuditoria | null): number | null {
+    if (!this.opciones) {
+      return null;
+    }
+    return valor ? this.opciones.porCategoria[valor] ?? 0 : this.opciones.total;
   }
 
   info(accion: string): InfoAccion {
     return ACCIONES[accion] || { texto: accion, icono: 'bi-dot', categoria: 'calculo' };
   }
 
-  get filtrados(): RegistroAuditoria[] {
-    const texto = this.normalizar(this.busqueda);
-    return this.registros.filter(r =>
-      (this.categoria === 'todas' || this.info(r.accion).categoria === this.categoria)
-      && (!this.usuario || r.usuarioNombreCompleto === this.usuario)
-      && (!this.periodo || r.periodoNombre === this.periodo)
-      && (!texto || this.normalizar(
-        `${r.descripcion} ${r.trabajadorNombreCompleto || ''} ${r.trabajadorDocumento || ''} ${this.info(r.accion).texto}`
-      ).includes(texto)));
-  }
-
-  /** Los registros visibles agrupados por día, del más reciente al más antiguo. */
-  get dias(): Dia[] {
-    const dias: Dia[] = [];
-    for (const r of this.filtrados.slice(0, this.visibles)) {
-      const fecha = r.fechaHora.slice(0, 10);
-      const ultimo = dias[dias.length - 1];
-      if (ultimo?.fecha === fecha) {
-        ultimo.registros.push(r);
-      } else {
-        dias.push({ fecha, registros: [r] });
+  /** Descarga todo lo filtrado (no solo lo cargado en pantalla) como CSV. */
+  exportar(): void {
+    this.exportando = true;
+    this.auditoriaService.csv(this.filtro).subscribe({
+      next: (blob) => {
+        this.exportando = false;
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
+        enlace.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => {
+        this.exportando = false;
+        this.error = 'No se pudo exportar la auditoría';
       }
-    }
-    return dias;
+    });
   }
 
   /** "Hoy", "Ayer" o "lunes 21 de diciembre de 2026". */
@@ -135,47 +213,35 @@ export class Auditoria implements OnInit {
       .format(new Date(a, m - 1, d));
   }
 
-  cantidad(categoria: Categoria | 'todas'): number {
-    return categoria === 'todas' ? this.registros.length
-      : this.registros.filter(r => this.info(r.accion).categoria === categoria).length;
+  private get filtro(): FiltroAuditoria {
+    return {
+      categoria: this.categoria,
+      usuarioId: this.usuarioId,
+      periodoId: this.periodoId,
+      q: this.busqueda,
+      desde: this.desde || null,
+      hasta: this.hasta || null
+    };
   }
 
-  get hayFiltros(): boolean {
-    return this.categoria !== 'todas' || !!this.usuario || !!this.periodo || !!this.busqueda;
+  private agrupar(): void {
+    const dias: Dia[] = [];
+    for (const r of this.registros) {
+      const fecha = r.fechaHora.slice(0, 10);
+      const ultimo = dias[dias.length - 1];
+      if (ultimo?.fecha === fecha) {
+        ultimo.registros.push(r);
+      } else {
+        dias.push({ fecha, registros: [r] });
+      }
+    }
+    this.dias = dias;
   }
 
-  limpiar(): void {
-    this.categoria = 'todas';
-    this.usuario = '';
-    this.periodo = '';
-    this.busqueda = '';
-    this.visibles = POR_PAGINA;
-  }
-
-  verMas(): void {
-    this.visibles += POR_PAGINA;
-  }
-
-  /** Descarga lo filtrado como CSV (se abre en Excel con tildes correctas). */
-  exportar(): void {
-    const celda = (v: string | null) => `"${(v ?? '').replace(/"/g, '""')}"`;
-    const filas = [
-      ['Fecha y hora', 'Usuario', 'Email', 'Acción', 'Periodo', 'Trabajador', 'Documento', 'Descripción'],
-      ...this.filtrados.map(r => [
-        r.fechaHora.replace('T', ' ').slice(0, 19), r.usuarioNombreCompleto, r.usuarioEmail,
-        this.info(r.accion).texto, r.periodoNombre, r.trabajadorNombreCompleto, r.trabajadorDocumento, r.descripcion
-      ])
-    ];
-    const csv = '\uFEFF' + filas.map(f => f.map(celda).join(';')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = `auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
-    enlace.click();
-    URL.revokeObjectURL(url);
-  }
-
-  private normalizar(texto: string): string {
-    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  private mensajeError(e: HttpErrorResponse): string {
+    if (e.status === 0) {
+      return 'No hay conexión con el servidor';
+    }
+    return e.error?.message || 'No se pudo cargar la auditoría';
   }
 }

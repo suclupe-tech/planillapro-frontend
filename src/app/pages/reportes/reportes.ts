@@ -79,8 +79,8 @@ export class Reportes implements OnInit {
   }
 
   private cargarHistorial(): void {
-    this.auditoriaService.listarEmpresaActual().subscribe({
-      next: (registros) => this.historial = registros.filter(r => r.accion in DESCARGAS).slice(0, 8),
+    this.auditoriaService.pagina({ categoria: 'descarga' }, 0, 8).subscribe({
+      next: (pagina) => this.historial = pagina.contenido,
       error: () => this.historial = []
     });
   }

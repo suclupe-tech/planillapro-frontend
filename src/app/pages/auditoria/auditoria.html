@@ -4,15 +4,15 @@
       <h2>Auditoría</h2>
       <p>Quién hizo qué y cuándo en las planillas y accesos de tu empresa</p>
     </div>
-    <button class="secondary-button" (click)="exportar()" [disabled]="cargando || filtrados.length === 0">
-      <i class="bi bi-download"></i> Exportar CSV
+    <button class="secondary-button" (click)="exportar()" [disabled]="cargando || exportando || total === 0 || rangoInvalido">
+      <i class="bi bi-download"></i> {{ exportando ? 'Exportando…' : 'Exportar CSV' }}
     </button>
   </div>
 
   <div class="filter-buttons categorias" role="group" aria-label="Tipo de acción">
     <button type="button" *ngFor="let c of categorias" [class.active]="categoria === c.valor"
-            (click)="categoria = c.valor; visibles = 40">
-      {{ c.texto }} <span class="cuenta">{{ cantidad(c.valor) }}</span>
+            (click)="elegirCategoria(c.valor)">
+      {{ c.texto }} <span class="cuenta" *ngIf="cantidad(c.valor) !== null">{{ cantidad(c.valor) }}</span>
     </button>
   </div>
 
@@ -20,33 +20,37 @@
     <div class="search-box">
       <i class="bi bi-search"></i>
       <input type="search" placeholder="Buscar trabajador, DNI, concepto o usuario" [(ngModel)]="busqueda"
-             (input)="visibles = 40" aria-label="Buscar en la auditoría">
+             (input)="alEscribir()" aria-label="Buscar en la auditoría">
     </div>
-    <select [(ngModel)]="usuario" (change)="visibles = 40" aria-label="Usuario">
-      <option value="">Todos los usuarios</option>
-      <option *ngFor="let u of usuarios" [value]="u">{{ u }}</option>
+    <select [(ngModel)]="usuarioId" (ngModelChange)="buscar()" aria-label="Usuario">
+      <option [ngValue]="null">Todos los usuarios</option>
+      <option *ngFor="let u of opciones?.usuarios" [ngValue]="u.id">{{ u.nombre }}</option>
     </select>
-    <select [(ngModel)]="periodo" (change)="visibles = 40" aria-label="Periodo">
-      <option value="">Todos los periodos</option>
-      <option *ngFor="let p of periodos" [value]="p">{{ p }}</option>
+    <select [(ngModel)]="periodoId" (ngModelChange)="buscar()" aria-label="Periodo">
+      <option [ngValue]="null">Todos los periodos</option>
+      <option *ngFor="let p of opciones?.periodos" [ngValue]="p.id">{{ p.nombre }}</option>
     </select>
+    <div class="rango">
+      <label>Desde <input type="date" [(ngModel)]="desde" (change)="rangoInvalido || buscar()" [max]="hasta || null"></label>
+      <label>Hasta <input type="date" [(ngModel)]="hasta" (change)="rangoInvalido || buscar()" [min]="desde || null"></label>
+    </div>
     <button type="button" class="link-button" *ngIf="hayFiltros" (click)="limpiar()">Limpiar</button>
   </section>
 
   <section class="card">
+    <div class="state-message error" *ngIf="rangoInvalido">La fecha "desde" no puede ser posterior a "hasta".</div>
     <div class="state-message" *ngIf="cargando"><span class="spinner"></span> Cargando auditoría...</div>
     <div class="state-message error" *ngIf="error">
-      {{ error }} <button class="link-button" (click)="cargar()">Reintentar</button>
+      {{ error }} <button class="link-button" (click)="buscar()">Reintentar</button>
     </div>
 
     <ng-container *ngIf="!cargando && !error">
       <p class="resumen">
-        {{ filtrados.length }} {{ filtrados.length === 1 ? 'registro' : 'registros' }}
-        <span *ngIf="hayFiltros">de {{ registros.length }}</span>
+        Mostrando {{ registros.length }} de {{ total }} {{ total === 1 ? 'registro' : 'registros' }}
       </p>
 
-      <div class="state-message" *ngIf="filtrados.length === 0">
-        {{ registros.length === 0 ? 'Aún no hay acciones registradas.' : 'Ningún registro coincide con los filtros.' }}
+      <div class="state-message" *ngIf="total === 0">
+        {{ hayFiltros ? 'Ningún registro coincide con los filtros.' : 'Aún no hay acciones registradas.' }}
       </div>
 
       <div class="dia" *ngFor="let d of dias">
@@ -70,8 +74,10 @@
         </ol>
       </div>
 
-      <div class="mas" *ngIf="filtrados.length > visibles">
-        <button class="secondary-button" (click)="verMas()">Ver más ({{ filtrados.length - visibles }} restantes)</button>
+      <div class="mas" *ngIf="hayMas">
+        <button class="secondary-button" (click)="verMas()" [disabled]="cargandoMas">
+          {{ cargandoMas ? 'Cargando…' : 'Ver más (' + (total - registros.length) + ' restantes)' }}
+        </button>
       </div>
     </ng-container>
   </section>
