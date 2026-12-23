@@ -19,7 +19,7 @@ export interface RegistroAuditoria {
   fechaHora: string;
 }
 
-export type CategoriaAuditoria = 'calculo' | 'manual' | 'descarga' | 'accesos';
+export type CategoriaAuditoria = 'calculo' | 'manual' | 'descarga' | 'trabajadores' | 'accesos';
 
 export interface FiltroAuditoria {
   categoria?: CategoriaAuditoria | null;
