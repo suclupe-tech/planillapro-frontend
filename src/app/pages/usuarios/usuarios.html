@@ -1,13 +1,177 @@
-<div class="simple-page">
+<div class="usuarios-page">
+  <div class="toast" *ngIf="aviso" [class.toast-error]="aviso.tipo === 'error'" role="status">
+    <i class="bi" [class.bi-check-circle-fill]="aviso.tipo === 'ok'" [class.bi-exclamation-triangle-fill]="aviso.tipo === 'error'"></i>
+    {{ aviso.texto }}
+  </div>
+
   <div class="page-header">
-    <h2>Usuarios</h2>
-    <p>Gestión de usuarios y roles del sistema</p>
+    <div>
+      <h2>Usuarios y accesos</h2>
+      <p>Quién entra a PlanillaPro en tu empresa y qué puede hacer</p>
+    </div>
+    <button class="primary-button" (click)="abrirNuevo()" [disabled]="cargando || roles.length === 0">
+      <i class="bi bi-person-plus"></i> Nuevo usuario
+    </button>
+  </div>
+
+  <div class="roles">
+    <div class="rol" *ngFor="let r of infoRoles">
+      <div class="rol-cabecera">
+        <i class="bi" [ngClass]="r.icono"></i>
+        <strong>{{ r.titulo }}</strong>
+        <span class="cuenta">{{ cantidadPorRol(r.nombre) }}</span>
+      </div>
+      <p>{{ r.puede }}</p>
+    </div>
   </div>
 
   <section class="card">
-    <div class="empty-state">
-      <h3>Módulo de usuarios</h3>
-      <p>Desde aquí se gestionarán los usuarios, roles y permisos.</p>
+    <div class="state-message" *ngIf="cargando"><span class="spinner"></span> Cargando usuarios...</div>
+    <div class="state-message error" *ngIf="errorCarga">
+      {{ errorCarga }}
+      <button class="link-button" (click)="cargar()">Reintentar</button>
+    </div>
+
+    <div class="table-wrap" *ngIf="!cargando && !errorCarga">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Alta</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of usuarios" [class.inactivo]="u.estado === 'INACTIVO'">
+            <td data-label="Usuario">
+              <strong>{{ u.nombres }} {{ u.apellidos }}</strong>
+              <span class="yo" *ngIf="esYo(u)">Tú</span>
+              <small class="sub">{{ u.email }}</small>
+            </td>
+            <td data-label="Rol"><span class="rol-tag" [attr.data-rol]="u.rolNombre">{{ tituloRol(u.rolNombre) }}</span></td>
+            <td data-label="Estado">
+              <span class="estado" [class.activo]="u.estado === 'ACTIVO'">{{ u.estado === 'ACTIVO' ? 'Activo' : 'Inactivo' }}</span>
+            </td>
+            <td data-label="Alta">{{ u.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td class="acciones">
+              <button type="button" (click)="abrirEdicion(u)" title="Editar nombre y rol"><i class="bi bi-pencil"></i> Editar</button>
+              <button type="button" (click)="abrirClave(u)" title="Asignar una contraseña nueva"><i class="bi bi-key"></i> Contraseña</button>
+              <button type="button" *ngIf="!esYo(u)" (click)="confirmando = u"
+                      [class.peligro]="u.estado === 'ACTIVO'">
+                <i class="bi" [class.bi-person-dash]="u.estado === 'ACTIVO'" [class.bi-person-check]="u.estado === 'INACTIVO'"></i>
+                {{ u.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
+</div>
+
+<!-- Alta / edición -->
+<div class="modal-backdrop dialogo" *ngIf="mostrarFormulario" (click)="cerrarFormulario()">
+  <div class="modal modal-usuario" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="titulo-usuario">
+    <div class="modal-header">
+      <div>
+        <h3 id="titulo-usuario">{{ editando ? 'Editar usuario' : 'Nuevo usuario' }}</h3>
+        <p>{{ editando ? editando.email : 'Podrá ingresar con su email y la contraseña inicial que le asignes.' }}</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cerrarFormulario()" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <form class="modal-body" (ngSubmit)="guardar()" (input)="errorFormulario = ''">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="u-nombres">Nombres</label>
+          <input id="u-nombres" name="nombres" maxlength="100" [(ngModel)]="form.nombres">
+        </div>
+        <div class="form-group">
+          <label for="u-apellidos">Apellidos</label>
+          <input id="u-apellidos" name="apellidos" maxlength="100" [(ngModel)]="form.apellidos">
+        </div>
+        <ng-container *ngIf="!editando">
+          <div class="form-group">
+            <label for="u-email">Email (será su usuario)</label>
+            <input id="u-email" name="email" type="email" maxlength="120" autocomplete="off" [(ngModel)]="form.email">
+          </div>
+          <div class="form-group">
+            <label for="u-password">Contraseña inicial</label>
+            <input id="u-password" name="password" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="form.password">
+            <small class="hint">Mínimo 10 caracteres.</small>
+          </div>
+        </ng-container>
+      </div>
+
+      <fieldset class="elegir-rol">
+        <legend>Rol</legend>
+        <small class="hint" *ngIf="editando && esYo(editando)">No puedes cambiar tu propio rol.</small>
+        <label class="opcion-rol" *ngFor="let r of roles" [class.activa]="form.rolId === r.id"
+               [class.deshabilitada]="editando && esYo(editando)">
+          <input type="radio" name="rol" [value]="r.id" [(ngModel)]="form.rolId"
+                 [disabled]="!!editando && esYo(editando)">
+          <span>
+            <strong>{{ tituloRol(r.nombre) }}</strong>
+            <small>{{ infoRol(r.nombre) }}</small>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="modal-error" *ngIf="errorFormulario" role="alert">{{ errorFormulario }}</div>
+
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="cerrarFormulario()" [disabled]="guardando">Cancelar</button>
+        <button type="submit" class="primary-button" [disabled]="guardando">
+          {{ guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Crear usuario') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Contraseña nueva -->
+<div class="modal-backdrop dialogo" *ngIf="cambiandoClave" (click)="cambiandoClave = null">
+  <div class="modal modal-chico" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="titulo-clave">
+    <div class="modal-header">
+      <div>
+        <h3 id="titulo-clave">Contraseña nueva</h3>
+        <p>{{ cambiandoClave.nombres }} {{ cambiandoClave.apellidos }} · {{ cambiandoClave.email }}</p>
+      </div>
+      <button type="button" class="btn-close" (click)="cambiandoClave = null" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <form class="modal-body" (ngSubmit)="guardarClave()" (input)="errorClave = ''">
+      <div class="form-group">
+        <label for="u-clave">Contraseña nueva</label>
+        <input id="u-clave" name="clave" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="nuevaClave">
+        <small class="hint">Mínimo 10 caracteres. Entrégasela por un canal seguro; la actual deja de funcionar.</small>
+      </div>
+      <div class="modal-error" *ngIf="errorClave" role="alert">{{ errorClave }}</div>
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="cambiandoClave = null" [disabled]="procesando">Cancelar</button>
+        <button type="submit" class="primary-button" [disabled]="procesando">{{ procesando ? 'Guardando…' : 'Cambiar contraseña' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Activar / desactivar -->
+<div class="modal-backdrop dialogo" *ngIf="confirmando" (click)="confirmando = null">
+  <div class="modal modal-chico" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="titulo-estado">
+    <div class="modal-header">
+      <h3 id="titulo-estado">{{ confirmando.estado === 'ACTIVO' ? 'Desactivar' : 'Activar' }} a {{ confirmando.nombres }} {{ confirmando.apellidos }}</h3>
+    </div>
+    <div class="modal-body">
+      <p *ngIf="confirmando.estado === 'ACTIVO'">Ya no podrá ingresar y su sesión abierta se cerrará. Lo que registró se conserva.</p>
+      <p *ngIf="confirmando.estado === 'INACTIVO'">Podrá volver a ingresar con su contraseña actual.</p>
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="confirmando = null" [disabled]="procesando">Cancelar</button>
+        <button type="button" [class.btn-danger]="confirmando.estado === 'ACTIVO'" [class.primary-button]="confirmando.estado === 'INACTIVO'"
+                (click)="confirmarEstado()" [disabled]="procesando">
+          {{ procesando ? 'Guardando…' : (confirmando.estado === 'ACTIVO' ? 'Desactivar' : 'Activar') }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

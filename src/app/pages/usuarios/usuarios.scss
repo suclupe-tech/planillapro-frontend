@@ -1,5 +1,12 @@
+.usuarios-page {
+  width: 100%;
+}
 
 .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 24px;
 }
 
@@ -7,7 +14,264 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 40px;
+  padding: 24px;
   box-shadow: 0 1px 3px var(--shadow-color);
 }
 
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.rol {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px var(--shadow-color);
+
+  p {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+
+.rol-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+
+  .bi {
+    color: var(--primary);
+    font-size: 18px;
+  }
+
+  .cuenta {
+    margin-left: auto;
+    min-width: 26px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: 15px;
+  vertical-align: middle;
+}
+
+.sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.yo {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+tr.inactivo td:not(.acciones) {
+  opacity: 0.55;
+}
+
+.rol-tag {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.estado {
+  display: inline-flex;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.estado.activo {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.acciones {
+  text-align: right;
+  white-space: nowrap;
+
+  button {
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--primary);
+  }
+
+  button.peligro:hover {
+    color: var(--danger);
+  }
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.dialogo .modal-usuario {
+  width: 620px;
+}
+
+.dialogo .modal-chico {
+  width: 460px;
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+    color: var(--text);
+  }
+}
+
+.elegir-rol {
+  margin: 20px 0 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 8px;
+
+  legend {
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: var(--text);
+  }
+}
+
+.opcion-rol {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+
+  input {
+    margin-top: 3px;
+  }
+
+  strong {
+    display: block;
+    color: var(--text);
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  &.activa {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  &.deshabilitada {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.dialogo .modal-body .modal-error {
+  margin: 16px 0 0;
+}
+
+@media (max-width: 900px) {
+  .roles {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table tr {
+    border-top: 1px solid var(--border);
+    padding: 10px 0;
+  }
+
+  .data-table tbody tr:first-child {
+    border-top: none;
+  }
+
+  .data-table td {
+    border: none;
+    padding: 6px 4px;
+  }
+
+  .data-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .acciones {
+    text-align: left;
+    white-space: normal;
+
+    button:first-child {
+      padding-left: 0;
+    }
+  }
+}

@@ -19,63 +19,11 @@
     </button>
   </div>
 
-  <!-- El operador del SaaS (SUPER_ADMIN) administra empresas clientes, no una planilla propia -->
-  <nav class="sidebar-menu" *ngIf="esOperador">
-    <a routerLink="/plataforma" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-buildings"></i></span>
-      <span>Empresas clientes</span>
-    </a>
-  </nav>
-
-  <nav class="sidebar-menu" *ngIf="!esOperador">
-    <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-grid"></i></span>
-      <span>Dashboard</span>
-    </a>
-
-    <a routerLink="/trabajadores" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-people"></i></span>
-      <span>Trabajadores</span>
-    </a>
-
-    <a routerLink="/asistencia" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-calendar-check"></i></span>
-      <span>Asistencia</span>
-    </a>
-
-    <a routerLink="/planillas" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-file-earmark-text"></i></span>
-      <span>Planillas</span>
-    </a>
-
-    <a routerLink="/conceptos" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-list-check"></i></span>
-      <span>Conceptos</span>
-    </a>
-
-    <a routerLink="/reportes" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-bar-chart"></i></span>
-      <span>Reportes</span>
-    </a>
-
-    <a routerLink="/auditoria" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-clock-history"></i></span>
-      <span>Auditoría</span>
-    </a>
-
-    <a routerLink="/usuarios" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-person-gear"></i></span>
-      <span>Usuarios</span>
-    </a>
-
-    <a routerLink="/empresas" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-building"></i></span>
-      <span>Mi empresa</span>
-    </a>
-
-    <a routerLink="/configuracion" routerLinkActive="active" class="menu-item">
-      <span class="menu-icon"><i class="bi bi-gear"></i></span>
-      <span>Configuración</span>
+  <!-- Cada rol ve solo las pantallas que el backend le permite usar (core/permisos.ts) -->
+  <nav class="sidebar-menu">
+    <a *ngFor="let opcion of menu" [routerLink]="opcion.ruta" routerLinkActive="active" class="menu-item">
+      <span class="menu-icon"><i class="bi" [ngClass]="opcion.icono"></i></span>
+      <span>{{ opcion.texto }}</span>
     </a>
   </nav>
 </aside>
