@@ -1,82 +1,90 @@
 <div class="reportes-page">
   <div class="page-header">
     <h2>Reportes</h2>
-    <p>Generación y descarga de reportes de planillas</p>
+    <p>Descarga los reportes y boletas de una planilla ya calculada</p>
   </div>
 
-  <section class="card filters-card">
-    <h3>Filtros de Reporte</h3>
+  <div class="alert-error" *ngIf="error" role="alert">{{ error }}</div>
 
-    <div class="filters-row">
-      <div class="form-group">
-        <label>Periodo</label>
-        <select>
-          <option>Planilla Julio 2026</option>
-          <option>Planilla Junio 2026</option>
-          <option>Planilla Mayo 2026</option>
-        </select>
-      </div>
+  <p class="estado" *ngIf="cargando">Cargando periodos…</p>
 
-      <div class="form-group">
-        <label>Trabajador</label>
-        <select>
-          <option>Todos</option>
-          <option>Juan Carlos Perez Lopez</option>
-          <option>María Elena Rodríguez Pérez</option>
-        </select>
-      </div>
-    </div>
+  <section class="card empty" *ngIf="!cargando && periodos.length === 0 && !error">
+    <h3>Aún no hay planillas</h3>
+    <p>Crea y calcula un periodo en <a routerLink="/planillas">Planillas</a> para descargar sus reportes.</p>
   </section>
 
-  <div class="reports-grid">
-    <div class="report-card">
-      <div class="report-icon pdf">▤</div>
-      <h3>Reporte General PDF</h3>
-      <p>Descarga el reporte completo de la planilla en formato PDF</p>
-      <button>⬇ Descargar PDF</button>
-    </div>
+  <ng-container *ngIf="!cargando && periodos.length > 0">
+    <section class="card filters-card">
+      <h3>Filtros de reporte</h3>
 
-    <div class="report-card">
-      <div class="report-icon excel">▦</div>
-      <h3>Reporte General Excel</h3>
-      <p>Descarga el reporte completo de la planilla en formato Excel</p>
-      <button>⬇ Descargar Excel</button>
-    </div>
+      <div class="filters-row">
+        <div class="form-group">
+          <label for="rep-periodo">Periodo</label>
+          <select id="rep-periodo" [(ngModel)]="periodoId" (ngModelChange)="cambiarPeriodo()">
+            <option *ngFor="let p of periodos" [ngValue]="p.id">
+              {{ p.nombre }}{{ p.estado === 'CERRADO' ? ' (cerrado)' : '' }}
+            </option>
+          </select>
+        </div>
 
-    <div class="report-card">
-      <div class="report-icon boleta">▧</div>
-      <h3>Boleta Individual PDF</h3>
-      <p>Descarga la boleta de pago individual de un trabajador</p>
-      <button>⬇ Descargar Boleta</button>
+        <div class="form-group">
+          <label for="rep-trabajador">Trabajador (para la boleta)</label>
+          <select id="rep-trabajador" [(ngModel)]="trabajadorId"
+                  [disabled]="cargandoTrabajadores || trabajadores.length === 0">
+            <option [ngValue]="null">
+              {{ cargandoTrabajadores ? 'Cargando…' : trabajadores.length === 0 ? 'Planilla sin calcular' : 'Elige un trabajador' }}
+            </option>
+            <option *ngFor="let t of trabajadores" [ngValue]="t.trabajadorId">
+              {{ t.trabajadorApellidos }}, {{ t.trabajadorNombres }}
+            </option>
+          </select>
+        </div>
+      </div>
+      <p class="aviso-calculo" *ngIf="!cargandoTrabajadores && trabajadores.length === 0">
+        Este periodo aún no tiene planilla calculada. Calcúlala en <a routerLink="/planillas">Planillas</a> antes de descargar.
+      </p>
+    </section>
+
+    <div class="reports-grid">
+      <div class="report-card">
+        <div class="report-icon pdf"><i class="bi bi-file-earmark-pdf"></i></div>
+        <h3>Reporte general PDF</h3>
+        <p>Planilla completa del periodo con ingresos, descuentos y aportes</p>
+        <button type="button" (click)="descargarPdf()" [disabled]="descargando !== null || trabajadores.length === 0">
+          <i class="bi bi-download"></i> {{ descargando === 'pdf' ? 'Descargando…' : 'Descargar PDF' }}
+        </button>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon excel"><i class="bi bi-file-earmark-excel"></i></div>
+        <h3>Reporte general Excel</h3>
+        <p>La misma planilla en Excel, para revisarla o cruzarla con contabilidad</p>
+        <button type="button" (click)="descargarExcel()" [disabled]="descargando !== null || trabajadores.length === 0">
+          <i class="bi bi-download"></i> {{ descargando === 'excel' ? 'Descargando…' : 'Descargar Excel' }}
+        </button>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon boleta"><i class="bi bi-receipt"></i></div>
+        <h3>Boleta individual PDF</h3>
+        <p>{{ trabajador ? 'Boleta de ' + trabajador.trabajadorNombres + ' ' + trabajador.trabajadorApellidos : 'Elige un trabajador en los filtros' }}</p>
+        <button type="button" (click)="descargarBoleta()" [disabled]="descargando !== null || !trabajador">
+          <i class="bi bi-download"></i> {{ descargando === 'boleta' ? 'Descargando…' : 'Descargar boleta' }}
+        </button>
+      </div>
     </div>
-  </div>
+  </ng-container>
 
   <section class="card">
-    <h3>Historial de Descargas</h3>
-
+    <h3>Últimas descargas</h3>
+    <p class="vacio" *ngIf="historial.length === 0">Todavía no se ha descargado ningún reporte.</p>
     <div class="history-list">
-      <div class="history-item">
+      <div class="history-item" *ngFor="let r of historial">
         <div>
-          <strong>Reporte General PDF</strong>
-          <p>Planilla Julio 2026 - 06/06/2026 22:33</p>
+          <strong>{{ nombreDescarga(r.accion) }}</strong>
+          <p>{{ detalleDescarga(r) }} · {{ r.fechaHora | date:'dd/MM/yyyy HH:mm' }}</p>
         </div>
-        <span class="role-badge">Admin</span>
-      </div>
-
-      <div class="history-item">
-        <div>
-          <strong>Reporte Excel</strong>
-          <p>Planilla Julio 2026 - 06/06/2026 23:06</p>
-        </div>
-        <span class="role-badge">Admin</span>
-      </div>
-
-      <div class="history-item">
-        <div>
-          <strong>Boleta Individual</strong>
-          <p>Juan Carlos Perez Lopez - 06/06/2026 21:35</p>
-        </div>
-        <span class="role-badge">RRHH</span>
+        <span class="role-badge">{{ r.usuarioNombreCompleto }}</span>
       </div>
     </div>
   </section>
