@@ -3,77 +3,210 @@
 }
 
 .page-header {
-  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 24px;
-  margin-bottom: 24px;
+  padding: 20px 24px;
   box-shadow: 0 1px 3px var(--shadow-color);
 }
 
-.card h3 {
-  margin: 0 0 20px;
-  font-size: 20px;
-  color: var(--text);
+.categorias {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  .cuenta {
+    margin-left: 6px;
+    opacity: 0.7;
+    font-weight: 600;
+  }
 }
 
-.filters-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+.filtros {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+
+  .search-box {
+    flex: 1;
+    min-width: 0;
+  }
+
+  select {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    max-width: 220px;
+  }
 }
 
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: var(--text);
+.resumen {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
-.form-group select {
-  width: 100%;
-  height: 42px;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  padding: 0 12px;
-  outline: none;
-  font-size: 15px;
-  background: var(--surface);
+.dia + .dia {
+  margin-top: 8px;
 }
 
-.data-table td {
-  padding: 16px;
-  border-top: 1px solid var(--border);
-  color: var(--text);
-  font-size: 15px;
-  vertical-align: top;
-}
-
-.action-badge {
-  display: inline-flex;
-  padding: 6px 14px;
-  border-radius: 999px;
+.dia-titulo {
+  margin: 16px 0 8px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--on-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
 }
 
-.action-badge.download {
-  background: var(--primary);
+.dia-titulo::first-letter {
+  text-transform: uppercase;
 }
 
-.action-badge.close {
-  background: var(--brand);
+.linea {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  li:first-child {
+    border-top: none;
+  }
 }
 
-.action-badge.generate {
-  background: var(--success);
+.icono {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 16px;
 }
 
-.action-badge.delete {
-  background: var(--danger);
+li[data-categoria='manual'] .icono {
+  background: var(--warning-bg, #fff4e5);
+  color: var(--warning, #b45309);
+}
+
+li[data-categoria='descarga'] .icono {
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+li[data-categoria='accesos'] .icono {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.contenido {
+  flex: 1;
+  min-width: 0;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+
+  time {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.descripcion {
+  margin: 4px 0 6px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+
+  .bi {
+    margin-right: 4px;
+  }
+}
+
+.mas {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--primary);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 760px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .categorias {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+
+    button {
+      flex: none;
+    }
+  }
+
+  .filtros {
+    flex-direction: column;
+    align-items: stretch;
+
+    .search-box {
+      flex: none;
+    }
+
+    select {
+      max-width: none;
+    }
+  }
+
+  .card {
+    padding: 16px;
+  }
 }
