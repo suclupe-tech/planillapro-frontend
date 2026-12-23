@@ -33,6 +33,8 @@ export interface Trabajador {
   categoriaOcupacional: CategoriaOcupacional | null;
   /** D.S. 012-92-TR, art. 5: no cobra recargo por trabajar su descanso semanal. */
   excepcionDescanso: string | null;
+  /** No comprendido en la jornada máxima: sin horas extra. */
+  exclusionJornada: string | null;
   ocupacionCodigo: string | null;
   ocupacionNombre: string | null;
   situacionEducativa: string | null;

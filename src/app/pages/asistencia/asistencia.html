@@ -97,7 +97,11 @@
               {{ r.horaEntrada && !r.horaSalida && (r.estado === 'ASISTIO' || r.estado === 'TARDANZA') ? 'Falta' : hora(r.horaSalida) }}
             </td>
             <td class="num">{{ r.horasTrabajadas | number:'1.2-2' }}</td>
-            <td class="num" [class.extra]="r.horasExtra > 0">{{ r.horasExtra | number:'1.2-2' }}</td>
+            <td class="num" [class.extra]="r.horasExtra > 0 && !r.fueraJornadaMaxima">
+              {{ r.horasExtra | number:'1.2-2' }}
+              <small class="compensado no-aplica" *ngIf="r.fueraJornadaMaxima && r.horasExtra > 0"
+                     title="Fuera de la jornada máxima (D.S. 007-2002-TR, art. 5): no se pagan como horas extra">no se pagan</small>
+            </td>
             <td class="num" [class.descanso]="r.horasDescanso > 0 && !r.fechaDescansoSustitutorio && !r.descansoExceptuado">
               {{ r.horasDescanso | number:'1.2-2' }}
               <small class="compensado" *ngIf="r.fechaDescansoSustitutorio"

@@ -22,6 +22,8 @@ export interface Asistencia {
   fechaDescansoSustitutorio: string | null;
   /** Trabajador exceptuado (art. 5): esas horas en su descanso semanal no llevan recargo. */
   descansoExceptuado?: boolean;
+  /** Fuera de la jornada máxima: sus horas extra no se pagan. */
+  fueraJornadaMaxima?: boolean;
 }
 
 export interface AsistenciaRequest {
