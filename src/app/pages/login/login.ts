@@ -109,15 +109,15 @@ export class Login implements OnInit, OnDestroy {
       next: (response) => {
         this.authService.guardarSesion(response);
         this.loading = false;
-        this.router.navigate([inicioDelRol(response.rolNombre)]);
+        this.router.navigate([response.debeCambiarPassword ? '/cambiar-password' : inicioDelRol(response.rolNombre)]);
       },
       error: (error) => {
-        console.log('ERROR LOGIN:', error);
-
         this.loading = false;
 
         if (error.status === 0) {
           this.errorMessage = 'Error de conexión o CORS entre Angular y el backend';
+        } else if (error.status === 429) {
+          this.errorMessage = error.error?.message || 'Demasiados intentos fallidos. Espera unos minutos';
         } else if (error.status === 401 || error.status === 403) {
           this.errorMessage = 'Credenciales incorrectas';
         } else {
