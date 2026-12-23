@@ -1,0 +1,33 @@
+# Compila la app en cada PR y en cada cambio a main (revisa tipos y plantillas).
+name: Compilar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compilar como en Render
+        env:
+          API_URL: https://planillapro-api.onrender.com/api
+        run: npm run build:render
