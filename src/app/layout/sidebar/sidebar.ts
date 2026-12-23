@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EmpresaService } from '../../core/services/empresa';
+import { MENU, OpcionMenu, rolActual } from '../../core/permisos';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,7 +13,7 @@ export class Sidebar implements OnInit, OnDestroy {
   @Input() abierto = false;
   @Output() cerrar = new EventEmitter<void>();
 
-  readonly esOperador = localStorage.getItem('rolNombre') === 'SUPER_ADMIN';
+  readonly menu: OpcionMenu[] = MENU.filter(o => o.roles.includes(rolActual()));
   companyLogoUrl = '';
   private nombreEmpresa = '';
   private suscripcion?: Subscription;

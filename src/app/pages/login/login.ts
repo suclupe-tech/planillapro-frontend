@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { inicioDelRol } from '../../core/permisos';
 import { environment } from '../../../environments/environment';
 import { Auth } from '../../core/services/auth';
 import { ThemeService } from '../../core/services/theme';
@@ -108,7 +109,7 @@ export class Login implements OnInit, OnDestroy {
       next: (response) => {
         this.authService.guardarSesion(response);
         this.loading = false;
-        this.router.navigate([response.rolNombre === 'SUPER_ADMIN' ? '/plataforma' : '/dashboard']);
+        this.router.navigate([inicioDelRol(response.rolNombre)]);
       },
       error: (error) => {
         console.log('ERROR LOGIN:', error);

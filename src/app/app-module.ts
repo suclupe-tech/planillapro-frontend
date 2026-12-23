@@ -21,7 +21,6 @@ import { Reportes } from './pages/reportes/reportes';
 import { Auditoria } from './pages/auditoria/auditoria';
 import { Usuarios } from './pages/usuarios/usuarios';
 import { Empresas } from './pages/empresas/empresas';
-import { Configuracion } from './pages/configuracion/configuracion';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Plataforma } from './pages/plataforma/plataforma';
@@ -49,7 +48,6 @@ import { Conceptos } from './pages/conceptos/conceptos';
     Auditoria,
     Usuarios,
     Empresas,
-    Configuracion,
     Asistencia,
     Conceptos,
     Plataforma

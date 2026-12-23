@@ -11,8 +11,8 @@ import { Reportes } from './pages/reportes/reportes';
 import { Auditoria } from './pages/auditoria/auditoria';
 import { Usuarios } from './pages/usuarios/usuarios';
 import { Empresas } from './pages/empresas/empresas';
-import { Configuracion } from './pages/configuracion/configuracion';
 import { authGuard } from './core/guards/auth-guard';
+import { rolGuard } from './core/guards/rol-guard';
 import { Asistencia } from './pages/asistencia/asistencia';
 import { Conceptos } from './pages/conceptos/conceptos';
 import { Plataforma } from './pages/plataforma/plataforma';
@@ -29,48 +29,60 @@ const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        component: Dashboard
+        component: Dashboard,
+        canActivate: [rolGuard]
       },
       {
         path: 'trabajadores',
-        component: Trabajadores
+        component: Trabajadores,
+        canActivate: [rolGuard]
       },
 
       {
         path: 'asistencia',
-        component: Asistencia
+        component: Asistencia,
+        canActivate: [rolGuard]
       },
       {
         path: 'planillas',
-        component: Planillas
+        component: Planillas,
+        canActivate: [rolGuard]
       },
       {
         path: 'conceptos',
-        component: Conceptos
+        component: Conceptos,
+        canActivate: [rolGuard]
       },
       {
         path: 'reportes',
-        component: Reportes
+        component: Reportes,
+        canActivate: [rolGuard]
       },
       {
         path: 'auditoria',
-        component: Auditoria
+        component: Auditoria,
+        canActivate: [rolGuard]
       },
       {
         path: 'usuarios',
-        component: Usuarios
+        component: Usuarios,
+        canActivate: [rolGuard]
       },
       {
         path: 'empresas',
-        component: Empresas
+        component: Empresas,
+        canActivate: [rolGuard]
       },
       {
+        // Antes era una página vacía; los accesos se administran en Usuarios.
         path: 'configuracion',
-        component: Configuracion
+        redirectTo: 'usuarios',
+        pathMatch: 'full'
       },
       {
         path: 'plataforma',
-        component: Plataforma
+        component: Plataforma,
+        canActivate: [rolGuard]
       },
 
       {
