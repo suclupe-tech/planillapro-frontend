@@ -4,6 +4,13 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Boleta } from './planilla';
 
+export interface PlanillaCerrada {
+  periodoId: number;
+  nombre: string;
+  tipo: string;
+  fechaFin: string | null;
+}
+
 export interface Trabajador {
   id: number;
   nombres: string;
@@ -149,6 +156,13 @@ export class TrabajadorService {
 
   crearTrabajador(request: any): Observable<Trabajador> {
     return this.http.post<Trabajador>(this.apiUrl, request, {
+      headers: this.getHeaders()
+    });
+  }
+
+  /** Planillas cerradas en las que ya se le pagó (de la más reciente a la más antigua). */
+  planillasCerradas(id: number): Observable<PlanillaCerrada[]> {
+    return this.http.get<PlanillaCerrada[]>(`${this.apiUrl}/${id}/planillas-cerradas`, {
       headers: this.getHeaders()
     });
   }
