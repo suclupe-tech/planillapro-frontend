@@ -28,7 +28,9 @@ const ACCIONES: Record<string, InfoAccion> = {
   ACTIVAR_USUARIO: { texto: 'Reactivó un usuario', icono: 'bi-person-check', categoria: 'accesos' },
   RESTABLECER_PASSWORD: { texto: 'Cambió una contraseña', icono: 'bi-key', categoria: 'accesos' },
   CAMBIAR_MI_PASSWORD: { texto: 'Cambió su propia contraseña', icono: 'bi-key', categoria: 'accesos' },
-  CAMBIAR_DATOS_PAGO: { texto: 'Cambió datos de pago de un trabajador', icono: 'bi-cash-coin', categoria: 'trabajadores' }
+  CAMBIAR_DATOS_PAGO: { texto: 'Cambió datos de pago de un trabajador', icono: 'bi-cash-coin', categoria: 'trabajadores' },
+  DAR_DE_BAJA_TRABAJADOR: { texto: 'Dio de baja a un trabajador', icono: 'bi-person-x', categoria: 'trabajadores' },
+  REACTIVAR_TRABAJADOR: { texto: 'Reactivó a un trabajador', icono: 'bi-person-check', categoria: 'trabajadores' }
 };
 
 const CATEGORIAS: { valor: CategoriaAuditoria | null; texto: string }[] = [
@@ -36,7 +38,7 @@ const CATEGORIAS: { valor: CategoriaAuditoria | null; texto: string }[] = [
   { valor: 'calculo', texto: 'Cálculos y cierres' },
   { valor: 'manual', texto: 'Ajustes manuales' },
   { valor: 'descarga', texto: 'Descargas' },
-  { valor: 'trabajadores', texto: 'Datos de pago' },
+  { valor: 'trabajadores', texto: 'Trabajadores y pago' },
   { valor: 'accesos', texto: 'Usuarios y accesos' }
 ];
 
