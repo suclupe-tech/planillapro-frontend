@@ -19,7 +19,15 @@
     </button>
   </div>
 
-  <nav class="sidebar-menu">
+  <!-- El operador del SaaS (SUPER_ADMIN) administra empresas clientes, no una planilla propia -->
+  <nav class="sidebar-menu" *ngIf="esOperador">
+    <a routerLink="/plataforma" routerLinkActive="active" class="menu-item">
+      <span class="menu-icon"><i class="bi bi-buildings"></i></span>
+      <span>Empresas clientes</span>
+    </a>
+  </nav>
+
+  <nav class="sidebar-menu" *ngIf="!esOperador">
     <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
       <span class="menu-icon"><i class="bi bi-grid"></i></span>
       <span>Dashboard</span>

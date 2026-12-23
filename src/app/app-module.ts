@@ -24,6 +24,7 @@ import { Empresas } from './pages/empresas/empresas';
 import { Configuracion } from './pages/configuracion/configuracion';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { Plataforma } from './pages/plataforma/plataforma';
 import { Asistencia } from './pages/asistencia/asistencia';
 import { Conceptos } from './pages/conceptos/conceptos';
 
@@ -50,7 +51,8 @@ import { Conceptos } from './pages/conceptos/conceptos';
     Empresas,
     Configuracion,
     Asistencia,
-    Conceptos
+    Conceptos,
+    Plataforma
   ],
   imports: [
     BrowserModule,

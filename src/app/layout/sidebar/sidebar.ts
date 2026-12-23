@@ -12,6 +12,7 @@ export class Sidebar implements OnInit, OnDestroy {
   @Input() abierto = false;
   @Output() cerrar = new EventEmitter<void>();
 
+  readonly esOperador = localStorage.getItem('rolNombre') === 'SUPER_ADMIN';
   companyLogoUrl = '';
   private nombreEmpresa = '';
   private suscripcion?: Subscription;

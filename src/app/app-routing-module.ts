@@ -15,6 +15,7 @@ import { Configuracion } from './pages/configuracion/configuracion';
 import { authGuard } from './core/guards/auth-guard';
 import { Asistencia } from './pages/asistencia/asistencia';
 import { Conceptos } from './pages/conceptos/conceptos';
+import { Plataforma } from './pages/plataforma/plataforma';
 
 const routes: Routes = [
   {
@@ -66,6 +67,10 @@ const routes: Routes = [
       {
         path: 'configuracion',
         component: Configuracion
+      },
+      {
+        path: 'plataforma',
+        component: Plataforma
       },
 
       {
