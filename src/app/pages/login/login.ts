@@ -116,6 +116,8 @@ export class Login implements OnInit, OnDestroy {
 
         if (error.status === 0) {
           this.errorMessage = 'Error de conexión o CORS entre Angular y el backend';
+        } else if (error.status === 429) {
+          this.errorMessage = error.error?.message || 'Demasiados intentos fallidos. Espera unos minutos';
         } else if (error.status === 401 || error.status === 403) {
           this.errorMessage = 'Credenciales incorrectas';
         } else {
