@@ -13,6 +13,8 @@ import { Usuarios } from './pages/usuarios/usuarios';
 import { Empresas } from './pages/empresas/empresas';
 import { authGuard } from './core/guards/auth-guard';
 import { rolGuard } from './core/guards/rol-guard';
+import { passwordGuard } from './core/guards/password-guard';
+import { CambiarPassword } from './pages/cambiar-password/cambiar-password';
 import { Asistencia } from './pages/asistencia/asistencia';
 import { Conceptos } from './pages/conceptos/conceptos';
 import { Plataforma } from './pages/plataforma/plataforma';
@@ -23,9 +25,15 @@ const routes: Routes = [
     component: Login
   },
   {
+    // Fuera del layout: si el cambio es obligatorio no se carga nada más (el servidor lo rechazaría).
+    path: 'cambiar-password',
+    component: CambiarPassword,
+    canActivate: [authGuard]
+  },
+  {
     path: '',
     component: MainLayout,
-    canActivate: [authGuard],
+    canActivate: [authGuard, passwordGuard],
     children: [
       {
         path: 'dashboard',

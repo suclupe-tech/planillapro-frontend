@@ -100,7 +100,7 @@
           <div class="form-group">
             <label for="u-password">Contraseña inicial</label>
             <input id="u-password" name="password" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="form.password">
-            <small class="hint">Mínimo 10 caracteres.</small>
+            <small class="hint">Mínimo 10 caracteres, con letras y números. Deberá cambiarla al ingresar.</small>
           </div>
         </ng-container>
       </div>
@@ -145,7 +145,7 @@
       <div class="form-group">
         <label for="u-clave">Contraseña nueva</label>
         <input id="u-clave" name="clave" type="password" maxlength="72" autocomplete="new-password" [(ngModel)]="nuevaClave">
-        <small class="hint">Mínimo 10 caracteres. Entrégasela por un canal seguro; la actual deja de funcionar.</small>
+        <small class="hint">Mínimo 10 caracteres, con letras y números. Sus sesiones abiertas se cierran y deberá cambiarla al ingresar.</small>
       </div>
       <div class="modal-error" *ngIf="errorClave" role="alert">{{ errorClave }}</div>
       <div class="modal-footer">

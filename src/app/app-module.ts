@@ -22,6 +22,7 @@ import { Auditoria } from './pages/auditoria/auditoria';
 import { Usuarios } from './pages/usuarios/usuarios';
 import { Empresas } from './pages/empresas/empresas';
 import { HttpClientModule } from '@angular/common/http';
+import { CambiarPassword } from './pages/cambiar-password/cambiar-password';
 import { FormsModule } from '@angular/forms';
 import { Plataforma } from './pages/plataforma/plataforma';
 import { Asistencia } from './pages/asistencia/asistencia';
@@ -37,6 +38,7 @@ import { Conceptos } from './pages/conceptos/conceptos';
     HorarioEmpresaComponent,
     FeriadosEmpresaComponent,
     Login,
+    CambiarPassword,
     Dashboard,
     Trabajadores,
     CeseModal,
