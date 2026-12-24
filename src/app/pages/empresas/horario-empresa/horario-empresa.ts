@@ -24,6 +24,8 @@ export class HorarioEmpresaComponent implements OnInit {
   personalizado = false;
   error = '';
   exito = '';
+  /** Días libres a cambio que el nuevo horario dejó sin efecto (queda visible hasta cerrarlo). */
+  descansosQuitados: string[] = [];
 
   constructor(private horarioService: HorarioService) { }
 
@@ -114,11 +116,13 @@ export class HorarioEmpresaComponent implements OnInit {
     }
 
     this.guardando = true;
+    this.descansosQuitados = [];
     this.horarioService.guardar(this.normalizar()).subscribe({
       next: (h) => {
         this.aplicar(h.dias, true);
         this.guardando = false;
         this.exito = 'Horario guardado. Las asistencias nuevas o editadas usarán este horario.';
+        this.descansosQuitados = h.descansosQuitados ?? [];
         setTimeout(() => this.exito = '', 5000);
       },
       error: (e) => {
