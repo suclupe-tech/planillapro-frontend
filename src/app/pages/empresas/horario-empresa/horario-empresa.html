@@ -46,6 +46,19 @@
       <span *ngIf="superaMaximo">· supera el máximo de 48 horas; lo que pase de 48 debe pagarse como horas extra</span>
     </div>
 
+    <div class="quitados" *ngIf="descansosQuitados.length" role="status">
+      <div class="quitados-titulo">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong>{{ descansosQuitados.length === 1 ? 'Se quitó 1 día libre a cambio' : 'Se quitaron ' + descansosQuitados.length + ' días libres a cambio' }}</strong>
+        <button type="button" class="cerrar" (click)="descansosQuitados = []" aria-label="Cerrar aviso">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <p>Con el nuevo horario, esos días ya son de descanso, así que no compensan el día trabajado.
+        Si quieres compensarlo, asigna otro día libre en Asistencia.</p>
+      <ul><li *ngFor="let q of descansosQuitados">{{ q }}</li></ul>
+    </div>
+
     <div class="acciones">
       <span class="msg error" *ngIf="error"><i class="bi bi-exclamation-circle"></i> {{ error }}</span>
       <span class="msg ok" *ngIf="!error && exito"><i class="bi bi-check-circle-fill"></i> {{ exito }}</span>

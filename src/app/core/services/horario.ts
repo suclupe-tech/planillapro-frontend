@@ -15,6 +15,8 @@ export interface HorarioEmpresa {
   horasSemanales?: number;
   personalizado?: boolean;
   advertencia?: string | null;
+  /** Al guardar: días libres a cambio que ahora caen en descanso y se quitaron. */
+  descansosQuitados?: string[];
 }
 
 /** Horario semanal de la empresa: define desde cuándo se cuentan horas extra. */

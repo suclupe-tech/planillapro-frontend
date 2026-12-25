@@ -129,6 +129,21 @@
 
 .resumen.alerta .bi { color: var(--warning); }
 
+.quitados {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  font-size: 14px;
+}
+
+.quitados-titulo { display: flex; align-items: center; gap: 8px; }
+.quitados-titulo .bi-exclamation-triangle-fill { color: var(--warning); }
+.quitados .cerrar { margin-left: auto; background: none; border: none; cursor: pointer; color: inherit; padding: 2px 6px; }
+.quitados p { margin: 6px 0; color: var(--text-muted, inherit); }
+.quitados ul { margin: 0; padding-left: 20px; }
+
 .acciones {
   display: flex;
   align-items: center;
