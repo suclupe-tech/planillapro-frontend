@@ -21,7 +21,8 @@ import { Reportes } from './pages/reportes/reportes';
 import { Auditoria } from './pages/auditoria/auditoria';
 import { Usuarios } from './pages/usuarios/usuarios';
 import { Empresas } from './pages/empresas/empresas';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { SesionExpiradaInterceptor } from './core/interceptors/sesion-expirada';
 import { CambiarPassword } from './pages/cambiar-password/cambiar-password';
 import { FormsModule } from '@angular/forms';
 import { Plataforma } from './pages/plataforma/plataforma';
@@ -61,7 +62,8 @@ import { Conceptos } from './pages/conceptos/conceptos';
     FormsModule
   ],
   providers: [
-    provideBrowserGlobalErrorListeners()
+    provideBrowserGlobalErrorListeners(),
+    { provide: HTTP_INTERCEPTORS, useClass: SesionExpiradaInterceptor, multi: true }
   ],
   bootstrap: [App]
 })

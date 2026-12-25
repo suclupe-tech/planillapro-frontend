@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { inicioDelRol } from '../../core/permisos';
 import { environment } from '../../../environments/environment';
 import { Auth } from '../../core/services/auth';
@@ -31,6 +31,11 @@ export class Login implements OnInit, OnDestroy {
   mostrarPassword = false;
   readonly anio = new Date().getFullYear();
 
+  /** Se llegó aquí porque la sesión venció (lo indica el interceptor). */
+  sesionExpirada = false;
+  /** Pantalla en la que estaba, para volver después de entrar. */
+  private volverA: string | null = null;
+
   demo: AccesoDemo | null = null;
   estadoDemo: EstadoDemo = 'consultando';
   private avisoLento?: ReturnType<typeof setTimeout>;
@@ -44,6 +49,7 @@ export class Login implements OnInit, OnDestroy {
     private http: HttpClient,
     private authService: Auth,
     private router: Router,
+    private route: ActivatedRoute,
     public theme: ThemeService
   ) { }
 
@@ -54,6 +60,12 @@ export class Login implements OnInit, OnDestroy {
    * cuando los datos demo ya están cargados y el login funciona.
    */
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    this.sesionExpirada = params.get('sesion') === 'expirada';
+    const volver = params.get('volver');
+    // Solo rutas internas: "/algo", nunca "//otro-sitio" ni una URL completa.
+    this.volverA = volver && /^\/(?!\/)/.test(volver) && !volver.startsWith('/login') ? volver : null;
+
     this.avisoLento = setTimeout(() => {
       if (this.estadoDemo === 'consultando') this.estadoDemo = 'despertando';
     }, 3000);
@@ -94,6 +106,7 @@ export class Login implements OnInit, OnDestroy {
 
   ingresar(): void {
     this.errorMessage = '';
+    this.sesionExpirada = false;
 
     if (!this.email || !this.password) {
       this.errorMessage = 'Ingrese email y contraseña';
@@ -109,7 +122,14 @@ export class Login implements OnInit, OnDestroy {
       next: (response) => {
         this.authService.guardarSesion(response);
         this.loading = false;
-        this.router.navigate([response.debeCambiarPassword ? '/cambiar-password' : inicioDelRol(response.rolNombre)]);
+        if (response.debeCambiarPassword) {
+          this.router.navigate(['/cambiar-password']);
+        } else if (this.volverA) {
+          // Si el rol de quien entra no puede ver esa pantalla, el guard lo lleva a su inicio.
+          this.router.navigateByUrl(this.volverA);
+        } else {
+          this.router.navigate([inicioDelRol(response.rolNombre)]);
+        }
       },
       error: (error) => {
         this.loading = false;
