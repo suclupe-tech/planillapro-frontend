@@ -1,4 +1,5 @@
-# Compila la app en cada PR y en cada cambio a main (revisa tipos y plantillas).
+# Corre las pruebas y compila la app en cada PR y en cada cambio a main.
+# El job se llama "compilar": es el check obligatorio de main, así que las pruebas también lo son.
 name: Compilar
 
 on:
@@ -26,6 +27,9 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Pruebas
+        run: npm run test:ci
 
       - name: Compilar como en Render
         env:
