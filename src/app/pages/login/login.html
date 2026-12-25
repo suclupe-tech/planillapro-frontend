@@ -55,6 +55,11 @@
     </div>
 
     <form (ngSubmit)="ingresar()">
+      <div class="aviso-sesion" *ngIf="sesionExpirada && !errorMessage" role="status">
+        <i class="bi bi-clock-history"></i>
+        Tu sesión expiró. Vuelve a iniciar sesión para continuar donde estabas.
+      </div>
+
       <div class="form-group">
         <label for="email">Correo electrónico</label>
         <div class="input-wrap">
