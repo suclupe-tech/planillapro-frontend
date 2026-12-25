@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { inicioDelRol } from '../../core/permisos';
+import { rutaDeRegreso } from '../../core/utils/navegacion';
 import { environment } from '../../../environments/environment';
 import { Auth } from '../../core/services/auth';
 import { ThemeService } from '../../core/services/theme';
@@ -62,9 +63,7 @@ export class Login implements OnInit, OnDestroy {
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     this.sesionExpirada = params.get('sesion') === 'expirada';
-    const volver = params.get('volver');
-    // Solo rutas internas: "/algo", nunca "//otro-sitio" ni una URL completa.
-    this.volverA = volver && /^\/(?!\/)/.test(volver) && !volver.startsWith('/login') ? volver : null;
+    this.volverA = rutaDeRegreso(params.get('volver'));
 
     this.avisoLento = setTimeout(() => {
       if (this.estadoDemo === 'consultando') this.estadoDemo = 'despertando';
