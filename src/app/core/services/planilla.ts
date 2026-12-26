@@ -12,6 +12,21 @@ export interface PeriodoPlanilla {
   fechaInicio: string;
   fechaFin: string;
   estado: string;
+  /** Si cambió algo de sus fechas después de calcularla (asistencias, horario, feriados, vacaciones, datos de pago). */
+  desactualizadaDesde?: string | null;
+  cambiosPendientes?: number;
+  ultimoCambio?: string | null;
+}
+
+/** Texto del aviso, o null si la planilla está al día. */
+export function avisoDesactualizada(p: PeriodoPlanilla | null | undefined): string | null {
+  const n = p?.cambiosPendientes ?? 0;
+  if (!p || p.estado !== 'ABIERTO' || n <= 0) {
+    return null;
+  }
+  return `Hubo ${n === 1 ? '1 cambio' : n + ' cambios'} después de calcular esta planilla`
+    + (p.ultimoCambio ? ` (el último: ${p.ultimoCambio})` : '')
+    + '. Vuelve a calcularla para que pague con los datos actuales; mientras tanto no se puede cerrar.';
 }
 
 export interface PeriodoPlanillaRequest {

@@ -6,6 +6,7 @@ import {
   LineaBoleta,
   FormatoBoleta,
   PeriodoPlanilla,
+  avisoDesactualizada,
   PlanillaService,
   ResumenPeriodo,
   ResumenTrabajador,
@@ -242,6 +243,8 @@ export class Planillas implements OnInit {
 
   // ---------- Acciones sobre un periodo ----------
 
+  readonly avisoDesactualizada = avisoDesactualizada;
+
   generar(periodo: PeriodoPlanilla): void {
     this.procesandoId = periodo.id;
 
@@ -249,7 +252,10 @@ export class Planillas implements OnInit {
       next: (resumen) => {
         this.procesandoId = null;
         this.mostrarAviso('ok', `Planilla calculada: ${resumen.cantidadTrabajadores} trabajador(es)`);
-        this.periodoSeleccionado = periodo;
+        const alDia = { ...periodo, desactualizadaDesde: null, cambiosPendientes: 0, ultimoCambio: null };
+        this.periodos = this.periodos.map(p => p.id === periodo.id ? alDia : p);
+        this.cargarPeriodos(); // recalcular una mensual puede dejar desactualizadas la gratificación o la CTS
+        this.periodoSeleccionado = alDia;
         this.resumen = resumen;
       },
       error: (error) => {
@@ -260,6 +266,11 @@ export class Planillas implements OnInit {
   }
 
   cerrar(periodo: PeriodoPlanilla): void {
+    const desactualizada = avisoDesactualizada(periodo);
+    if (desactualizada) {
+      this.mostrarAviso('error', desactualizada);
+      return;
+    }
     const ok = confirm(
       `¿Cerrar "${periodo.nombre}"?\n\nUna vez cerrada ya no se podrá volver a calcular ni modificar.`
     );
