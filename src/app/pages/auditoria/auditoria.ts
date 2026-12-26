@@ -30,7 +30,15 @@ const ACCIONES: Record<string, InfoAccion> = {
   CAMBIAR_MI_PASSWORD: { texto: 'Cambió su propia contraseña', icono: 'bi-key', categoria: 'accesos' },
   CAMBIAR_DATOS_PAGO: { texto: 'Cambió datos de pago de un trabajador', icono: 'bi-cash-coin', categoria: 'trabajadores' },
   DAR_DE_BAJA_TRABAJADOR: { texto: 'Dio de baja a un trabajador', icono: 'bi-person-x', categoria: 'trabajadores' },
-  REACTIVAR_TRABAJADOR: { texto: 'Reactivó a un trabajador', icono: 'bi-person-check', categoria: 'trabajadores' }
+  REACTIVAR_TRABAJADOR: { texto: 'Reactivó a un trabajador', icono: 'bi-person-check', categoria: 'trabajadores' },
+  CREAR_ASISTENCIA: { texto: 'Registró una asistencia', icono: 'bi-calendar-plus', categoria: 'asistencia' },
+  EDITAR_ASISTENCIA: { texto: 'Editó una asistencia', icono: 'bi-calendar-event', categoria: 'asistencia' },
+  ELIMINAR_ASISTENCIA: { texto: 'Eliminó una asistencia', icono: 'bi-calendar-x', categoria: 'asistencia' },
+  IMPORTAR_ASISTENCIA: { texto: 'Importó asistencias del huellero', icono: 'bi-fingerprint', categoria: 'asistencia' },
+  CAMBIAR_HORARIO: { texto: 'Cambió el horario', icono: 'bi-clock-history', categoria: 'asistencia' },
+  CANCELAR_HORARIO_PROGRAMADO: { texto: 'Canceló un cambio de horario programado', icono: 'bi-clock', categoria: 'asistencia' },
+  AGREGAR_FERIADO: { texto: 'Agregó un feriado', icono: 'bi-calendar-heart', categoria: 'asistencia' },
+  QUITAR_FERIADO: { texto: 'Quitó un feriado', icono: 'bi-calendar-minus', categoria: 'asistencia' }
 };
 
 const CATEGORIAS: { valor: CategoriaAuditoria | null; texto: string }[] = [
@@ -39,6 +47,7 @@ const CATEGORIAS: { valor: CategoriaAuditoria | null; texto: string }[] = [
   { valor: 'manual', texto: 'Ajustes manuales' },
   { valor: 'descarga', texto: 'Descargas' },
   { valor: 'trabajadores', texto: 'Trabajadores y pago' },
+  { valor: 'asistencia', texto: 'Asistencia y horario' },
   { valor: 'accesos', texto: 'Usuarios y accesos' }
 ];
 

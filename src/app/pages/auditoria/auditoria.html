@@ -2,7 +2,7 @@
   <div class="page-header">
     <div>
       <h2>Auditoría</h2>
-      <p>Quién hizo qué y cuándo en las planillas{{ veAccesos ? ' y accesos' : '' }} de tu empresa</p>
+      <p>Quién hizo qué y cuándo en las planillas, la asistencia y el horario{{ veAccesos ? ', y en los accesos' : '' }} de tu empresa</p>
     </div>
     <button class="secondary-button" (click)="exportar()" [disabled]="cargando || exportando || total === 0 || rangoInvalido">
       <i class="bi bi-download"></i> {{ exportando ? 'Exportando…' : 'Exportar CSV' }}
