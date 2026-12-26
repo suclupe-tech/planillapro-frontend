@@ -4,6 +4,12 @@
     Jornada y refrigerio de cada día. Las horas trabajadas por encima de la jornada del día se cuentan como horas extra;
     lo trabajado en un día de descanso o feriado se paga aparte, al 100 %.
     <span *ngIf="!cargando && !personalizado"> Ahora se usa el horario por defecto.</span>
+    <span *ngIf="!cargando && personalizado"> Cada asistencia se calcula con el horario que regía en su fecha.</span>
+  </p>
+
+  <p class="vigencia-actual" *ngIf="!cargando && personalizado">
+    <i class="bi bi-calendar-check"></i>
+    Horario vigente {{ vigenteDesde ? 'desde el ' + fecha(vigenteDesde) : 'desde el inicio' }}
   </p>
 
   <div class="state" *ngIf="cargando"><span class="spinner"></span> Cargando horario...</div>
@@ -46,6 +52,14 @@
       <span *ngIf="superaMaximo">· supera el máximo de 48 horas; lo que pase de 48 debe pagarse como horas extra</span>
     </div>
 
+    <div class="rige" *ngIf="hayCambios">
+      <label *ngIf="personalizado">
+        El cambio rige desde
+        <input type="date" [(ngModel)]="rigeDesde" name="rigeDesde" [min]="vigenciaMinima || ''" required>
+      </label>
+      <span class="rige-aviso"><i class="bi bi-info-circle"></i> {{ avisoVigencia }}</span>
+    </div>
+
     <div class="quitados" *ngIf="descansosQuitados.length" role="status">
       <div class="quitados-titulo">
         <i class="bi bi-exclamation-triangle-fill"></i>
@@ -66,6 +80,27 @@
       <button type="button" class="btn-primary" (click)="guardar()" [disabled]="!hayCambios || guardando">
         {{ guardando ? 'Guardando...' : 'Guardar horario' }}
       </button>
+    </div>
+
+    <div class="historial" *ngIf="versiones.length">
+      <h4>Historial del horario</h4>
+      <div class="version" *ngFor="let v of versiones" [class.vigente]="v.estado === 'VIGENTE'">
+        <div class="version-fechas">
+          <span class="estado" [class]="'estado ' + v.estado.toLowerCase()">
+            {{ v.estado === 'VIGENTE' ? 'Vigente' : v.estado === 'PROGRAMADO' ? 'Programado' : 'Anterior' }}
+          </span>
+          <strong>{{ v.vigenteDesde ? fecha(v.vigenteDesde) : 'Desde el inicio' }}</strong>
+          <span> → {{ v.vigenteHasta ? fecha(v.vigenteHasta) : 'sin fecha de fin' }}</span>
+          <span class="por-defecto" *ngIf="v.porDefecto">(horario por defecto)</span>
+        </div>
+        <div class="version-detalle">
+          <span>{{ v.horasSemanales }} h/semana · {{ resumen(v) }}</span>
+          <button type="button" class="btn-link" *ngIf="v.estado === 'PROGRAMADO'" (click)="cancelarProgramado(v)"
+                  [disabled]="cancelando === v.vigenteDesde">
+            {{ cancelando === v.vigenteDesde ? 'Cancelando...' : 'Cancelar' }}
+          </button>
+        </div>
+      </div>
     </div>
   </ng-container>
 
