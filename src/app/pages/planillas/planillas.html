@@ -73,6 +73,9 @@
               <span class="badge" [class.open]="periodo.estado === 'ABIERTO'" [class.closed]="periodo.estado !== 'ABIERTO'">
                 {{ periodo.estado }}
               </span>
+              <span class="badge desactualizada" *ngIf="avisoDesactualizada(periodo) as aviso" [title]="aviso">
+                <i class="bi bi-exclamation-triangle-fill"></i> Recalcular
+              </span>
             </td>
             <td>
               <div class="actions">
@@ -111,6 +114,15 @@
       </div>
       <button class="btn-close" title="Cerrar detalle" (click)="cerrarDetalle()">
         <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="aviso-desactualizada" role="alert" *ngIf="avisoDesactualizada(periodoSeleccionado) as aviso">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>{{ aviso }}</span>
+      <button *ngIf="puedeEditar" class="secondary-button" (click)="generar(periodoSeleccionado)"
+              [disabled]="procesandoId === periodoSeleccionado.id">
+        <i class="bi bi-calculator"></i> Recalcular ahora
       </button>
     </div>
 
