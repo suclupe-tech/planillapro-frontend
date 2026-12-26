@@ -1,13 +1,24 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DiaHorario, HorarioService } from '../../../core/services/horario';
+import { DiaHorario, HorarioEmpresa, HorarioService, VersionHorario } from '../../../core/services/horario';
+import { formatearFecha } from '../../../core/utils/formato';
 
 const NOMBRES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const MAXIMO_SEMANAL = 48;
+const CORTOS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+
+/** Fecha de hoy en la zona del navegador, como "aaaa-mm-dd" (solo hasta que responde el servidor). */
+export function hoyIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /**
  * Horario semanal de la empresa en "Mi empresa". Se guarda aparte de los datos
  * generales porque cambia el cálculo de horas extra de asistencia.
+ *
+ * Tiene historial: cada cambio rige desde una fecha (hoy, una fecha pasada sin planilla cerrada,
+ * o una futura) y cada asistencia se calcula con el horario que regía en su fecha.
  */
 @Component({
   selector: 'app-horario-empresa',
@@ -27,6 +38,16 @@ export class HorarioEmpresaComponent implements OnInit {
   /** Días libres a cambio que el nuevo horario dejó sin efecto (queda visible hasta cerrarlo). */
   descansosQuitados: string[] = [];
 
+  /** Desde cuándo rige el horario de hoy (null = desde el inicio). */
+  vigenteDesde: string | null = null;
+  vigenciaMinima: string | null = null;
+  versiones: VersionHorario[] = [];
+  /** Desde qué fecha regirá el cambio que se está editando. */
+  rigeDesde = hoyIso();
+  cancelando: string | null = null;
+  /** Hoy en Perú según el servidor: el navegador puede estar en otra zona horaria. */
+  hoy = hoyIso();
+
   constructor(private horarioService: HorarioService) { }
 
   ngOnInit(): void {
@@ -38,7 +59,7 @@ export class HorarioEmpresaComponent implements OnInit {
     this.error = '';
     this.horarioService.obtener().subscribe({
       next: (h) => {
-        this.aplicar(h.dias, !!h.personalizado);
+        this.aplicar(h);
         this.cargando = false;
       },
       error: (e) => {
@@ -88,7 +109,52 @@ export class HorarioEmpresaComponent implements OnInit {
 
   descartar(): void {
     this.dias = JSON.parse(this.original);
+    this.rigeDesde = this.hoy;
     this.error = '';
+  }
+
+  fecha(iso: string | null): string {
+    return formatearFecha(iso);
+  }
+
+  /** "Lu 9 · Ma 9 · ... · Do descanso" */
+  resumen(v: VersionHorario): string {
+    return v.dias.map(d => `${CORTOS[d.diaSemana - 1]} ${Number(d.horasJornada) === 0 ? 'descanso' : Number(d.horasJornada)}`).join(' · ');
+  }
+
+  /** Aviso según la fecha elegida: con recálculo hacia atrás, inmediato o programado. */
+  get avisoVigencia(): string {
+    if (!this.personalizado) {
+      return 'Es el primer horario de la empresa: también se aplica a las asistencias ya registradas'
+        + (this.vigenciaMinima ? ` desde el ${this.fecha(this.vigenciaMinima)} (antes hay planillas cerradas).` : '.');
+    }
+    if (!this.rigeDesde) return '';
+    if (this.rigeDesde < this.hoy) {
+      return `Se recalcularán las asistencias registradas desde el ${this.fecha(this.rigeDesde)}.`;
+    }
+    if (this.rigeDesde > this.hoy) {
+      return `Queda programado: hasta el ${this.fecha(this.rigeDesde)} sigue rigiendo el horario actual.`;
+    }
+    return 'Rige desde hoy. Lo anterior se sigue calculando con el horario de entonces.';
+  }
+
+  cancelarProgramado(v: VersionHorario): void {
+    if (!v.vigenteDesde || !confirm(`¿Cancelar el cambio de horario programado para el ${this.fecha(v.vigenteDesde)}?`)) {
+      return;
+    }
+    this.error = '';
+    this.cancelando = v.vigenteDesde;
+    this.horarioService.cancelarProgramado(v.vigenteDesde).subscribe({
+      next: (h) => {
+        this.aplicar(h);
+        this.cancelando = null;
+        this.mostrarExito('Cambio programado cancelado.');
+      },
+      error: (e) => {
+        this.error = this.mensaje(e, 'No se pudo cancelar el cambio programado');
+        this.cancelando = null;
+      }
+    });
   }
 
   guardar(): void {
@@ -108,6 +174,17 @@ export class HorarioEmpresaComponent implements OnInit {
       }
     }
 
+    if (this.personalizado) {
+      if (!this.rigeDesde) {
+        this.error = 'Indica desde qué fecha rige el cambio';
+        return;
+      }
+      if (this.vigenciaMinima && this.rigeDesde < this.vigenciaMinima) {
+        this.error = `Hay planillas cerradas hasta el día anterior: el cambio puede regir desde el ${this.fecha(this.vigenciaMinima)}`;
+        return;
+      }
+    }
+
     if (this.superaMaximo && !confirm(
       `El horario suma ${this.totalSemanal} horas semanales y supera la jornada máxima de 48 horas.\n\n`
       + 'Las horas por encima de 48 deben pagarse como horas extra. ¿Guardar de todos modos?'
@@ -117,13 +194,16 @@ export class HorarioEmpresaComponent implements OnInit {
 
     this.guardando = true;
     this.descansosQuitados = [];
-    this.horarioService.guardar(this.normalizar()).subscribe({
+    const programado = this.personalizado && this.rigeDesde > this.hoy;
+    this.horarioService.guardar(this.normalizar(), this.personalizado ? this.rigeDesde : null).subscribe({
       next: (h) => {
-        this.aplicar(h.dias, true);
+        this.aplicar(h);
         this.guardando = false;
-        this.exito = 'Horario guardado. Las asistencias nuevas o editadas usarán este horario.';
+        const n = h.asistenciasRecalculadas ?? 0;
+        this.mostrarExito((programado ? 'Cambio programado.' : 'Horario guardado.')
+          + (n === 0 ? '' : n === 1 ? ' Se recalculó 1 asistencia' : ` Se recalcularon ${n} asistencias`)
+          + (n === 0 ? '' : '; si ya calculaste la planilla de esas fechas, vuelve a calcularla.'));
         this.descansosQuitados = h.descansosQuitados ?? [];
-        setTimeout(() => this.exito = '', 5000);
       },
       error: (e) => {
         this.error = this.mensaje(e, 'No se pudo guardar el horario');
@@ -132,10 +212,20 @@ export class HorarioEmpresaComponent implements OnInit {
     });
   }
 
-  private aplicar(dias: DiaHorario[], personalizado: boolean): void {
-    this.dias = dias.map(d => ({ ...d, horasJornada: Number(d.horasJornada) }));
-    this.personalizado = personalizado;
+  private aplicar(h: HorarioEmpresa): void {
+    this.dias = h.dias.map(d => ({ ...d, horasJornada: Number(d.horasJornada) }));
+    this.personalizado = !!h.personalizado;
+    this.vigenteDesde = h.vigenteDesde ?? null;
+    this.vigenciaMinima = h.vigenciaMinima ?? null;
+    this.versiones = h.versiones ?? [];
+    this.hoy = h.hoy || this.hoy;
+    this.rigeDesde = this.vigenciaMinima && this.vigenciaMinima > this.hoy ? this.vigenciaMinima : this.hoy;
     this.original = JSON.stringify(this.normalizar());
+  }
+
+  private mostrarExito(texto: string): void {
+    this.exito = texto;
+    setTimeout(() => this.exito = '', 8000);
   }
 
   private normalizar(): DiaHorario[] {

@@ -10,6 +10,16 @@ export interface DiaHorario {
   minutosRefrigerio: number;
 }
 
+/** Una versión del historial del horario. Fechas "aaaa-mm-dd"; vigenteDesde null = desde el inicio. */
+export interface VersionHorario {
+  vigenteDesde: string | null;
+  vigenteHasta: string | null;
+  estado: 'ANTERIOR' | 'VIGENTE' | 'PROGRAMADO';
+  porDefecto: boolean;
+  horasSemanales: number;
+  dias: DiaHorario[];
+}
+
 export interface HorarioEmpresa {
   dias: DiaHorario[];
   horasSemanales?: number;
@@ -17,6 +27,15 @@ export interface HorarioEmpresa {
   advertencia?: string | null;
   /** Al guardar: días libres a cambio que ahora caen en descanso y se quitaron. */
   descansosQuitados?: string[];
+  /** Desde cuándo rige el horario de hoy (null = desde el inicio). */
+  vigenteDesde?: string | null;
+  /** Primer día desde el que puede regir un cambio: el siguiente a la última planilla cerrada (null = sin límite). */
+  vigenciaMinima?: string | null;
+  versiones?: VersionHorario[];
+  /** Fecha de hoy en Perú según el servidor ("aaaa-mm-dd"). */
+  hoy?: string | null;
+  /** Al guardar: asistencias cuyas horas cambiaron. */
+  asistenciasRecalculadas?: number | null;
 }
 
 /** Horario semanal de la empresa: define desde cuándo se cuentan horas extra. */
@@ -36,7 +55,12 @@ export class HorarioService {
     return this.http.get<HorarioEmpresa>(this.url, { headers: this.headers() });
   }
 
-  guardar(dias: DiaHorario[]): Observable<HorarioEmpresa> {
-    return this.http.put<HorarioEmpresa>(this.url, { dias }, { headers: this.headers() });
+  /** vigenteDesde null: desde hoy (o, si es el primer horario, desde lo más antiguo posible). */
+  guardar(dias: DiaHorario[], vigenteDesde: string | null): Observable<HorarioEmpresa> {
+    return this.http.put<HorarioEmpresa>(this.url, { dias, vigenteDesde }, { headers: this.headers() });
+  }
+
+  cancelarProgramado(vigenteDesde: string): Observable<HorarioEmpresa> {
+    return this.http.delete<HorarioEmpresa>(`${this.url}/versiones/${vigenteDesde}`, { headers: this.headers() });
   }
 }
