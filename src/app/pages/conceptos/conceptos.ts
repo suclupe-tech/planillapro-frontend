@@ -215,7 +215,7 @@ export class Conceptos implements OnInit {
     if (error.status === 401) {
       return 'Tu sesión expiró. Vuelve a iniciar sesión';
     }
-    if (error.status === 403) {
+    if (error.status === 403 && error.error?.error !== 'SUSCRIPCION_VENCIDA') {
       return 'No tienes permiso para esta acción';
     }
     return error.error?.message || porDefecto;
