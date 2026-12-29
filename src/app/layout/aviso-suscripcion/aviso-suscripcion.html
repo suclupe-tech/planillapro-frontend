@@ -1,0 +1,15 @@
+<div class="aviso-suscripcion" *ngIf="visible && suscripcion" role="alert"
+     [class.por-vencer]="suscripcion.estado === 'POR_VENCER'"
+     [class.gracia]="suscripcion.estado === 'EN_GRACIA'"
+     [class.solo-lectura]="suscripcion.estado === 'SOLO_LECTURA'">
+  <i class="bi" [class.bi-clock-history]="suscripcion.estado === 'POR_VENCER'"
+     [class.bi-exclamation-triangle-fill]="suscripcion.estado !== 'POR_VENCER'"></i>
+  <div class="texto">
+    <strong *ngIf="suscripcion.estado === 'SOLO_LECTURA'">Cuenta en solo lectura. </strong>
+    {{ suscripcion.mensaje }}
+    <span *ngIf="!esAdministrador"> Avísale al administrador de tu empresa.</span>
+  </div>
+  <button type="button" class="cerrar" *ngIf="sePuedeCerrar" (click)="cerrar()" aria-label="Cerrar aviso">
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>

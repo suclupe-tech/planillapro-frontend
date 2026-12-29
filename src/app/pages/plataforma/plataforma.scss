@@ -206,3 +206,68 @@ tr.suspendida td:not(.acciones) {
     text-align: left;
   }
 }
+
+.pago {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-muted, rgba(127, 127, 127, 0.12));
+  color: var(--text-muted);
+}
+
+.pago-AL_DIA {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.pago-POR_VENCER,
+.pago-EN_GRACIA {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.pago-SOLO_LECTURA {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.dato.alerta strong {
+  color: var(--warning);
+}
+
+.dialogo .modal-confirmar {
+  .renovar {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+}
+
+.pago {
+  white-space: nowrap;
+}
+
+// Pago y Suspender, uno debajo del otro para que la tabla no se desborde.
+.acciones .secondary-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 112px;
+  margin-left: auto;
+
+  & + .secondary-button {
+    margin-top: 6px;
+  }
+}

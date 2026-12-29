@@ -27,6 +27,10 @@
       <span>Trabajadores en planilla</span>
       <strong>{{ trabajadoresTotales }}</strong>
     </div>
+    <div class="dato" [class.alerta]="porCobrar > 0">
+      <span>Pagos por cobrar</span>
+      <strong>{{ porCobrar }}</strong>
+    </div>
     <div class="dato" *ngIf="maxEmpresas !== null">
       <span>Tope de este entorno</span>
       <strong>{{ empresas.length }} / {{ maxEmpresas }}</strong>
@@ -68,7 +72,7 @@
             <th>Régimen</th>
             <th>Trabajadores</th>
             <th>Administrador</th>
-            <th>Alta</th>
+            <th>Pago</th>
             <th>Estado</th>
             <th></th>
           </tr>
@@ -78,6 +82,7 @@
             <td data-label="Empresa">
               <strong>{{ e.razonSocial }}</strong>
               <small class="sub">RUC {{ e.ruc }}<ng-container *ngIf="e.nombreComercial"> · {{ e.nombreComercial }}</ng-container></small>
+              <small class="sub">Alta {{ e.createdAt | date:'dd/MM/yyyy' }}</small>
             </td>
             <td data-label="Régimen">{{ textoRegimen(e.regimenLaboral) }}</td>
             <td data-label="Trabajadores">
@@ -85,7 +90,13 @@
               <small class="sub">{{ e.usuarios }} {{ e.usuarios === 1 ? 'usuario' : 'usuarios' }}</small>
             </td>
             <td data-label="Administrador">{{ e.administradorEmail || '—' }}</td>
-            <td data-label="Alta">{{ e.createdAt | date:'dd/MM/yyyy' }}</td>
+            <td data-label="Pago">
+              <ng-container *ngIf="e.pagadoHasta; else sinControl">
+                <span class="pago" [ngClass]="'pago-' + e.estadoSuscripcion">{{ textoSuscripcion(e.estadoSuscripcion) }}</span>
+                <small class="sub">hasta {{ e.pagadoHasta | date:'dd/MM/yyyy' }}</small>
+              </ng-container>
+              <ng-template #sinControl><span class="sub">Sin control</span></ng-template>
+            </td>
             <td data-label="Estado">
               <span class="estado" [class.activa]="e.estado === 'ACTIVA'" [class.suspendida]="e.estado === 'SUSPENDIDA'">
                 {{ e.estado === 'ACTIVA' ? 'Activa' : 'Suspendida' }}
@@ -95,6 +106,9 @@
               <span class="protegida" *ngIf="e.protegida" title="Es la empresa que usan los visitantes de la demo">
                 <i class="bi bi-shield-lock"></i> Demo
               </span>
+              <button type="button" class="secondary-button" *ngIf="!e.protegida" (click)="abrirPago(e)">
+                <i class="bi bi-cash-coin"></i> Pago
+              </button>
               <button type="button" class="secondary-button" *ngIf="!e.protegida || e.estado === 'SUSPENDIDA'"
                       (click)="pedirCambioEstado(e)">
                 {{ e.estado === 'ACTIVA' ? 'Suspender' : 'Reactivar' }}
@@ -195,5 +209,41 @@
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Registrar pago -->
+<div class="modal-backdrop dialogo" *ngIf="pagoDe" (click)="cerrarPago()">
+  <div class="modal modal-confirmar" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="titulo-pago">
+    <div class="modal-header">
+      <h3 id="titulo-pago">Registrar pago de {{ pagoDe.razonSocial }}</h3>
+    </div>
+    <form class="modal-body" (ngSubmit)="guardarPago()">
+      <p>
+        <ng-container *ngIf="pagoDe.pagadoHasta">Pagado hasta el {{ pagoDe.pagadoHasta | date:'dd/MM/yyyy' }} ({{ textoSuscripcion(pagoDe.estadoSuscripcion) | lowercase }}).</ng-container>
+        <ng-container *ngIf="!pagoDe.pagadoHasta">Esta empresa aún no tiene control de pago.</ng-container>
+        Si ya venció, la renovación se cuenta desde hoy.
+      </p>
+      <div class="renovar">
+        <button type="button" class="secondary-button" (click)="renovar(1)">+1 mes</button>
+        <button type="button" class="secondary-button" (click)="renovar(3)">+3 meses</button>
+        <button type="button" class="secondary-button" (click)="renovar(12)">+1 año</button>
+      </div>
+      <div class="form-group">
+        <label for="pago-fecha">Pagado hasta</label>
+        <input id="pago-fecha" name="fecha" type="date" [(ngModel)]="fechaPago" [disabled]="sinControlDePago" (input)="errorPago = ''">
+      </div>
+      <label class="check">
+        <input type="checkbox" name="sinControl" [(ngModel)]="sinControlDePago">
+        Sin control de pago (nunca vence; por ejemplo, un cliente piloto)
+      </label>
+      <div class="modal-error" *ngIf="errorPago" role="alert">{{ errorPago }}</div>
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="cerrarPago()" [disabled]="guardandoPago">Cancelar</button>
+        <button type="submit" class="primary-button" [disabled]="guardandoPago">
+          {{ guardandoPago ? 'Guardando…' : 'Registrar pago' }}
+        </button>
+      </div>
+    </form>
   </div>
 </div>

@@ -3,12 +3,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { RegimenLaboral } from '../../core/services/empresa';
 import { AltaEmpresa, EmpresaCliente, PlataformaService } from '../../core/services/plataforma';
+import { EstadoSuscripcion } from '../../core/services/suscripcion';
 
 type Filtro = 'TODAS' | 'ACTIVA' | 'SUSPENDIDA';
 
 /**
  * Panel del operador del SaaS: las empresas clientes, el alta de una empresa nueva
- * (con su primer administrador) y la suspensión o reactivación de una empresa.
+ * (con su primer administrador), el registro de pagos (fecha "pagado hasta") y la suspensión
+ * o reactivación de una empresa.
  */
 @Component({
   selector: 'app-plataforma',
@@ -40,6 +42,12 @@ export class Plataforma implements OnInit {
 
   confirmando: EmpresaCliente | null = null;
   cambiandoEstado = false;
+
+  pagoDe: EmpresaCliente | null = null;
+  fechaPago = '';
+  sinControlDePago = false;
+  guardandoPago = false;
+  errorPago = '';
 
   constructor(private plataformaService: PlataformaService, private router: Router) { }
 
@@ -85,6 +93,21 @@ export class Plataforma implements OnInit {
 
   get trabajadoresTotales(): number {
     return this.empresas.reduce((suma, e) => suma + e.trabajadoresActivos, 0);
+  }
+
+  /** Empresas por vencer, en días de gracia o en solo lectura. */
+  get porCobrar(): number {
+    return this.empresas.filter(e => ['POR_VENCER', 'EN_GRACIA', 'SOLO_LECTURA'].includes(e.estadoSuscripcion)).length;
+  }
+
+  textoSuscripcion(estado: EstadoSuscripcion): string {
+    switch (estado) {
+      case 'AL_DIA': return 'Al día';
+      case 'POR_VENCER': return 'Por vencer';
+      case 'EN_GRACIA': return 'Vencida (gracia)';
+      case 'SOLO_LECTURA': return 'Solo lectura';
+      default: return 'Sin control';
+    }
   }
 
   get topeAlcanzado(): boolean {
@@ -179,6 +202,85 @@ export class Plataforma implements OnInit {
         this.mostrarAviso('error', this.mensajeError(e, 'No se pudo cambiar el estado de la empresa'));
       }
     });
+  }
+
+  // ---------- Pagos ----------
+
+  abrirPago(empresa: EmpresaCliente): void {
+    this.pagoDe = empresa;
+    this.sinControlDePago = false;
+    this.errorPago = '';
+    this.renovar(1);
+  }
+
+  cerrarPago(): void {
+    if (!this.guardandoPago) {
+      this.pagoDe = null;
+    }
+  }
+
+  /** Propone la nueva fecha: N meses desde el vencimiento actual, o desde hoy si ya venció. */
+  renovar(meses: number): void {
+    if (!this.pagoDe) {
+      return;
+    }
+    const hoy = Plataforma.hoy();
+    const actual = this.pagoDe.pagadoHasta;
+    const base = actual && actual >= hoy ? actual : hoy;
+    this.fechaPago = Plataforma.sumarMeses(base, meses);
+    this.sinControlDePago = false;
+  }
+
+  guardarPago(): void {
+    const empresa = this.pagoDe;
+    if (!empresa) {
+      return;
+    }
+    if (!this.sinControlDePago && !/^\d{4}-\d{2}-\d{2}$/.test(this.fechaPago)) {
+      this.errorPago = 'Indica hasta qué fecha queda pagado';
+      return;
+    }
+    this.guardandoPago = true;
+    this.errorPago = '';
+    this.plataformaService.registrarPago(empresa.id, this.sinControlDePago ? null : this.fechaPago).subscribe({
+      next: (actualizada) => {
+        this.guardandoPago = false;
+        this.pagoDe = null;
+        this.empresas = this.empresas.map(e => e.id === actualizada.id ? actualizada : e);
+        this.mostrarAviso('ok', actualizada.pagadoHasta
+          ? `${actualizada.razonSocial} queda pagada hasta el ${Plataforma.formatear(actualizada.pagadoHasta)}`
+          : `${actualizada.razonSocial} ya no tiene control de pago`);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.guardandoPago = false;
+        this.errorPago = this.mensajeError(e, 'No se pudo registrar el pago');
+      }
+    });
+  }
+
+  /** Fecha de hoy en el navegador, como yyyy-MM-dd. */
+  static hoy(): string {
+    const d = new Date();
+    return Plataforma.iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+
+  /** Suma meses a una fecha yyyy-MM-dd; si el día no existe en el mes destino, usa el último día (31/01 + 1 = 28/02). */
+  static sumarMeses(fecha: string, meses: number): string {
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    const total = (mes - 1) + meses;
+    const anioDestino = anio + Math.floor(total / 12);
+    const mesDestino = (total % 12 + 12) % 12 + 1;
+    const ultimoDia = new Date(anioDestino, mesDestino, 0).getDate();
+    return Plataforma.iso(anioDestino, mesDestino, Math.min(dia, ultimoDia));
+  }
+
+  static formatear(fecha: string): string {
+    const [anio, mes, dia] = fecha.split('-');
+    return `${dia}/${mes}/${anio}`;
+  }
+
+  private static iso(anio: number, mes: number, dia: number): string {
+    return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
   }
 
   // ---------- Ayudas ----------

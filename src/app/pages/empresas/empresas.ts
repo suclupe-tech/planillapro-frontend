@@ -248,7 +248,7 @@ export class Empresas implements OnInit {
     if (error.status === 0) {
       return 'No hay conexión con el servidor';
     }
-    if (error.status === 403) {
+    if (error.status === 403 && error.error?.error !== 'SUSCRIPCION_VENCIDA') {
       return 'No tienes permiso para ver o editar la empresa';
     }
     return error.error?.message || porDefecto;

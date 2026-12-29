@@ -3,6 +3,7 @@ import { HTTP_INTERCEPTORS, HttpClient, HttpHeaders, provideHttpClient, withInte
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { SesionExpiradaInterceptor } from './sesion-expirada';
+import { environment } from '../../../environments/environment';
 
 describe('SesionExpiradaInterceptor', () => {
   let http: HttpClient;
@@ -89,5 +90,15 @@ describe('SesionExpiradaInterceptor', () => {
     http.get('/api/a', conToken).subscribe(ignorar);
     responder('/api/a', 401);
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('con 403 SUSCRIPCION_VENCIDA recarga el estado de la suscripción para mostrar el aviso, sin cerrar la sesión', () => {
+    http.post('/api/periodos-planilla', {}, conToken).subscribe(ignorar);
+    backend.expectOne('/api/periodos-planilla').flush(
+      { error: 'SUSCRIPCION_VENCIDA', message: 'solo lectura' }, { status: 403, statusText: 'x' });
+
+    backend.expectOne(`${environment.apiUrl}/suscripcion`).flush({ estado: 'SOLO_LECTURA', mensaje: 'solo lectura' });
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(localStorage.getItem('token')).toBe('abc');
   });
 });
